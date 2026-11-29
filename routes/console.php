@@ -9,12 +9,22 @@ declare(strict_types=1);
  * Uso sujeito ao arquivo LICENSE na raiz do projeto.
  */
 
+use App\Mail\SimpleMail;
 use App\Models\Category;
+use App\Models\ImportSource;
 use App\Models\Post;
 use App\Models\User;
+use App\Services\BackupService;
 use App\Services\Importer;
+use App\Services\SourceImporter;
+use App\Support\MailConfig;
+use App\Support\ServerMonitor;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Str;
 
 Artisan::command('portal:breaking-cleanup', function (): int {
     $n = Post::where('is_breaking', true)->whereNotNull('breaking_until')->where('breaking_until', '<', now())->update(['is_breaking' => false]);
@@ -60,8 +70,183 @@ Artisan::command('portal:import {arquivo} {--tipo=} {--editoria=} {--autor=} {--
     return 0;
 })->purpose('Importa matérias de WordPress (XML), CSV ou RSS mantendo as datas originais');
 
+// ---------------------------------------------------------------- 1.1: backup, monitoramento e fontes automáticas
+
+Artisan::command('portal:backup {tipo=completo} {--nota=}', function (BackupService $backups): int {
+    $tipo = (string) $this->argument('tipo');
+    if (! isset(BackupService::TYPES[$tipo])) {
+        $this->error('Tipos: '.implode(', ', array_keys(BackupService::TYPES)));
+
+        return 1;
+    }
+    $this->info('Criando backup '.$tipo.'...');
+    $file = $backups->create($tipo, ['note' => (string) $this->option('nota')]);
+    $this->info('Pronto: '.$backups->directory().DIRECTORY_SEPARATOR.$file.' ('.ServerMonitor::bytes((int) filesize($backups->path($file))).')');
+
+    return 0;
+})->purpose('Cria um backup: completo, banco, materias ou imagens');
+
+Artisan::command('portal:restaurar {arquivo} {--usar-chave} {--sim}', function (BackupService $backups): int {
+    $arquivo = (string) $this->argument('arquivo');
+    $path = is_file($arquivo) ? $arquivo : $backups->path($arquivo);
+    $m = $backups->manifest($path);
+    if (! $m) {
+        $this->error('Não é um backup do Portal de Notícias.');
+
+        return 1;
+    }
+    $this->line("Backup {$m['type']} de {$m['created_at']} ({$m['site']}).");
+    if (in_array($m['type'], ['completo', 'banco'], true)) {
+        $this->warn('O banco de dados atual será SUBSTITUÍDO (uma cópia dele é feita antes).');
+    }
+    if (! $this->option('sim') && ! $this->confirm('Restaurar agora?')) {
+        return 1;
+    }
+    $r = $backups->restore($path, ['use_key' => (bool) $this->option('usar-chave')]);
+    foreach ($r as $k => $v) {
+        $this->line(" · {$k}: {$v}");
+    }
+    $this->info('Restaurado.');
+
+    return 0;
+})->purpose('Restaura um backup (arquivo .zip ou nome na pasta de backups)');
+
+Artisan::command('portal:backup-agendado {--agora}', function (BackupService $backups): int {
+    $mode = (string) setting('backup.auto', 'off');
+    if ($mode === 'off' && ! $this->option('agora')) {
+        return 0;
+    }
+    $last = collect($backups->list())->firstWhere('auto', true);
+    $due = $this->option('agora') || (
+        (int) now()->format('G') === (int) setting('backup.hour', 3)
+        && (! $last || $last['created_at']->lt(now()->subHours($mode === 'weekly' ? 160 : 20)))
+        && ($mode !== 'weekly' || now()->isSunday())
+    );
+    if (! $due) {
+        return 0;
+    }
+    try {
+        $file = $backups->create((string) setting('backup.auto_type', 'banco'), ['auto' => true, 'note' => 'automático']);
+        $removed = $backups->prune((int) setting('backup.keep', 7));
+        $this->info("Backup automático: {$file} ({$removed} antigo(s) apagado(s)).");
+    } catch (Throwable $e) {
+        report($e);
+        if (setting('backup.notify', true) && ($to = MailConfig::notifyList())) {
+            try {
+                MailConfig::apply();
+                Mail::to($to)->send(new SimpleMail(
+                    subjectLine: 'Falha no backup automático · '.setting('site.name'),
+                    heading: 'O backup automático não foi feito',
+                    details: ['Erro' => Str::limit($e->getMessage(), 300), 'Quando' => now()->format('d/m/Y H:i')],
+                    buttonText: 'Abrir Backups',
+                    buttonUrl: route('admin.backups.index'),
+                ));
+            } catch (Throwable) {
+            }
+        }
+
+        return 1;
+    }
+
+    return 0;
+})->purpose('Faz o backup automático no horário configurado no painel');
+
+Artisan::command('portal:monitor', function (): int {
+    DB::table('server_metrics')->insert(ServerMonitor::snapshot());
+    DB::table('server_metrics')->where('created_at', '<', now()->subDays(30))->delete();
+    Cache::forget('monitor.alert_count');
+    $alerts = ServerMonitor::alerts();
+    foreach ($alerts as $a) {
+        $this->warn($a);
+    }
+    if ($alerts && setting('monitor.email', true)) {
+        // um e-mail por dia para cada conjunto de problemas
+        $key = 'monitor.mail.'.md5(implode('|', array_map(fn ($a) => Str::before($a, ':'), $alerts))).'.'.now()->toDateString();
+        $custom = array_values(array_filter(array_map('trim', preg_split('/[,;\s]+/', (string) setting('monitor.alert_to')) ?: []), fn ($e) => filter_var($e, FILTER_VALIDATE_EMAIL)));
+        $to = $custom ?: MailConfig::notifyList();
+        if ($to && ! Cache::has($key)) {
+            try {
+                MailConfig::apply();
+                $details = [];
+                foreach ($alerts as $i => $a) {
+                    $details['Alerta '.($i + 1)] = $a;
+                }
+                Mail::to($to)->send(new SimpleMail(
+                    subjectLine: 'Atenção no servidor · '.setting('site.name'),
+                    heading: count($alerts).' ponto(s) de atenção no servidor do portal',
+                    details: $details,
+                    buttonText: 'Abrir o monitoramento',
+                    buttonUrl: route('admin.monitor.index'),
+                ));
+                Cache::put($key, true, now()->addDay());
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
+    }
+    $this->info('Leitura gravada. '.count($alerts).' alerta(s).');
+
+    return 0;
+})->purpose('Grava a leitura do servidor (disco, memória, carga) e avisa por e-mail se houver problema');
+
+Artisan::command('portal:fontes {--fonte=} {--todas}', function (SourceImporter $importer): int {
+    $query = ImportSource::query();
+    if ($id = $this->option('fonte')) {
+        $query->whereKey($id);
+    }
+    foreach ($query->get() as $source) {
+        if (! $this->option('fonte') && ! $this->option('todas') && ! $source->isDue()) {
+            continue;
+        }
+        $r = $importer->run($source);
+        $this->info("{$source->name}: {$r['created']} nova(s), {$r['skipped']} pulada(s)");
+        foreach (array_slice($r['errors'], 0, 5) as $e) {
+            $this->warn('  '.$e);
+        }
+    }
+
+    return 0;
+})->purpose('Busca matérias novas nas fontes automáticas cujo intervalo venceu');
+
+Artisan::command('portal:importar-links {arquivo} {--editoria=} {--autor=} {--publicar} {--credito=}', function (SourceImporter $importer): int {
+    $file = (string) $this->argument('arquivo');
+    if (! is_file($file)) {
+        $this->error('Arquivo não encontrado: '.$file);
+
+        return 1;
+    }
+    preg_match_all('#https?://[^\s<>"\']+#i', (string) file_get_contents($file), $m);
+    $urls = array_values(array_unique($m[0]));
+    $this->info(count($urls).' link(s).');
+    $options = [
+        'category_id' => $this->option('editoria') ? Category::where('slug', $this->option('editoria'))->value('id') : null,
+        'user_id' => $this->option('autor') ? User::where('email', $this->option('autor'))->value('id') : User::orderBy('id')->value('id'),
+        'status' => $this->option('publicar') ? 'published' : 'draft',
+        'download_images' => true, 'credit_source' => true, 'credit_name' => $this->option('credito'), 'keep_date' => true,
+    ];
+    $bar = $this->output->createProgressBar(count($urls));
+    $ok = 0;
+    foreach (array_chunk($urls, 10) as $chunk) {
+        foreach ($importer->bulk($chunk, $options) as $r) {
+            $r['ok'] ? $ok++ : $this->newLine() && $this->warn($r['url'].': '.$r['message']);
+            $bar->advance();
+        }
+    }
+    $bar->finish();
+    $this->newLine();
+    $this->info("{$ok} matéria(s) adicionada(s).");
+
+    return 0;
+})->purpose('Adiciona em massa as matérias dos links de um arquivo de texto (um por linha)');
+
 // Uma linha no cron do servidor roda tudo: * * * * * php artisan schedule:run
 Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
 Schedule::command('portal:breaking-cleanup')->everyFiveMinutes();
 Schedule::command('portal:prune-stats')->weekly();
 Schedule::command('queue:prune-failed --hours=168')->weekly();
+
+// 1.1
+Schedule::call(fn () => ServerMonitor::beat())->everyMinute()->name('portal-heartbeat');
+Schedule::command('portal:fontes')->everyFiveMinutes()->withoutOverlapping(30);
+Schedule::command('portal:backup-agendado')->hourlyAt(5)->withoutOverlapping(120);
+Schedule::command('portal:monitor')->hourly();

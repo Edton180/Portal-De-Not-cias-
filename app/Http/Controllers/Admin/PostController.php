@@ -61,6 +61,9 @@ class PostController extends Controller
         if ($type = PostType::tryFrom((string) $request->query('tipo'))) {
             $q->where('type', $type->value);
         }
+        if ($source = (int) $request->query('fonte')) {
+            $q->where('import_source_id', $source);
+        }
         if ($author = (int) $request->query('autor')) {
             $q->where('user_id', $author);
         }
@@ -221,7 +224,7 @@ class PostController extends Controller
             'video_url' => ['nullable', 'url', 'max:255'],
             'location' => ['nullable', 'string', 'max:120'],
             'source_name' => ['nullable', 'string', 'max:150'],
-            'source_url' => ['nullable', 'url', 'max:255'],
+            'source_url' => ['nullable', 'url', 'max:1000'],
             'seo_title' => ['nullable', 'string', 'max:120'],
             'seo_description' => ['nullable', 'string', 'max:300'],
             'sponsor_name' => ['nullable', 'string', 'max:150'],

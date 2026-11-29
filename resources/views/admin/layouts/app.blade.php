@@ -19,6 +19,8 @@
             ['admin.comments.index', 'Comentários', 'chat', $can('comments.moderate'), $pendingComments],
             ['admin.pages.index', 'Páginas', 'page', $can('pages.manage'), 0],
             ['admin.import.index', 'Importar matérias', 'inbox', $can('posts.edit_all'), 0],
+            ['admin.sources.index', 'Fontes automáticas', 'rss', $can('posts.edit_all'), 0],
+            ['admin.bulk.index', 'Adicionar em massa', 'stack', $can('posts.edit_all'), 0],
         ]],
         ['Organização do site', null, [
             ['admin.home.index', 'Página inicial', 'layout', $can('home.manage'), 0],
@@ -40,6 +42,8 @@
             ['admin.users.index', 'Usuários e acessos', 'users', $can('users.manage'), 0],
             ['admin.settings.edit', 'Configurações', 'gear', $can('settings.manage'), 0],
             ['admin.activity.index', 'Atividades', 'list', $can('activity.view'), 0],
+            ['admin.backups.index', 'Backups', 'archive', $can('backups.manage'), 0],
+            ['admin.monitor.index', 'Monitoramento', 'pulse', $can('system.manage'), $can('system.manage') ? \Illuminate\Support\Facades\Cache::remember('monitor.alert_count', 300, fn () => count(\App\Support\ServerMonitor::alerts())) : 0],
             ['admin.system.index', 'Sistema', 'server', $can('system.manage'), 0],
         ]],
     ];
@@ -97,6 +101,7 @@
     </header>
     <main class="adm-content">
         @if (session('success'))<div class="alert ok" data-autohide>{{ session('success') }}</div>@endif
+        @if (session('error'))<div class="alert err">{{ session('error') }}</div>@endif
         @if ($errors->any())
             <div class="alert err"><strong>Confira:</strong><ul>@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
         @endif

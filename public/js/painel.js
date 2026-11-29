@@ -341,3 +341,41 @@
     window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   });
 })();
+
+/* Portal de Notícias · Backups e monitoramento */
+(function () {
+  var form = document.querySelector('[data-restore-form]');
+  if (form) {
+    document.querySelectorAll('[data-restore]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var type = b.getAttribute('data-type');
+        form.action = b.getAttribute('data-restore');
+        form.querySelector('[data-restore-label]').textContent = b.getAttribute('data-label');
+        form.querySelector('[data-restore-warn-full]').hidden = !(type === 'completo' || type === 'banco');
+        form.querySelector('[data-restore-warn-posts]').hidden = type !== 'materias';
+        form.querySelector('[data-restore-key]').hidden = type !== 'completo';
+        form.hidden = false;
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        form.querySelector('input[name=password]').focus();
+      });
+    });
+    form.querySelector('[data-restore-cancel]').addEventListener('click', function () { form.hidden = true; });
+  }
+  // monitoramento: atualiza os números a cada 30 segundos
+  var live = document.querySelector('[data-monitor-live]');
+  if (live) {
+    setInterval(function () {
+      fetch(live.getAttribute('data-monitor-live'), { headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d) return;
+          Object.keys(d).forEach(function (k) {
+            document.querySelectorAll('[data-m="' + k + '"]').forEach(function (el) {
+              if (el.hasAttribute('data-bar')) { el.style.width = (d[k] || 0) + '%'; el.className = 'meter-fill' + (d[k] >= 90 ? ' bad' : d[k] >= 75 ? ' mid' : ''); }
+              else el.textContent = d[k];
+            });
+          });
+        }).catch(function () {});
+    }, 30000);
+  }
+})();

@@ -7,6 +7,7 @@
 #   php artisan migrate:fresh --seed && php artisan db:seed --class=DemoSeeder
 #   php -S 127.0.0.1:8000 -t public server.php
 #   python3 docs/ferramentas/capturar-telas.py [http://127.0.0.1:8000] [caminho-do-chrome]
+#   (acrescente --novas para refazer só as telas da versão 1.1)
 import asyncio, os, subprocess, sys
 from playwright.async_api import async_playwright
 
@@ -67,6 +68,14 @@ PAINEL = [
     ('painel/35-sistema.png', '/painel/sistema'),
     ('painel/36-meu-perfil.png', '/painel/perfil'),
 ]
+# versão 1.1: backup, monitoramento e importação automática
+NOVAS = [
+    ('painel/37-backups.png', '/painel/backups'),
+    ('painel/38-monitoramento.png', '/painel/monitoramento'),
+    ('painel/39-fontes-automaticas.png', '/painel/fontes'),
+    ('painel/40-nova-fonte.png', '/painel/fontes/nova'),
+    ('painel/41-testar-fonte.png', '/painel/fontes/1/testar'),
+]
 TEMAS = ['aurora', 'gazeta', 'horizonte', 'noturno', 'amazonia', 'arena', 'essencial', 'tribuna']
 
 
@@ -83,7 +92,42 @@ async def rolar(pg):
     await pg.wait_for_timeout(400)
 
 
+async def novas(pg):
+    pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+    for arq, url in NOVAS:
+        await pg.goto(BASE + url, wait_until='networkidle')
+        await pg.wait_for_timeout(300)
+        await pg.screenshot(path=os.path.join(OUT, arq), full_page=True)
+        print('ok', arq)
+    # adicionar em massa: cola links e mostra o resultado
+    await pg.goto(BASE + '/painel/adicionar-em-massa', wait_until='networkidle')
+    await pg.screenshot(path=os.path.join(OUT, 'painel/42-adicionar-em-massa.png'), full_page=True)
+    links = os.environ.get('LINKS_MASSA', '')
+    if links:
+        await pg.fill('textarea[name=urls]', links.replace(' ', '\n'))
+        await pg.click('form[action$="adicionar-em-massa"] button.btn')
+        await pg.wait_for_load_state('networkidle')
+        await pg.screenshot(path=os.path.join(OUT, 'painel/43-resultado-em-massa.png'), full_page=True)
+        print('ok painel/43-resultado-em-massa.png')
+    await pg.goto(BASE + '/painel/noticias?fonte=1', wait_until='networkidle')
+    await pg.screenshot(path=os.path.join(OUT, 'painel/44-materias-importadas.png'), full_page=True)
+    print('ok painel/44-materias-importadas.png')
+
+
 async def main():
+    if '--novas' in sys.argv:
+        sys.argv.remove('--novas')
+        async with async_playwright() as p:
+            b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox']) if CHROME else await p.chromium.launch()
+            pg = await (await b.new_context(viewport={'width': 1366, 'height': 900})).new_page()
+            await pg.goto(BASE + '/entrar')
+            await pg.fill('#email', EMAIL)
+            await pg.fill('#password', SENHA)
+            await pg.click('button[type=submit]')
+            await pg.wait_for_load_state('networkidle')
+            await novas(pg)
+            await b.close()
+        return
     for d in ('site', 'painel', 'temas'):
         os.makedirs(os.path.join(OUT, d), exist_ok=True)
     async with async_playwright() as p:
@@ -151,6 +195,7 @@ async def main():
         await pg.wait_for_timeout(200)
         el = await pg.query_selector('.sortable > li:nth-child(6)')
         await el.screenshot(path=os.path.join(OUT, 'painel/11b-editar-secao.png'))
+        await novas(pg)
         await b.close()
 
 asyncio.run(main())

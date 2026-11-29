@@ -95,6 +95,7 @@ enum Role: string
             'settings.manage' => 'Configurações',
             'users.manage' => 'Usuários',
             'activity.view' => 'Registro de atividades',
+            'backups.manage' => 'Backups: criar, baixar e restaurar',
             'system.manage' => 'Sistema: códigos extras e servidor (só super admin)',
         ];
     }

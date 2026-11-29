@@ -13,7 +13,8 @@ O painel fica em `https://seu-portal/painel`; o login, em `https://seu-portal/en
 - **Painel:** [Visão geral](#visão-geral)
 - **Conteúdo:** [Notícias](#notícias) · [Escrever notícia](#escrever-notícia) ·
   [Cobertura ao vivo](#cobertura-ao-vivo) · [Editorias](#editorias) · [Tags](#tags) · [Imagens](#imagens) ·
-  [Comentários](#comentários) · [Páginas](#páginas) · [Importar matérias](#importar-matérias)
+  [Comentários](#comentários) · [Páginas](#páginas) · [Importar matérias](#importar-matérias) ·
+  [Fontes automáticas](#fontes-automáticas) · [Adicionar em massa](#adicionar-em-massa)
 - **Organização do site:** [Página inicial](#página-inicial) · [Menus e abas](#menus-e-abas) ·
   [Temas e cores](#temas-e-cores)
 - **Publicidade:** [Anúncios](#anúncios) · [Posições e carrossel](#posições-e-carrossel) ·
@@ -21,7 +22,8 @@ O painel fica em `https://seu-portal/painel`; o login, em `https://seu-portal/en
 - **Leitores:** [Envie sua notícia](#envie-sua-notícia) · [Fale conosco](#fale-conosco) ·
   [Newsletter](#newsletter)
 - **Administração:** [Usuários e acessos](#usuários-e-acessos) · [Configurações](#configurações) ·
-  [Atividades](#atividades) · [Sistema](#sistema) · [Meu perfil](#meu-perfil)
+  [Atividades](#atividades) · [Backups](#backups) · [Monitoramento](#monitoramento) · [Sistema](#sistema) ·
+  [Meu perfil](#meu-perfil)
 - [Login e senha](#login-e-senha) · [Capturas de tela](#capturas-de-tela)
 
 ---
@@ -160,6 +162,34 @@ mesmo editor das notícias. As marcadas "Mostrar no rodapé" entram na coluna In
 
 Traz o arquivo do site antigo (WordPress, planilha CSV ou feed RSS) mantendo as **datas originais**,
 editorias, tags, autores e capas. Guia completo: [Migração](../migracao.md).
+
+### Fontes automáticas
+
+![Fontes automáticas](../screenshots/painel/39-fontes-automaticas.png)
+
+Sites de onde o portal traz matérias sozinho: **feed RSS/Atom**, **site em WordPress** ou **mapa do site**.
+Em **+ Nova fonte** escolha o tipo, cole o endereço e defina editoria, autor, se entram como rascunho,
+revisão ou publicadas, de quanto em quanto tempo buscar, o máximo por busca, palavras obrigatórias ou
+proibidas, texto completo, foto baixada, crédito com link e data original. **Testar fonte** mostra o que
+vai vir sem gravar; **Buscar agora** roda na hora; **Pausar/Ligar** controla a busca automática. A mesma
+matéria nunca entra duas vezes.
+
+![Nova fonte](../screenshots/painel/40-nova-fonte.png)
+
+![Testar fonte](../screenshots/painel/41-testar-fonte.png)
+
+### Adicionar em massa
+
+![Adicionar em massa](../screenshots/painel/43-resultado-em-massa.png)
+
+Cole até 50 links de matérias: o portal abre cada uma e monta a notícia com título, linha fina, texto
+limpo (sem menus, propagandas e "leia também"), foto, data, editoria e tags, com crédito e link para o
+original. O resultado mostra o que entrou e o que não entrou. Guia completo:
+[Fontes automáticas e adicionar em massa](../importacao-automatica.md).
+
+Na lista de **Notícias**, o filtro `?fonte=` (link da coluna **Trazidas**) mostra as matérias de cada fonte:
+
+![Matérias de uma fonte](../screenshots/painel/44-materias-importadas.png)
 
 ---
 
@@ -325,6 +355,23 @@ excluir alguém, as notícias vão para outra pessoa (prefira **desativar**).
 ![Atividades](../screenshots/painel/34-atividades.png)
 
 Quem entrou, publicou, editou, apagou, importou ou mudou configurações, com data e IP. Filtro por pessoa.
+
+### Backups
+
+![Backups](../screenshots/painel/37-backups.png)
+
+(Dono e Super admin.) **Fazer backup agora**: completo (banco + imagens), só o banco, só as matérias ou
+só as imagens. **Backup automático**: todo dia ou toda semana, no horário escolhido, guardando os últimos
+N. Na lista: **Baixar**, **Restaurar** (pede a senha e faz uma cópia do banco atual antes) e **Apagar**.
+**Enviar um backup** traz um arquivo de outro servidor. Guia completo: [Backup e restauração](../backup.md).
+
+### Monitoramento
+
+![Monitoramento](../screenshots/painel/38-monitoramento.png)
+
+(Super admin.) Disco, memória e processador ao vivo, tipo de servidor (VPS, cPanel, localhost), gráficos
+dos últimos 7 dias, verificação do servidor com a solução de cada problema, espaço usado pelo portal,
+últimos erros e **alertas por e-mail**. Guia completo: [Monitoramento do servidor](../monitoramento.md).
 
 ### Sistema
 

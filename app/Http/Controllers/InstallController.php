@@ -145,7 +145,7 @@ class InstallController extends Controller
     {
         $out = [['label' => 'PHP 8.3 ou superior (atual: '.PHP_VERSION.')', 'ok' => version_compare(PHP_VERSION, '8.3.0', '>='), 'required' => true]];
         foreach (self::EXTENSIONS as $ext) {
-            $out[] = ['label' => 'Extensão '.$ext, 'ok' => extension_loaded($ext), 'required' => $ext !== 'zip'];
+            $out[] = ['label' => 'Extensão '.$ext.($ext === 'zip' ? ' (backups)' : ''), 'ok' => extension_loaded($ext), 'required' => $ext !== 'zip'];
         }
         $out[] = ['label' => 'Extensão pdo_mysql ou pdo_sqlite (banco de dados)', 'ok' => extension_loaded('pdo_mysql') || extension_loaded('pdo_sqlite'), 'required' => true];
         $out[] = ['label' => 'Suporte a WebP no GD (imagens leves)', 'ok' => function_exists('imagewebp'), 'required' => false];

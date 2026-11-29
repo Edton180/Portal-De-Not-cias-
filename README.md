@@ -3,7 +3,8 @@
 Sistema completo para portais de notícias: site no padrão dos grandes portais (G1, O Liberal, CNN Brasil,
 Folha, Washington Post), painel administrativo onde tudo é configurável, 8 temas prontos, página inicial
 montável, níveis de acesso da redação, anúncios de todas as plataformas (banners próprios em carrossel,
-Google AdSense, Google Ad Manager e qualquer outra rede), SEO para o Google Notícias e LGPD. Em português,
+Google AdSense, Google Ad Manager e qualquer outra rede), SEO para o Google Notícias e LGPD, **backup e
+restauração**, **monitoramento do servidor** e **importação automática de matérias** de outros sites. Em português,
 feito em Laravel 13 com PHP 8.3+.
 
 > Propriedade de **Edton Kaik Braz Da Conceição** — todos os direitos reservados. Software de **código
@@ -17,6 +18,9 @@ feito em Laravel 13 com PHP 8.3+.
 - [O que o sistema faz](#o-que-o-sistema-faz)
 - [Telas](#telas)
 - [Manual de cada tela do painel](docs/manual/README.md)
+- [Proposta comercial](PROPOSTA-COMERCIAL.md) · [Novidades da versão](CHANGELOG.md)
+- [Backup e restauração](docs/backup.md) · [Monitoramento do servidor](docs/monitoramento.md) ·
+  [Fontes automáticas e adicionar em massa](docs/importacao-automatica.md)
 - [Anúncios](docs/anuncios.md) · [Google e SEO](docs/google-e-seo.md) · [Temas](docs/temas.md) ·
   [Migração de outro site](docs/migracao.md) · [Segurança e LGPD](docs/seguranca-e-lgpd.md)
 - [Requisitos](#requisitos)
@@ -111,6 +115,25 @@ feito em Laravel 13 com PHP 8.3+.
 - E-mails: **aviso de login** (data, IP e navegador), **recuperação de senha**, avisos de novas pautas e
   mensagens, newsletter. Registro de atividades e tela do sistema (versões, servidor, fila, caches).
 
+**Backup, monitoramento e importação automática** (versão 1.1)
+- **Backup** completo (banco + imagens), só do banco, **só das matérias** ou só das imagens, em um arquivo
+  .zip. **Backup automático** diário ou semanal no horário escolhido, guardando os últimos N, com aviso por
+  e-mail se falhar. Baixar, enviar e **restaurar** pelo painel (com senha e cópia de segurança automática
+  antes) ou pela linha de comando. Funciona igual em **VPS, cPanel e localhost**, com MySQL, PostgreSQL ou
+  SQLite, sem precisar de mysqldump. O backup de matérias **junta** com o que existe e serve para levar
+  as matérias de um portal para outro. Guia: [docs/backup.md](docs/backup.md).
+- **Monitoramento do servidor**: disco, memória, processador, tempo ligado, espaço do banco, das imagens,
+  dos backups e dos registros, verificação de PHP, extensões e permissões, cron, https, modo de depuração,
+  últimos erros, **gráficos dos últimos 7 dias** e **alerta por e-mail** (disco cheio, cron parado, sem
+  backup). Reconhece se está em VPS, cPanel, Windows ou localhost. Guia: [docs/monitoramento.md](docs/monitoramento.md).
+- **Fontes automáticas**: o portal traz matérias sozinho de **feeds RSS/Atom**, **sites em WordPress**
+  (texto completo e foto pela API) e **mapas do site / Google Notícias**, de 15 em 15 minutos até uma vez
+  por dia, com editoria, autor, rascunho/revisão/publicada, filtro por palavras, texto completo, foto
+  baixada, crédito com link para o original e **sem duplicar**. Botões "Testar fonte" e "Buscar agora".
+- **Adicionar em massa**: cole vários links e o portal monta cada matéria (título, linha fina, texto
+  limpo, foto, data, editoria e tags), lendo os dados do Google (NewsArticle) e o texto principal da
+  página, sem menus, propagandas nem "leia também". Guia: [docs/importacao-automatica.md](docs/importacao-automatica.md).
+
 **Instalação**
 - Instalador pelo navegador em 4 blocos (servidor, portal, banco e super admin), com tema e modelo de
   página inicial e dados de demonstração opcionais. MySQL/MariaDB ou SQLite.
@@ -152,6 +175,9 @@ No celular:
 | ![Anúncios](docs/screenshots/painel/15-anuncios.png) | ![Posições e carrossel](docs/screenshots/painel/17-posicoes-carrossel.png) |
 | ![Relatório de anúncios](docs/screenshots/painel/18-relatorio-anuncios.png) | ![Importar matérias](docs/screenshots/painel/10-importar.png) |
 | ![Domínio e e-mail](docs/screenshots/painel/26-config-dominio-email.png) | ![Usuários e acessos](docs/screenshots/painel/23-usuarios.png) |
+| ![Backups](docs/screenshots/painel/37-backups.png) | ![Monitoramento do servidor](docs/screenshots/painel/38-monitoramento.png) |
+| ![Fontes automáticas](docs/screenshots/painel/39-fontes-automaticas.png) | ![Testar fonte](docs/screenshots/painel/41-testar-fonte.png) |
+| ![Adicionar em massa](docs/screenshots/painel/43-resultado-em-massa.png) | ![Matéria importada com crédito](docs/screenshots/site/15-materia-importada-com-fonte.png) |
 
 As telas usam dados fictícios do `DemoSeeder`. O [manual](docs/manual/README.md) mostra e explica cada item
 do painel. Para refazer as capturas: `python3 docs/ferramentas/capturar-telas.py` (detalhes no manual).
@@ -209,11 +235,22 @@ Uma única linha no cron cuida de tudo:
 | Quando | O quê |
 |---|---|
 | a cada minuto | processa a fila (newsletter, confirmações) e para sozinho (próprio para hospedagem compartilhada) |
-| a cada 5 minutos | tira da faixa "Urgente" as notícias cujo prazo acabou |
+| a cada minuto | sinal de vida do agendador (o monitoramento avisa se o cron parar) |
+| a cada 5 minutos | tira da faixa "Urgente" as notícias cujo prazo acabou e busca matérias nas **fontes automáticas** cujo intervalo venceu |
+| de hora em hora | grava a leitura do servidor (disco, memória, carga, banco) e manda alerta por e-mail se houver problema; faz o **backup automático** no horário escolhido |
 | semanal | apaga estatísticas diárias com mais de 400 dias e falhas antigas da fila |
 
-Comandos úteis: `php artisan portal:import arquivo.xml --baixar-imagens` (importar o site antigo),
-`php artisan portal:breaking-cleanup`, `php artisan portal:prune-stats`, `php artisan optimize`.
+Comandos úteis:
+
+| Comando | Para quê |
+|---|---|
+| `php artisan portal:backup completo` | backup (tipos: `completo`, `banco`, `materias`, `imagens`) |
+| `php artisan portal:restaurar arquivo.zip` | restaura um backup (`--usar-chave` ao mudar de servidor) |
+| `php artisan portal:fontes --todas` | busca agora em todas as fontes automáticas |
+| `php artisan portal:importar-links links.txt` | adiciona em massa as matérias dos links do arquivo |
+| `php artisan portal:monitor` | grava a leitura do servidor e mostra os alertas |
+| `php artisan portal:import arquivo.xml --baixar-imagens` | importa o site antigo (WordPress, CSV ou RSS) |
+| `php artisan portal:breaking-cleanup` · `portal:prune-stats` · `optimize` | manutenção |
 
 ## Segurança
 

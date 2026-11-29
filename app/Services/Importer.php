@@ -197,33 +197,91 @@ final class Importer
                 'category' => isset($item->category) ? [(string) $item->category, Str::slug((string) $item->category)] : null,
                 'image' => $image,
                 'author' => (string) $item->children('http://purl.org/dc/elements/1.1/')->creator,
-                'source_url' => (string) $item->link,
+                'old_link' => (string) $item->link,
             ]);
         }
 
         return $this->report;
     }
 
+    /**
+     * Grava uma matéria vinda de uma fonte automática ou do adicionador em massa.
+     * Chaves aceitas: title, subtitle, kicker, body, excerpt, published_at, modified_at, category [nome, slug],
+     * tags, image, image_credit, author, video, source_url.
+     *
+     * @param  array<string, mixed>  $d
+     */
+    public function item(array $d): ?Post
+    {
+        return $this->save($d);
+    }
+
+    /** @return array{created: int, updated: int, skipped: int, images: int, errors: list<string>} */
+    public function report(): array
+    {
+        return $this->report;
+    }
+
+    public function reset(): self
+    {
+        $this->report = ['created' => 0, 'updated' => 0, 'skipped' => 0, 'images' => 0, 'errors' => []];
+
+        return $this;
+    }
+
+    /** Já existe matéria com este link de origem? */
+    public static function alreadyImported(string $sourceUrl): bool
+    {
+        return $sourceUrl !== '' && Post::withTrashed()->where('source_url', self::normalizeUrl($sourceUrl))->exists();
+    }
+
+    public static function normalizeUrl(string $url): string
+    {
+        $url = trim($url);
+        // tira parâmetros de rastreamento (utm_*, fbclid...) para não duplicar a mesma matéria
+        $parts = parse_url($url);
+        if (! $parts || empty($parts['host'])) {
+            return Str::limit($url, 1000, '');
+        }
+        parse_str($parts['query'] ?? '', $q);
+        $q = array_filter($q, fn ($k) => ! preg_match('/^(utm_|fbclid|gclid|amp$|mc_)/i', (string) $k), ARRAY_FILTER_USE_KEY);
+        $clean = ($parts['scheme'] ?? 'https').'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '').($parts['path'] ?? '/').($q ? '?'.http_build_query($q) : '');
+
+        return Str::limit($clean, 1000, '');
+    }
+
     /** @param array<string, mixed> $d */
-    private function save(array $d): void
+    private function save(array $d): ?Post
     {
         try {
-            $title = Str::limit(trim((string) $d['title']), 220, '');
+            $title = Str::limit(trim(html_entity_decode((string) $d['title'], ENT_QUOTES | ENT_HTML5, 'UTF-8')), 220, '');
             if ($title === '') {
                 $this->report['skipped']++;
 
-                return;
+                return null;
             }
-            $slug = Str::slug(Str::limit((string) ($d['slug'] ?: $title), 190, '')) ?: Str::slug($title);
-            $existing = Post::withTrashed()->where('slug', $slug)->first();
+            $sourceUrl = ! empty($d['source_url']) ? self::normalizeUrl((string) $d['source_url']) : '';
+            $slug = Str::slug(Str::limit((string) (($d['slug'] ?? '') ?: $title), 190, '')) ?: Str::slug($title);
+            if ($sourceUrl !== '') {
+                // fontes automáticas: a mesma matéria é reconhecida pelo link de origem
+                $existing = Post::withTrashed()->where('source_url', $sourceUrl)->first();
+                if (! $existing && Post::withTrashed()->where('slug', $slug)->exists()) {
+                    $slug = Str::limit($slug, 180, '').'-'.Str::lower(Str::random(4));
+                }
+            } else {
+                $existing = Post::withTrashed()->where('slug', $slug)->first();
+            }
             if ($existing && ! ($this->options['update_existing'] ?? false)) {
                 $this->report['skipped']++;
 
-                return;
+                return null;
             }
             $post = $existing ?? new Post(['slug' => $slug]);
 
-            $published = $this->date($d['published_at'] ?? null) ?? now();
+            $published = ($this->options['keep_date'] ?? true) ? ($this->date($d['published_at'] ?? null) ?? now()) : now();
+            if ($published->isFuture() && ($this->options['status'] ?? 'published') === 'published' && empty($d['draft'])) {
+                $published = now();
+            }
             $modified = $this->date($d['modified_at'] ?? null);
             $body = HtmlSanitizer::clean((string) $d['body']);
 
@@ -243,10 +301,13 @@ final class Importer
                 'video_url' => ! empty($d['video']) && Embed::supports((string) $d['video']) ? (string) $d['video'] : null,
                 'cover_credit' => $d['image_credit'] ?? null,
                 'reading_time' => Post::readingTime($body),
-                'source_url' => null,
+                'source_name' => $sourceUrl !== '' && ($this->options['credit_source'] ?? true) ? Str::limit((string) ($this->options['source_name'] ?? '') ?: (string) parse_url($sourceUrl, PHP_URL_HOST), 150, '') : $post->source_name,
+                'source_url' => $sourceUrl !== '' ? $sourceUrl : $post->source_url,
+                'import_source_id' => $this->options['import_source_id'] ?? $post->import_source_id,
             ]);
             if (! empty($d['image']) && preg_match('#^https?://#i', (string) $d['image'])) {
-                $post->cover_path = $this->image((string) $d['image'], $title);
+                $cover = $this->image((string) $d['image'], $title);
+                $post->cover_path = $cover !== null && strlen($cover) <= 255 ? $cover : $post->cover_path;
             }
             // mantém as datas originais em created_at/updated_at também
             $post->created_at = $post->created_at ?? $published;
@@ -256,9 +317,13 @@ final class Importer
             $post->tags()->sync(Tag::idsFromString(implode(',', (array) ($d['tags'] ?? []))));
 
             $existing ? $this->report['updated']++ : $this->report['created']++;
+
+            return $post;
         } catch (Throwable $e) {
             $this->report['errors'][] = Str::limit((string) ($d['title'] ?? '?'), 60).': '.Str::limit($e->getMessage(), 150);
             $this->report['skipped']++;
+
+            return null;
         }
     }
 
@@ -309,7 +374,7 @@ final class Importer
             }
         }
 
-        return auth()->id();
+        return auth()->id() ?? User::orderBy('id')->value('id');
     }
 
     /** Baixa a imagem para o portal (opção marcada) ou mantém o link de origem. */

@@ -33,7 +33,7 @@ class SecurityHeaders
 
         if ($request->is('painel') || $request->is('painel/*') || $request->is('install') || $request->is('install/*') || $request->is('entrar')) {
             $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
-            $response->headers->set('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self' https:; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'self'");
+            $response->headers->set('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https: http:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self' https:; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'self'");
         } else {
             $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
             $response->headers->set('Content-Security-Policy', "frame-ancestors 'self'; base-uri 'self'; upgrade-insecure-requests");

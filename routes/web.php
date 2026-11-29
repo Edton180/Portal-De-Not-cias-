@@ -71,6 +71,17 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
     Route::middleware('can.do:posts.edit_all')->group(function () {
         Route::get('importar', [Admin\ImportController::class, 'index'])->name('import.index');
         Route::post('importar', [Admin\ImportController::class, 'store'])->name('import.store');
+        Route::get('fontes', [Admin\SourceController::class, 'index'])->name('sources.index');
+        Route::get('fontes/nova', [Admin\SourceController::class, 'create'])->name('sources.create');
+        Route::post('fontes', [Admin\SourceController::class, 'store'])->name('sources.store');
+        Route::get('fontes/{source}/editar', [Admin\SourceController::class, 'edit'])->name('sources.edit');
+        Route::put('fontes/{source}', [Admin\SourceController::class, 'update'])->name('sources.update');
+        Route::delete('fontes/{source}', [Admin\SourceController::class, 'destroy'])->name('sources.destroy');
+        Route::get('fontes/{source}/testar', [Admin\SourceController::class, 'test'])->name('sources.test');
+        Route::post('fontes/{source}/buscar', [Admin\SourceController::class, 'run'])->middleware('throttle:20,1')->name('sources.run');
+        Route::post('fontes/{source}/ligar', [Admin\SourceController::class, 'toggle'])->name('sources.toggle');
+        Route::get('adicionar-em-massa', [Admin\BulkImportController::class, 'index'])->name('bulk.index');
+        Route::post('adicionar-em-massa', [Admin\BulkImportController::class, 'store'])->middleware('throttle:10,1')->name('bulk.store');
     });
 
     Route::middleware('can.do:categories.manage')->group(function () {
@@ -164,7 +175,21 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
 
     Route::get('atividades', [Admin\ActivityController::class, 'index'])->middleware('can.do:activity.view')->name('activity.index');
 
+    Route::middleware('can.do:backups.manage')->group(function () {
+        Route::get('backups', [Admin\BackupController::class, 'index'])->name('backups.index');
+        Route::post('backups', [Admin\BackupController::class, 'store'])->middleware('throttle:10,1')->name('backups.store');
+        Route::post('backups/agendamento', [Admin\BackupController::class, 'schedule'])->name('backups.schedule');
+        Route::post('backups/enviar', [Admin\BackupController::class, 'upload'])->name('backups.upload');
+        Route::get('backups/{file}/baixar', [Admin\BackupController::class, 'download'])->where('file', '[A-Za-z0-9._\-]+')->name('backups.download');
+        Route::post('backups/{file}/restaurar', [Admin\BackupController::class, 'restore'])->where('file', '[A-Za-z0-9._\-]+')->middleware('throttle:5,1')->name('backups.restore');
+        Route::delete('backups/{file}', [Admin\BackupController::class, 'destroy'])->where('file', '[A-Za-z0-9._\-]+')->name('backups.destroy');
+    });
+
     Route::middleware('can.do:system.manage')->group(function () {
+        Route::get('monitoramento', [Admin\MonitorController::class, 'index'])->name('monitor.index');
+        Route::get('monitoramento/ao-vivo', [Admin\MonitorController::class, 'live'])->name('monitor.live');
+        Route::post('monitoramento/alertas', [Admin\MonitorController::class, 'settings'])->name('monitor.settings');
+        Route::post('monitoramento/limpar-registro', [Admin\MonitorController::class, 'clearLog'])->name('monitor.clear-log');
         Route::get('sistema', [Admin\SystemController::class, 'index'])->name('system.index');
         Route::post('sistema/limpar-cache', [Admin\SystemController::class, 'clearCache'])->name('system.clear');
         Route::post('sistema/otimizar', [Admin\SystemController::class, 'optimize'])->name('system.optimize');
