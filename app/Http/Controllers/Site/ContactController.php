@@ -101,7 +101,7 @@ class ContactController extends Controller
     }
 
     /** @return list<string> */
-    public function options(array $f): array
+    private function options(array $f): array
     {
         return array_values(array_filter(array_map('trim', preg_split('/[\r\n;]+/', (string) $f['options']) ?: [])));
     }

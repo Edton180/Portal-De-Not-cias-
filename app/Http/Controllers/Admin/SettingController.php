@@ -134,6 +134,7 @@ class SettingController extends Controller
 
         return $out + [
             'site.force_https' => $request->boolean('site.force_https'),
+            'site.canonical_redirect' => $request->boolean('site.canonical_redirect'),
             'mail.login_alert' => $request->boolean('mail.login_alert'),
             'mail.notify_tips' => $request->boolean('mail.notify_tips'),
             'mail.notify_contact' => $request->boolean('mail.notify_contact'),

@@ -9,6 +9,7 @@ declare(strict_types=1);
  * Uso sujeito ao arquivo LICENSE na raiz do projeto.
  */
 
+use App\Http\Middleware\CanonicalDomain;
 use App\Http\Middleware\CheckInstallation;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureStaff;
@@ -16,6 +17,7 @@ use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Request;
 
 // Primeira execução sem .env: cria a partir do .env.example com uma APP_KEY nova, para o instalador abrir.
@@ -37,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
+            CanonicalDomain::class,
             CheckInstallation::class,
             SecurityHeaders::class,
         ]);
@@ -50,4 +53,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['password', 'password_confirmation', 'current_password', 'db_password']);
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->expectsJson());
+        // arquivo maior que o limite do PHP (post_max_size): volta para a tela com uma explicação
+        $exceptions->render(function (PostTooLargeException $e, Request $request) {
+            $msg = 'O arquivo enviado passa do limite deste servidor ('.ini_get('post_max_size').'). Aumente upload_max_filesize e post_max_size no PHP (cPanel: Selecionar versão do PHP › Opções) ou envie um arquivo menor.';
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $msg], 413);
+            }
+
+            return redirect()->to(url()->previous() ?: '/')->with('error', $msg)->withErrors(['upload' => $msg]);
+        });
     })->create();

@@ -1,7 +1,7 @@
 @echo off
 rem Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
 rem Auto instalador para testar no Windows (localhost). Dê dois cliques neste arquivo.
-rem Precisa do PHP 8.3+ e do MySQL/MariaDB: o Laragon traz tudo pronto (veja docs\instalacao\computador.md).
+rem Precisa do PHP 8.3+ (e do MySQL/MariaDB, ou use SQLite): o Laragon traz tudo pronto (veja docs\instalacao\computador.md).
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
@@ -23,7 +23,11 @@ if errorlevel 1 (
     echo  [X] E preciso o PHP 8.3 ou mais novo. No Laragon: Menu ^> PHP ^> Versao.
     goto fim
 )
-for %%e in (pdo_mysql mbstring openssl fileinfo gd zip curl) do (
+php -m | findstr /i /x "pdo_mysql pdo_sqlite" >nul || (
+    echo  [X] Ative a extensao pdo_mysql ^(MySQL/MariaDB^) ou pdo_sqlite ^(SQLite^) no php.ini.
+    goto fim
+)
+for %%e in (mbstring openssl fileinfo gd zip curl dom) do (
     php -m | findstr /i /x "%%e" >nul || (
         echo  [X] Extensao do PHP desativada: %%e. Ative no php.ini ^(linha extension=%%e^).
         goto fim
@@ -65,7 +69,7 @@ netstat -an | findstr /r /c:":%PORTA% .*LISTENING" >nul && (
 
 echo.
 echo  Pronto! O navegador vai abrir em http://127.0.0.1:%PORTA%
-echo  O instalador pede os dados do banco ^(no Laragon: usuario root, senha em branco^).
+echo  No instalador escolha SQLite ^(sem configurar nada^) ou MySQL ^(no Laragon: usuario root, senha em branco^).
 echo  Deixe esta janela aberta enquanto usa o sistema. Para parar: feche a janela.
 echo.
 start "" "http://127.0.0.1:%PORTA%"

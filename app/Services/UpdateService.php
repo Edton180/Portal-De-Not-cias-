@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Support\Settings;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -136,10 +137,12 @@ final class UpdateService
                 $out['error'] = 'A versão '.$out['latest'].' não tem o pacote '.self::PACKAGE.' anexado.';
             }
             $out['available'] = $out['asset'] && version_compare($out['latest'], $this->currentVersion(), '>');
+        } catch (ConnectionException) {
+            $out['error'] = 'Não foi possível falar com o GitHub (servidor sem internet ou acesso bloqueado pela hospedagem). Tente mais tarde ou use "Atualizar com um pacote".';
         } catch (Throwable $e) {
             $out['error'] = Str::limit($e->getMessage(), 300);
         }
-        Cache::put($key, $out, now()->addMinutes(30));
+        Cache::put($key, $out, now()->addMinutes($out['error'] ? 5 : 30));
         Settings::set(['update.last_check' => $out['checked_at'], 'update.latest' => $out['latest'] ?? '']);
 
         return $out;
@@ -286,6 +289,7 @@ final class UpdateService
         $dbBackup = null;
         $wentDown = false;
         $written = [];
+        $batch = 0;
         try {
             // 1. cópias de segurança
             $log('Fazendo backup do banco de dados...');
@@ -318,7 +322,10 @@ final class UpdateService
             // 4. banco de dados
             if ($plan['migrations']) {
                 $log('Atualizando o banco de dados ('.count($plan['migrations']).' migração(ões))...');
-                $this->migrate();
+                $this->migrate(['migrate', '--force', '--no-interaction']);
+                // guarda o lote das migrações para o "desfazer" poder voltar o banco também
+                $batch = (int) DB::table('migrations')->whereIn('migration', $plan['migrations'])->max('batch');
+                $this->updateMeta($codeBackup, ['batch' => $batch ?: null]);
             }
 
             // 5. caches
@@ -330,6 +337,12 @@ final class UpdateService
             }
         } catch (Throwable $e) {
             $log('Falhou: '.$e->getMessage().' — desfazendo...');
+            if ($batch > 0) {
+                try {
+                    $this->migrate(['migrate:rollback', '--batch='.$batch, '--force', '--no-interaction']);
+                } catch (Throwable) {
+                }
+            }
             $this->rollbackCode($codeBackup);
             if ($dbBackup && $plan['migrations']) {
                 try {
@@ -379,6 +392,13 @@ final class UpdateService
         } catch (Throwable) {
         }
         try {
+            // desfaz as mudanças de estrutura do banco enquanto o código novo ainda está no lugar
+            if (! empty($meta['batch'])) {
+                try {
+                    $this->migrate(['migrate:rollback', '--batch='.(int) $meta['batch'], '--force', '--no-interaction']);
+                } catch (Throwable) {
+                }
+            }
             $this->rollbackCode($path);
             if (! empty($meta['db_backup'])) {
                 $svc = app(BackupService::class);
@@ -561,12 +581,28 @@ final class UpdateService
         }
     }
 
-    /** Roda as migrações num processo novo (com o código novo); se o servidor não deixa, roda aqui mesmo. */
-    private function migrate(): void
+    /** @param array<string, mixed> $values */
+    private function updateMeta(string $file, array $values): void
+    {
+        $zip = new ZipArchive;
+        if ($zip->open($file) !== true) {
+            return;
+        }
+        $meta = json_decode((string) $zip->getFromName('_atualizacao.json'), true) ?: [];
+        $zip->addFromString('_atualizacao.json', json_encode(array_merge($meta, $values), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        $zip->close();
+    }
+
+    /**
+     * Roda um comando do banco num processo novo (com o código novo); se o servidor não deixa, roda aqui mesmo.
+     *
+     * @param  list<string>  $args
+     */
+    private function migrate(array $args): void
     {
         $php = $this->phpCli();
         if ($php && function_exists('proc_open')) {
-            $p = @proc_open([$php, base_path('artisan'), 'migrate', '--force', '--no-interaction'], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, base_path());
+            $p = @proc_open(array_merge([$php, base_path('artisan')], $args), [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, base_path());
             if (is_resource($p)) {
                 $out = stream_get_contents($pipes[1]).stream_get_contents($pipes[2]);
                 if (proc_close($p) !== 0) {
@@ -576,7 +612,13 @@ final class UpdateService
                 return;
             }
         }
-        if (Artisan::call('migrate', ['--force' => true]) !== 0) {
+        $params = ['--force' => true];
+        foreach (array_slice($args, 1) as $a) {
+            if (str_starts_with($a, '--batch=')) {
+                $params['--batch'] = (int) substr($a, 8);
+            }
+        }
+        if (Artisan::call($args[0], $params) !== 0) {
             throw new RuntimeException('Erro ao atualizar o banco: '.Str::limit(Artisan::output(), 400));
         }
     }

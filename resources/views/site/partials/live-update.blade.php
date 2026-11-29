@@ -1,4 +1,4 @@
-<article class="live-item {{ $u->is_pinned ? 'is-pinned' : '' }}" id="atualizacao-{{ $u->id }}" data-live-id="{{ $u->id }}">
+<article class="live-item {{ $u->is_pinned ? 'is-pinned' : '' }}" id="atualizacao-{{ $u->id }}">
     <time datetime="{{ $u->created_at->toIso8601String() }}">{{ $u->created_at->timezone(config('app.timezone'))->format('H\hi') }}@if ($u->is_pinned) · Fixado @endif</time>
     <div>
         @if ($u->title)<h3>{{ $u->title }}</h3>@endif

@@ -86,7 +86,7 @@
 <div class="adm-main">
     <header class="adm-top">
         <button class="adm-burger" type="button" data-side-toggle aria-label="Menu">☰</button>
-        <form class="adm-search" action="{{ route('admin.posts.index') }}" method="get"><input type="search" name="q" placeholder="Buscar notícia pelo título ou número" value="{{ request()->routeIs('admin.posts.index') ? request('q') : '' }}"></form>
+        @if ($u->hasPermission('posts.create') || $u->hasPermission('posts.edit_all'))<form class="adm-search" action="{{ route('admin.posts.index') }}" method="get"><input type="search" name="q" placeholder="Buscar notícia pelo título ou número" value="{{ request()->routeIs('admin.posts.index') ? request('q') : '' }}"></form>@else<span class="adm-search"></span>@endif
         <a class="btn btn-sm btn-ghost" href="{{ route('home') }}" target="_blank" rel="noopener">Ver o site ↗</a>
         @if ($u->hasPermission('posts.create'))<a class="btn btn-sm" href="{{ route('admin.posts.create') }}">+ Notícia</a>@endif
         <div class="adm-user" data-dropdown>

@@ -55,7 +55,8 @@
             <h2>Domínio do site</h2>
             <div class="row" style="margin-top:10px">
                 <div class="field"><label>Endereço principal do site</label><input type="url" name="site[url]" value="{{ $v('site.url') ?: config('app.url') }}" placeholder="https://www.seuportal.com.br"><small>Usado nos links das matérias, no mapa do site, no RSS, nos e-mails e para o Google. Depois de trocar o domínio no servidor (DNS), atualize aqui.</small></div>
-                <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="site[force_https]" value="1" @checked($chk('site.force_https'))> Forçar https em todos os links <small>Ligue quando o certificado SSL estiver ativo.</small></label></div>
+                <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="site[force_https]" value="1" @checked($chk('site.force_https'))> Forçar https em todos os links <small>Ligue quando o certificado SSL estiver ativo.</small></label>
+                    <label class="check"><input type="checkbox" name="site[canonical_redirect]" value="1" @checked($chk('site.canonical_redirect'))> Levar todo acesso para o endereço principal <small>Quem entrar com ou sem "www", ou por http, vai para o endereço acima (redirecionamento 301, como o Google recomenda). Ligue depois de conferir que o endereço acima abre o site.</small></label></div>
             </div>
             <h2 style="margin-top:12px">E-mail do portal</h2>
             <p class="help">Usado no aviso de login, na recuperação de senha, na newsletter e nos avisos à redação. Para Gmail ou Google Workspace, ative a verificação em duas etapas e crie uma <b>senha de app</b> em myaccount.google.com › Segurança › Senhas de app; use essa senha aqui.</p>

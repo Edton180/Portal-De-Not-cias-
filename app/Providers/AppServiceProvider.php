@@ -18,6 +18,7 @@ use App\Services\NewsFeed;
 use App\Support\MailConfig;
 use App\Support\Theme;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
@@ -38,6 +39,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Cloudflare / proxy reverso (TRUSTED_PROXIES no .env): IP real do leitor e https corretos
+        if ($proxies = config('portal.trusted_proxies')) {
+            TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', (string) $proxies)));
+        }
+
         // domínio, https e servidor de e-mail definidos no painel pelo super admin
         MailConfig::apply();
 

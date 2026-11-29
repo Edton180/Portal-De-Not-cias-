@@ -168,7 +168,7 @@ instalar_local() {
         [ "$porta" -lt 8100 ] || erro "Nenhuma porta livre entre 8000 e 8099. Feche outros servidores ou rode: PORTA=9000 bash instalar.sh --local"
     done
     azul "Pronto! Abrindo http://127.0.0.1:$porta"
-    echo "  O instalador vai pedir os dados do banco MySQL ou MariaDB do seu computador."
+    echo "  No instalador escolha SQLite (mais simples, sem configurar nada) ou informe o MySQL/MariaDB do computador."
     echo "  Para parar o sistema, aperte Ctrl+C. Para abrir de novo: bash instalar.sh --local"
     (sleep 2 && { command -v xdg-open >/dev/null && xdg-open "http://127.0.0.1:$porta" || open "http://127.0.0.1:$porta"; } >/dev/null 2>&1 || true) &
     trap - ERR
@@ -702,7 +702,18 @@ atualizar_vps() {
         ORIGEM="$CODIGO"
         obter_codigo
     fi
-    [ -f "$ORIGEM/artisan" ] || erro "Não achei os arquivos novos do sistema. Rode o instalar.sh de dentro da pasta da versão nova."
+    if [ ! -f "$ORIGEM/artisan" ] || [ "$ORIGEM" = "$DESTINO" ]; then
+        # sem uma cópia nova do código: usa o atualizador do próprio sistema (versão publicada no GitHub,
+        # só os arquivos que mudaram, com backup e "desfazer" no painel)
+        (cd "$DESTINO" && php artisan list --raw 2>/dev/null | grep -q '^portal:atualizar') \
+            || erro "Não achei os arquivos novos do sistema. Rode o instalar.sh de dentro da pasta da versão nova."
+        azul "Atualizando o sistema em $DESTINO pela versão publicada"
+        (cd "$DESTINO" && php artisan portal:atualizar --sim)
+        aplicar_permissoes 640
+        chown -R www-data:www-data "$DESTINO/storage" "$DESTINO/bootstrap/cache" "$DESTINO/public/uploads" "$DESTINO/.env"
+        ok "Atualização concluída"
+        return
+    fi
     azul "Atualizando o sistema em $DESTINO"
     conferir_php
     export COMPOSER_ALLOW_SUPERUSER=1

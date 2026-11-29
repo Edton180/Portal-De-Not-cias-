@@ -5,10 +5,11 @@
     @if (auth()->user()->hasPermission('posts.create'))<a class="btn" href="{{ route('admin.posts.create') }}">Escrever notícia</a>@endif
 @endsection
 @section('content')
+@php($canPosts = auth()->user()->hasPermission('posts.create') || auth()->user()->hasPermission('posts.edit_all'))
 <div class="cards">
     <div class="stat"><span>Leituras hoje</span><strong>{{ number_br($stats['views_today']) }}</strong><small>{{ number_br($stats['views_30']) }} nos últimos 30 dias</small></div>
     <div class="stat"><span>Publicadas hoje</span><strong>{{ $stats['today_posts'] }}</strong><small>{{ number_br($stats['published']) }} no total</small></div>
-    <div class="stat {{ $stats['review'] ? 'alert-stat' : '' }}"><span>Aguardando revisão</span><strong>{{ $stats['review'] }}</strong><small><a href="{{ route('admin.posts.index', ['status' => 'review']) }}">ver fila</a></small></div>
+    <div class="stat {{ $stats['review'] ? 'alert-stat' : '' }}"><span>Aguardando revisão</span><strong>{{ $stats['review'] }}</strong>@if ($canPosts)<small><a href="{{ route('admin.posts.index', ['status' => 'review']) }}">ver fila</a></small>@endif</div>
     @if ($stats['comments'] !== null)<div class="stat {{ $stats['comments'] ? 'alert-stat' : '' }}"><span>Comentários para moderar</span><strong>{{ $stats['comments'] }}</strong><small><a href="{{ route('admin.comments.index') }}">moderar</a></small></div>@endif
     @if ($stats['tips'] !== null)<div class="stat {{ $stats['tips'] ? 'alert-stat' : '' }}"><span>Sugestões de leitores</span><strong>{{ $stats['tips'] }}</strong><small><a href="{{ route('admin.tips.index', ['status' => 'new']) }}">ver novas</a></small></div>@endif
     <div class="stat"><span>Anúncios hoje</span><strong>{{ number_br($stats['ad_impressions']) }}</strong><small>{{ number_br($stats['ad_clicks']) }} cliques</small></div>
@@ -26,7 +27,7 @@
             </div>
             <div class="chart-axis"><span>{{ \Illuminate\Support\Carbon::parse($days->keys()->first())->format('d/m') }}</span><span>hoje</span></div>
         </div>
-        @if ($reviewQueue->isNotEmpty())
+        @if ($canPosts && $reviewQueue->isNotEmpty())
             <div class="card">
                 <div class="card-h"><h2>Fila de revisão</h2><a href="{{ route('admin.posts.index', ['status' => 'review']) }}">ver todas</a></div>
                 <div class="table-wrap"><table class="t">
@@ -36,6 +37,7 @@
                 </table></div>
             </div>
         @endif
+        @if ($canPosts)
         <div class="card">
             <div class="card-h"><h2>Minhas notícias recentes</h2><a href="{{ route('admin.posts.index', ['autor' => auth()->id()]) }}">ver todas</a></div>
             @forelse ($myPosts as $p)
@@ -44,6 +46,7 @@
                 <p class="muted">Você ainda não escreveu nenhuma notícia.</p>
             @endforelse
         </div>
+        @endif
     </div>
     <div>
         <div class="card">

@@ -43,7 +43,7 @@ final class Settings
         // domínio e e-mail (só super admin)
         'site.url' => null,
         'site.force_https' => false,
-        'site.redirect_www' => 'none',
+        'site.canonical_redirect' => false,
         'mail.mailer' => null,
         'mail.host' => null,
         'mail.port' => 587,
@@ -119,9 +119,6 @@ final class Settings
 
         'home.breaking_enabled' => true,
         'home.most_read_days' => 7,
-        'home.show_videos' => true,
-        'home.show_opinion' => true,
-        'home.latest_count' => 10,
 
         'post.related_count' => 4,
         'post.read_also' => true,

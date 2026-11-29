@@ -22,6 +22,9 @@ return [
 
     // Fotos: o lado maior é reduzido para este tamanho (em pixels), sem cortar. Vídeos: limite em MB.
     // Atualizações pelo painel: repositório no GitHub (dono/nome) e token de leitura (repositório privado).
+    // Cloudflare / proxy reverso: "*" ou lista de IPs separados por vírgula
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     'update_repo' => env('UPDATE_REPO', 'Edton180/Portal-De-Not-cias-'),
     'update_token' => env('UPDATE_TOKEN'),
 
