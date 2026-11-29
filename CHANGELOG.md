@@ -10,6 +10,8 @@
 - Instala só os arquivos que mudaram, com backup do banco e dos arquivos antes, manutenção de segundos,
   migrações novas e retorno automático se algo falhar. Desfazer as 3 últimas atualizações.
 - Nunca toca em `.env`, fotos e vídeos, backups, registros nem nos ajustes da hospedagem (`.htaccess`).
+- Funciona com repositório público (sem token) ou privado (token somente leitura, guardado criptografado),
+  pela release publicada ou direto pelo código da branch principal (mantendo as bibliotecas do servidor).
 - Atualizar com pacote enviado, pela linha de comando (`portal:atualizar`) e pelo `instalar.sh --atualizar`.
 - Aviso diário por e-mail quando sai versão nova. Ferramenta `publicar-versao.sh` para publicar versões.
 

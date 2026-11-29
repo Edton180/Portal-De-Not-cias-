@@ -214,7 +214,7 @@ Desenvolvido por **Edton Braz**
 - **Atualizações pelo painel**: quando sai versão nova, um clique mostra o que muda e outro instala só os
   arquivos alterados, com backup antes, retorno automático se algo falhar e opção de desfazer — sem perder
   matérias, fotos, usuários nem configurações.
-- Código testado com 77 testes automáticos; documentação completa com manual de cada tela.
+- Código testado com 80 testes automáticos; documentação completa com manual de cada tela.
 
 ![Instalador](docs/screenshots/install.png)
 

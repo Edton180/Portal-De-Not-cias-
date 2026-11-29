@@ -171,8 +171,8 @@ final class UpdateService
 
             // 3. sem release (ou origem "branch"): a versão do código da branch principal
             if (! $out['asset'] && $this->channel() !== 'release') {
-                $config = $this->github()->withHeaders(['Accept' => 'application/vnd.github.raw'])->get($this->api('/contents/config/portal.php'), ['ref' => $branch]);
-                if (! $config->successful() || ! preg_match("/'version'\s*=>\s*'([^']+)'/", $config->body(), $m)) {
+                $config = $this->repoFile('config/portal.php', $branch);
+                if ($config === null || ! preg_match("/'version'\s*=>\s*'([^']+)'/", $config, $m)) {
                     throw new RuntimeException('Não foi possível ler a versão em config/portal.php da branch '.$branch.'.');
                 }
                 $out['source'] = 'branch';
@@ -181,9 +181,8 @@ final class UpdateService
                 $out['url'] = 'https://github.com/'.$this->repository().'/tree/'.$branch;
                 $out['asset'] = null;
                 $out['error'] = null;
-                $changelog = $this->github()->withHeaders(['Accept' => 'application/vnd.github.raw'])->get($this->api('/contents/CHANGELOG.md'), ['ref' => $branch]);
-                if ($changelog->successful()) {
-                    $out['notes'] = Str::limit($this->changelogSection($changelog->body(), $m[1]), 8000);
+                if (($changelog = $this->repoFile('CHANGELOG.md', $branch)) !== null) {
+                    $out['notes'] = Str::limit($this->changelogSection($changelog, $m[1]), 8000);
                 }
                 $commit = $this->github()->get($this->api('/commits/'.rawurlencode($branch)));
                 $out['published_at'] = $commit->successful() ? $commit->json('commit.committer.date') : null;
@@ -225,6 +224,21 @@ final class UpdateService
         }
 
         return $file;
+    }
+
+    /** Conteúdo de um arquivo do repositório numa branch (API "contents", com ou sem token). */
+    private function repoFile(string $path, string $ref): ?string
+    {
+        $res = $this->github()->get($this->api('/contents/'.$path), ['ref' => $ref]);
+        if (! $res->successful()) {
+            return null;
+        }
+        $json = $res->json();
+        if (is_array($json) && isset($json['content'])) {
+            return base64_decode(str_replace(["\n", "\r"], '', (string) $json['content'])) ?: null;
+        }
+
+        return str_starts_with(ltrim($res->body()), '{') ? null : $res->body();
     }
 
     private function api(string $path = ''): string

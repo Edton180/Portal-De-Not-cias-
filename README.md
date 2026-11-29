@@ -146,6 +146,8 @@ feito em Laravel 13 com PHP 8.3+.
   que muda; outro instala **só os arquivos que mudaram**, com backup antes, site em manutenção por segundos,
   migrações novas do banco e **retorno automático se algo falhar**. Dá para **desfazer** depois.
 - Nunca toca no `.env`, nas fotos e vídeos, nos backups nem nos ajustes da hospedagem (`.htaccess`).
+- Funciona com o repositório **público** (sem token) ou **privado** (token somente leitura), pela
+  **release** publicada ou direto pelo **código da branch principal** (basta subir a versão e enviar).
 - Também por pacote enviado (servidor sem internet) e pela linha de comando.
 
 **Instalação**

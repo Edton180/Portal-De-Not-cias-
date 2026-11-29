@@ -9,7 +9,9 @@ mostra um aviso e o super admin recebe um e-mail.
 
 ## Como a atualização funciona
 
-1. **Conferir** — o painel consulta a última versão publicada no GitHub (Releases) e mostra as novidades.
+1. **Conferir** — o painel consulta o GitHub e mostra a versão nova e as novidades. A versão pode vir de
+   dois lugares (veja [Origem das versões](#origem-das-versões)): a **release** publicada ou o **código da
+   branch principal**.
 2. **Baixar e conferir o que muda** — o pacote é baixado, conferido (impressão digital SHA-256) e aberto
    numa pasta temporária. O sistema compara arquivo por arquivo e mostra **quantos arquivos mudam, quantos
    são novos, quantos saem e quantas mudanças o banco vai receber**. Nada é alterado neste passo.
@@ -39,11 +41,39 @@ mostra um aviso e o super admin recebe um e-mail.
 
 Em **De onde vêm as atualizações**:
 
-- **Repositório**: vazio = o oficial (`Edton180/Portal-De-Not-cias-`).
-- **Token de acesso**: o repositório é privado, então cada portal licenciado precisa de um token
-  **somente leitura**, fornecido junto com a licença. Fica guardado criptografado. Também pode ir no `.env`
-  (`UPDATE_TOKEN=`).
+- **Repositório**: vazio = o oficial (`Edton180/Portal-De-Not-cias-`). Aceita `dono/repositório` ou o
+  endereço completo do GitHub.
+- **Origem das versões** e **Branch**: veja abaixo.
+- **Token de acesso**: só para repositório **privado** (veja abaixo). Fica guardado criptografado. Também
+  pode ir no `.env` (`UPDATE_TOKEN=`).
 - **Conferir todo dia**: verifica às 7h40 e manda e-mail aos endereços de aviso quando sai versão nova.
+
+### Repositório público ou privado
+
+| Repositório | O que fazer |
+|---|---|
+| **Público** | Nada: deixe o token vazio. O painel confere e baixa sem login. |
+| **Privado** | Cadastre um token somente leitura. No GitHub: foto do perfil › **Settings** › **Developer settings** › **Personal access tokens** › **Fine-grained tokens** › **Generate new token**; em *Repository access* escolha **Only select repositories** e o repositório do portal; em *Permissions › Repository permissions › Contents* escolha **Read-only**. Copie o token (`github_pat_...`) e cole no painel. |
+
+O painel mostra se o repositório é público ou privado. Mudou de privado para público? Pode tirar o token.
+Se o token vencer ou for apagado, o painel avisa ("token inválido, vencido ou sem permissão").
+
+### Origem das versões
+
+| Origem | Como funciona |
+|---|---|
+| **Automática** (padrão) | Usa a última **release** publicada; se o repositório não tiver release, usa o **código da branch principal**. |
+| **Só releases** | Só versões publicadas como release, com o pacote `portal-de-noticias.zip` (já traz as bibliotecas). |
+| **Código da branch** | Cada envio ao GitHub em que o número da versão subiu vira atualização. |
+
+Nos dois casos a versão é o `'version'` do `config/portal.php`: **só aparece atualização quando o número
+sobe** (1.3.0 → 1.3.1). As novidades mostradas vêm da release ou, no código da branch, da seção
+`## X.Y.Z` do `CHANGELOG.md`.
+
+Pelo código da branch, o pacote do GitHub não traz a pasta `vendor` (bibliotecas): as do servidor são
+mantidas, e arquivos de desenvolvimento (`tests`, capturas de tela, material de venda) não vão para o
+servidor. Se a versão nova trocar bibliotecas (`composer.lock` diferente), o painel avisa e pede o pacote
+pronto da release — nada é alterado.
 
 Sem acesso ao GitHub (servidor sem internet ou bloqueado)? Use **Atualizar com um pacote**: envie o
 `portal-de-noticias.zip` da versão nova; ele passa pela mesma conferência.
@@ -70,10 +100,13 @@ Precisa de: extensão `zip` do PHP, uns 300 MB livres e permissão de escrita na
 
 ## Para o desenvolvedor: publicar uma versão nova
 
-1. Ajuste `'version'` em `config/portal.php` e escreva as novidades em `CHANGELOG.md` (seção `## X.Y.Z`).
-2. Faça o commit.
-3. Rode `bash docs/ferramentas/publicar-versao.sh X.Y.Z` — gera o pacote com as bibliotecas e o manifesto
-   de arquivos, cria a tag e a release no GitHub com as novidades. (O GitHub Actions faz o mesmo ao receber
-   a tag, quando está ativo.)
+1. Ajuste `'version'` em `config/portal.php` (ex.: `1.3.1`) e escreva as novidades em `CHANGELOG.md`
+   (seção `## 1.3.1`).
+2. Faça o commit e envie para a branch principal (`git push`). **Pronto**: com a origem "Automática" ou
+   "Código da branch", os portais já veem a versão nova.
+3. Opcional (recomendado quando as bibliotecas mudam): publique uma release com o pacote pronto —
+   `bash docs/ferramentas/publicar-versao.sh 1.3.1` gera o pacote com as bibliotecas e o manifesto, cria a
+   tag e a release com as novidades. (O GitHub Actions também gera a release ao receber a tag `v1.3.1`,
+   quando está ativo na conta.)
 
-Os portais instalados veem a versão nova no painel na próxima conferência.
+Os portais conferem uma vez por dia (ou na hora, em **Verificar agora**).
