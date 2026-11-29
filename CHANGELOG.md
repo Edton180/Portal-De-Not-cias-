@@ -2,6 +2,28 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.3.0 — novembro de 2026
+
+**Atualizações pelo painel** ([guia](docs/atualizacoes.md))
+- Nova tela Administração › Atualizações: confere a última versão publicada no GitHub, mostra as novidades,
+  baixa e confere o pacote (SHA-256) e lista o que muda antes de instalar.
+- Instala só os arquivos que mudaram, com backup do banco e dos arquivos antes, manutenção de segundos,
+  migrações novas e retorno automático se algo falhar. Desfazer as 3 últimas atualizações.
+- Nunca toca em `.env`, fotos e vídeos, backups, registros nem nos ajustes da hospedagem (`.htaccess`).
+- Atualizar com pacote enviado, pela linha de comando (`portal:atualizar`) e pelo `instalar.sh --atualizar`.
+- Aviso diário por e-mail quando sai versão nova. Ferramenta `publicar-versao.sh` para publicar versões.
+
+**Varredura e correções**
+- Todas as telas do painel testadas com os 7 níveis de acesso, todos os formulários e links conferidos.
+- Links da visão geral e a busca do topo só aparecem para quem pode abrir as notícias.
+- Ícone padrão do site (favicon.svg e favicon.ico) que faltava.
+- Páginas em português para "página expirada", "muitas tentativas" e "voltamos em instantes" (manutenção).
+- Arquivo maior que o limite do servidor mostra uma explicação em vez de uma página de erro.
+- Nova opção "Levar todo acesso para o endereço principal" (com/sem www e https, 301) e suporte a
+  Cloudflare/proxy (`TRUSTED_PROXIES`). Removidas opções antigas que não faziam nada.
+- Instalador do Windows aceita SQLite; mensagens dos instaladores revisadas.
+- Proposta comercial também em PDF.
+
 ## 1.2.0 — novembro de 2026
 
 **Fotos sem corte e de qualquer formato**

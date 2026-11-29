@@ -282,7 +282,13 @@ Artisan::command('portal:atualizar {--verificar : só confere se há versão nov
 
         return 0;
     }
-    $result = $updates->apply($plan, fn (string $m) => $this->line(' · '.$m));
+    try {
+        $result = $updates->apply($plan, fn (string $m) => $this->line(' · '.$m));
+    } catch (Throwable $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
     $this->info("Atualizado de {$result['from']} para {$result['to']}. Para desfazer: Painel › Atualizações.");
 
     return 0;

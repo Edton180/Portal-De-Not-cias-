@@ -18,8 +18,8 @@ feito em Laravel 13 com PHP 8.3+.
 - [O que o sistema faz](#o-que-o-sistema-faz)
 - [Telas](#telas)
 - [Manual de cada tela do painel](docs/manual/README.md)
-- [Proposta comercial](PROPOSTA-COMERCIAL.md) · [Novidades da versão](CHANGELOG.md)
-- [Backup e restauração](docs/backup.md) · [Monitoramento do servidor](docs/monitoramento.md) ·
+- [Proposta comercial](PROPOSTA-COMERCIAL.md) ([PDF](docs/Proposta-Comercial-Portal-de-Noticias.pdf)) · [Novidades da versão](CHANGELOG.md)
+- [Atualizações pelo painel](docs/atualizacoes.md) · [Backup e restauração](docs/backup.md) · [Monitoramento do servidor](docs/monitoramento.md) ·
   [Fontes automáticas e adicionar em massa](docs/importacao-automatica.md)
 - [Anúncios](docs/anuncios.md) · [Google e SEO](docs/google-e-seo.md) · [Temas](docs/temas.md) ·
   [Migração de outro site](docs/migracao.md) · [Segurança e LGPD](docs/seguranca-e-lgpd.md)
@@ -141,6 +141,13 @@ feito em Laravel 13 com PHP 8.3+.
   limpo, foto, data, editoria e tags), lendo os dados do Google (NewsArticle) e o texto principal da
   página, sem menus, propagandas nem "leia também". Guia: [docs/importacao-automatica.md](docs/importacao-automatica.md).
 
+**Atualizações pelo painel** (versão 1.3) — [guia](docs/atualizacoes.md)
+- Quando sai versão nova no GitHub, o painel avisa (e manda e-mail). Um clique baixa, confere e mostra o
+  que muda; outro instala **só os arquivos que mudaram**, com backup antes, site em manutenção por segundos,
+  migrações novas do banco e **retorno automático se algo falhar**. Dá para **desfazer** depois.
+- Nunca toca no `.env`, nas fotos e vídeos, nos backups nem nos ajustes da hospedagem (`.htaccess`).
+- Também por pacote enviado (servidor sem internet) e pela linha de comando.
+
 **Instalação**
 - Instalador pelo navegador em 4 blocos (servidor, portal, banco e super admin), com tema e modelo de
   página inicial e dados de demonstração opcionais. MySQL/MariaDB ou SQLite.
@@ -187,6 +194,7 @@ No celular:
 | ![Adicionar em massa](docs/screenshots/painel/43-resultado-em-massa.png) | ![Matéria importada com crédito](docs/screenshots/site/15-materia-importada-com-fonte.png) |
 | ![Fotos e vídeos na matéria](docs/screenshots/site/16-fotos-e-videos-na-materia.png) | ![Vídeo das redes](docs/screenshots/painel/46-video-das-redes.png) |
 | ![Capa em pé sem corte](docs/screenshots/site/18-capa-sem-corte-na-inicial.png) | ![Anúncio em vídeo](docs/screenshots/painel/48-anuncio-em-video.png) |
+| ![Atualizações](docs/screenshots/painel/50-atualizacoes.png) | ![Atualização concluída](docs/screenshots/painel/51-atualizacao-concluida.png) |
 
 As telas usam dados fictícios do `DemoSeeder`. O [manual](docs/manual/README.md) mostra e explica cada item
 do painel. Para refazer as capturas: `python3 docs/ferramentas/capturar-telas.py` (detalhes no manual).
@@ -249,12 +257,14 @@ Uma única linha no cron cuida de tudo:
 | a cada minuto | sinal de vida do agendador (o monitoramento avisa se o cron parar) |
 | a cada 5 minutos | tira da faixa "Urgente" as notícias cujo prazo acabou e busca matérias nas **fontes automáticas** cujo intervalo venceu |
 | de hora em hora | grava a leitura do servidor (disco, memória, carga, banco) e manda alerta por e-mail se houver problema; faz o **backup automático** no horário escolhido |
+| todo dia, 7h40 | confere se saiu versão nova do sistema e avisa por e-mail |
 | semanal | apaga estatísticas diárias com mais de 400 dias e falhas antigas da fila |
 
 Comandos úteis:
 
 | Comando | Para quê |
 |---|---|
+| `php artisan portal:atualizar` | atualiza para a última versão publicada (`--verificar`, `--arquivo=pacote.zip`) |
 | `php artisan portal:backup completo` | backup (tipos: `completo`, `banco`, `materias`, `imagens`) |
 | `php artisan portal:restaurar arquivo.zip` | restaura um backup (`--usar-chave` ao mudar de servidor) |
 | `php artisan portal:fontes --todas` | busca agora em todas as fontes automáticas |

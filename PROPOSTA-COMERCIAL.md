@@ -5,7 +5,10 @@
 ### Proposta comercial
 
 **O sistema completo para o seu portal de notícias: site profissional, painel onde tudo se administra,
-anúncios que geram receita, Google Notícias, backup, monitoramento e importação automática de matérias.**
+anúncios que geram receita, Google Notícias, backup, monitoramento, importação automática de matérias e
+atualizações pelo painel.**
+
+📄 [Baixar esta proposta em PDF](docs/Proposta-Comercial-Portal-de-Noticias.pdf)
 
 Desenvolvido por **Edton Braz**
 
@@ -208,7 +211,10 @@ Desenvolvido por **Edton Braz**
 - Funciona em **VPS** (instalador automático com Nginx, https e cron em um comando), **hospedagem
   cPanel** comum e no **computador** (Windows, Linux e macOS).
 - **Instalador pelo navegador**: servidor, portal, banco e super admin em 4 passos.
-- Código testado com 73 testes automáticos; documentação completa com manual de cada tela.
+- **Atualizações pelo painel**: quando sai versão nova, um clique mostra o que muda e outro instala só os
+  arquivos alterados, com backup antes, retorno automático se algo falhar e opção de desfazer — sem perder
+  matérias, fotos, usuários nem configurações.
+- Código testado com 77 testes automáticos; documentação completa com manual de cada tela.
 
 ![Instalador](docs/screenshots/install.png)
 
@@ -221,7 +227,7 @@ Desenvolvido por **Edton Braz**
 | Google Notícias e dados estruturados | ✅ incluso | ⚠️ plugins | ⚠️ varia |
 | Fontes automáticas e adicionar em massa | ✅ incluso | ⚠️ plugins pagos | ❌ raramente |
 | Backup e monitoramento do servidor no painel | ✅ incluso | ⚠️ plugins | ➖ do fornecedor |
-| Atualizações que não quebram o site | ✅ um só sistema | ❌ plugins conflitam | ✅ |
+| Atualizações que não quebram o site | ✅ pelo painel, com desfazer | ❌ plugins conflitam | ✅ |
 | Seu servidor, seus dados, seu domínio | ✅ | ✅ | ❌ |
 | Em português, com manual de cada tela | ✅ | ⚠️ parcial | ⚠️ varia |
 
@@ -244,7 +250,7 @@ Desenvolvido por **Edton Braz**
 | Migração | Importação das matérias do site antigo, mantendo as datas e os endereços |
 | Fontes automáticas | Cadastro e ajuste das fontes de conteúdo do seu portal |
 | Treinamento | Treinamento da equipe de redação e do setor comercial |
-| Suporte e atualizações | Atendimento e novas versões do sistema |
+| Suporte e atualizações | Atendimento e novas versões do sistema, instaladas pelo próprio painel |
 
 ## 13. Licença de uso
 

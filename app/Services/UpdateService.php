@@ -344,6 +344,7 @@ final class UpdateService
                 }
             }
             $this->rollbackCode($codeBackup);
+            @unlink($codeBackup); // a cópia só serve para desfazer atualizações que deram certo
             if ($dbBackup && $plan['migrations']) {
                 try {
                     $svc = app(BackupService::class);

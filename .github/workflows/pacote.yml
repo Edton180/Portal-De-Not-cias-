@@ -52,4 +52,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" portal-de-noticias.zip --title "Portal de Notícias $GITHUB_REF_NAME" --notes "Pacote pronto para instalação (cPanel, VPS e computador). Veja docs/instalacao."
+        run: |
+          # a release pode já existir (criada por docs/ferramentas/publicar-versao.sh): só troca o pacote
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" portal-de-noticias.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" portal-de-noticias.zip --title "Portal de Notícias $GITHUB_REF_NAME" --notes "Pacote pronto para instalação e para a atualização pelo painel (Administração › Atualizações). Veja docs/instalacao e docs/atualizacoes.md."
+          fi

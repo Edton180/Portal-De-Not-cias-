@@ -22,7 +22,7 @@ O painel fica em `https://seu-portal/painel`; o login, em `https://seu-portal/en
 - **Leitores:** [Envie sua notícia](#envie-sua-notícia) · [Fale conosco](#fale-conosco) ·
   [Newsletter](#newsletter)
 - **Administração:** [Usuários e acessos](#usuários-e-acessos) · [Configurações](#configurações) ·
-  [Atividades](#atividades) · [Backups](#backups) · [Monitoramento](#monitoramento) · [Sistema](#sistema) ·
+  [Atividades](#atividades) · [Backups](#backups) · [Monitoramento](#monitoramento) · [Atualizações](#atualizações) · [Sistema](#sistema) ·
   [Meu perfil](#meu-perfil)
 - [Login e senha](#login-e-senha) · [Capturas de tela](#capturas-de-tela)
 
@@ -406,6 +406,16 @@ N. Na lista: **Baixar**, **Restaurar** (pede a senha e faz uma cópia do banco a
 (Super admin.) Disco, memória e processador ao vivo, tipo de servidor (VPS, cPanel, localhost), gráficos
 dos últimos 7 dias, verificação do servidor com a solução de cada problema, espaço usado pelo portal,
 últimos erros e **alertas por e-mail**. Guia completo: [Monitoramento do servidor](../monitoramento.md).
+
+### Atualizações
+
+![Atualizações](../screenshots/painel/50-atualizacoes.png)
+
+(Super admin.) Mostra a versão instalada e a última publicada, com as novidades. **Baixar e conferir o que
+muda** baixa o pacote e lista os arquivos alterados, novos e removidos e as mudanças do banco — sem alterar
+nada. **Instalar** (com a senha) troca só o que mudou, com backup antes e retorno automático se algo falhar.
+**Desfazer** volta uma das 3 últimas atualizações. **Atualizar com um pacote** serve para servidores sem
+acesso ao GitHub. Guia completo: [Atualizações](../atualizacoes.md).
 
 ### Sistema
 

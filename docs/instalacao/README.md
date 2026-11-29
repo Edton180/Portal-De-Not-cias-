@@ -73,3 +73,8 @@ mudar de servidor:
 | E-mails não chegam | Em **Configurações › Domínio e e-mail**, troque "Não enviar (log)" por SMTP e use **Enviar teste**. No Gmail, use uma senha de app. |
 | Newsletter não sai | Falta o cron. Veja o passo do cron no guia do seu servidor. |
 | Mudei algo no `.env` e não mudou | **Sistema › Limpar caches** ou `php artisan optimize:clear`. |
+
+## Atualizar depois de instalado
+
+Pelo painel: **Administração › Atualizações** — troca só os arquivos que mudaram, com backup e opção de
+desfazer. Guia completo: [docs/atualizacoes.md](../atualizacoes.md).
