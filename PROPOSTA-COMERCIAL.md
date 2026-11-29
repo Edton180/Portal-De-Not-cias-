@@ -182,6 +182,8 @@ Desenvolvido por **Edton Braz**
 - **Alerta por e-mail** quando o disco enche, o cron para ou o backup atrasa.
 
 **Segurança e LGPD**
+- **Certificado https com renovação automática** (Let's Encrypt na VPS, AutoSSL no cPanel), com o
+  vencimento acompanhado no painel e aviso por e-mail antes de vencer.
 - Senhas criptografadas, bloqueio após tentativas de login, aviso de login por e-mail, proteção contra
   ataques comuns (CSRF, XSS, envio de arquivos perigosos), cabeçalhos de segurança e https.
 - **Barra de cookies editável**, consentimento antes de carregar Analytics e anúncios, política de
@@ -214,7 +216,7 @@ Desenvolvido por **Edton Braz**
 - **Atualizações pelo painel**: quando sai versão nova, um clique mostra o que muda e outro instala só os
   arquivos alterados, com backup antes, retorno automático se algo falhar e opção de desfazer — sem perder
   matérias, fotos, usuários nem configurações.
-- Código testado com 80 testes automáticos; documentação completa com manual de cada tela.
+- Código testado com 81 testes automáticos; documentação completa com manual de cada tela.
 
 ![Instalador](docs/screenshots/install.png)
 

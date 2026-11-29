@@ -20,6 +20,8 @@ use App\Services\ArticleExtractor;
 use App\Services\BackupService;
 use App\Services\SourceImporter;
 use App\Support\ServerMonitor;
+use App\Support\Settings;
+use App\Support\SslCertificate;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 use ZipArchive;
@@ -134,6 +136,17 @@ class BackupMonitorImportTest extends TestCase
 
         $this->artisan('portal:monitor')->assertSuccessful();
         $this->assertDatabaseCount('server_metrics', 1);
+    }
+
+    public function test_ssl_certificate_card_and_renewal_request(): void
+    {
+        $admin = $this->user();
+        // endereço local: o painel explica que o certificado só existe com o domínio no ar
+        Settings::set(['site.url' => 'http://localhost']);
+        $this->actingAs($admin)->get('/painel/monitoramento')->assertOk()->assertSee('Certificado de segurança (https)')->assertSee('domínio próprio');
+        // sem a renovação do instalar.sh (não é VPS): o botão explica o que fazer em vez de fingir que renovou
+        $this->actingAs($admin)->post('/painel/monitoramento/renovar-certificado')->assertSessionHas('error');
+        $this->assertFileDoesNotExist(SslCertificate::requestFile());
     }
 
     // ------------------------------------------------------------------ importação

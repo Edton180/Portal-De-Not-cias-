@@ -29,6 +29,11 @@ Use o pacote **`portal-de-noticias.zip`** (já traz a pasta `vendor/`; veja
 2. Marque o domínio e clique em **Run AutoSSL**.
 3. Aguarde o cadeado verde. Sem AutoSSL, peça ao suporte o "SSL grátis / Let's Encrypt".
 
+O AutoSSL **renova sozinho** antes de vencer, sem você fazer nada. O painel do portal (**Monitoramento**)
+mostra a data de vencimento e avisa por e-mail se faltar menos de 14 dias — sinal de que o AutoSSL não
+conseguiu renovar (domínio apontado para outro lugar, por exemplo). Nesse caso, clique de novo em
+**Run AutoSSL**.
+
 ## Passo 2: criar o banco de dados
 
 1. Abra **Assistente de banco de dados MySQL** (hPanel: **Bancos de dados › Gerenciamento**).

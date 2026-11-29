@@ -132,7 +132,9 @@ feito em Laravel 13 com PHP 8.3+.
 - **Monitoramento do servidor**: disco, memória, processador, tempo ligado, espaço do banco, das imagens,
   dos backups e dos registros, verificação de PHP, extensões e permissões, cron, https, modo de depuração,
   últimos erros, **gráficos dos últimos 7 dias** e **alerta por e-mail** (disco cheio, cron parado, sem
-  backup). Reconhece se está em VPS, cPanel, Windows ou localhost. Guia: [docs/monitoramento.md](docs/monitoramento.md).
+  backup, **certificado https perto de vencer**). Reconhece se está em VPS, cPanel, Windows ou localhost.
+- **Certificado https com renovação automática**: na VPS, Let's Encrypt renovado pelo certbot (Nginx
+  recarregado sozinho) e botão **Renovar agora** no painel; no cPanel, AutoSSL. O painel mostra o vencimento. Guia: [docs/monitoramento.md](docs/monitoramento.md).
 - **Fontes automáticas**: o portal traz matérias sozinho de **feeds RSS/Atom**, **sites em WordPress**
   (texto completo e foto pela API) e **mapas do site / Google Notícias**, de 15 em 15 minutos até uma vez
   por dia, com editoria, autor, rascunho/revisão/publicada, filtro por palavras, texto completo, foto
@@ -155,6 +157,7 @@ feito em Laravel 13 com PHP 8.3+.
   página inicial e dados de demonstração opcionais. MySQL/MariaDB ou SQLite.
 - Auto instaladores para **VPS Ubuntu** (Nginx, PHP 8.3, MariaDB, https e cron num comando),
   **cPanel** (Terminal) e **computador** (Windows, Linux e macOS). Pacote pronto gerado pelo GitHub.
+  `sudo bash instalar.sh --ssl` emite o https depois, numa VPS já instalada, com renovação automática.
 
 ## Telas
 

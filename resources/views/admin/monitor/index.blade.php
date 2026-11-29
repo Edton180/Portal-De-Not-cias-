@@ -81,6 +81,31 @@
 
 <div>
     <div class="card">
+        <div class="card-h"><h2>Certificado de segurança (https)</h2><a class="btn btn-ghost btn-xs" href="{{ route('admin.monitor.index', ['ssl' => 1]) }}">Conferir de novo</a></div>
+        @if ($ssl['host'] === null)
+            <p class="help" style="margin-top:8px">{{ $ssl['error'] }}</p>
+        @else
+            <div class="table-wrap" style="margin-top:10px"><table class="t kv">
+                <tr><th>Domínio</th><td>{{ $ssl['host'] }}</td></tr>
+                @if ($ssl['ok'])
+                    <tr><th>Situação</th><td>@if ($ssl['valid'] && $ssl['days'] >= 14)<span class="pill pill-green">válido</span>@elseif ($ssl['valid'])<span class="pill pill-amber">vence logo</span>@else<span class="pill pill-red">com problema</span>@endif</td></tr>
+                    <tr><th>Vence em</th><td>{{ $ssl['expires_at']?->format('d/m/Y H:i') }}{{ $ssl['days'] !== null ? ' ('.$ssl['days'].' dias)' : '' }}</td></tr>
+                    <tr><th>Emitido por</th><td>{{ $ssl['issuer'] ?: '—' }}</td></tr>
+                    @if ($ssl['names'])<tr><th>Vale para</th><td>{{ implode(', ', $ssl['names']) }}</td></tr>@endif
+                @endif
+                <tr><th>Renovação</th><td>@if ($ssl['auto'])<span class="pill pill-green">automática</span>@else<span class="pill pill-amber">não encontrada</span>@endif <small class="muted">{{ $ssl['renewal'] }}</small></td></tr>
+            </table></div>
+            @if ($ssl['error'])<div class="alert warn" style="margin-top:10px">{{ $ssl['error'] }}</div>@endif
+            @if ($sslVps)
+                <form method="post" action="{{ route('admin.monitor.ssl') }}" data-confirm="Pedir a renovação do certificado agora? Ela acontece sozinha quando faltam 30 dias; use só se houver problema." style="margin-top:10px">@csrf<button class="btn btn-ghost btn-sm">Renovar agora</button></form>
+            @endif
+            @if ($sslLog)
+                <details style="margin-top:8px"><summary class="small">Últimas renovações</summary>@foreach ($sslLog as $l)<div class="logline">{{ $l }}</div>@endforeach</details>
+            @endif
+        @endif
+    </div>
+
+    <div class="card">
         <h2>Espaço usado pelo portal</h2>
         <div class="table-wrap" style="margin-top:10px"><table class="t kv">
             @foreach ($usage as $k => $v)<tr><th>{{ $k }}</th><td class="nowrap">{{ $M::bytes($v) }}</td></tr>@endforeach

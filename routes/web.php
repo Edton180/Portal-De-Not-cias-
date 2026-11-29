@@ -189,6 +189,7 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
         Route::get('monitoramento', [Admin\MonitorController::class, 'index'])->name('monitor.index');
         Route::get('monitoramento/ao-vivo', [Admin\MonitorController::class, 'live'])->name('monitor.live');
         Route::post('monitoramento/alertas', [Admin\MonitorController::class, 'settings'])->name('monitor.settings');
+        Route::post('monitoramento/renovar-certificado', [Admin\MonitorController::class, 'renewSsl'])->middleware('throttle:5,1')->name('monitor.ssl');
         Route::post('monitoramento/limpar-registro', [Admin\MonitorController::class, 'clearLog'])->name('monitor.clear-log');
         Route::get('atualizacoes', [Admin\UpdateController::class, 'index'])->name('updates.index');
         Route::post('atualizacoes/configuracoes', [Admin\UpdateController::class, 'settings'])->name('updates.settings');

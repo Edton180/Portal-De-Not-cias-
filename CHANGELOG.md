@@ -2,6 +2,17 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.3.1 — novembro de 2026
+
+**Certificado de segurança (https) com renovação automática**
+- VPS: o instalador liga a renovação do Let's Encrypt (agendador do certbot + cron duas vezes por dia),
+  recarrega o Nginx sozinho depois de renovar e testa a renovação (`certbot renew --dry-run`).
+- Novo `sudo bash instalar.sh --ssl`: emite o certificado numa VPS já instalada, troca o endereço para
+  https e liga a renovação. `--atualizar` liga a renovação em instalações antigas que não a tinham.
+- Monitoramento: vencimento, emissor, domínios e se o navegador confia no certificado; alerta por e-mail
+  quando faltam menos de 14 dias; botão "Renovar agora" na VPS (uma vez por dia).
+- cPanel: renovação pelo AutoSSL da hospedagem, acompanhada pelo painel.
+
 ## 1.3.0 — novembro de 2026
 
 **Atualizações pelo painel** ([guia](docs/atualizacoes.md))

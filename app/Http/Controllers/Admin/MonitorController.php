@@ -19,10 +19,12 @@ use App\Models\Post;
 use App\Models\User;
 use App\Support\ServerMonitor as M;
 use App\Support\Settings;
+use App\Support\SslCertificate;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -46,6 +48,9 @@ class MonitorController extends Controller
             'checks' => M::checks(),
             'alerts' => M::alerts(),
             'logErrors' => M::recentErrors(),
+            'ssl' => SslCertificate::info(request()->boolean('ssl')),
+            'sslLog' => SslCertificate::log(),
+            'sslVps' => SslCertificate::vpsRenewal(),
             'beat' => M::lastBeat(),
             'dbOk' => M::databaseOk(),
             'php' => [
@@ -109,6 +114,23 @@ class MonitorController extends Controller
         ActivityLog::record('settings', 'Alterou os alertas do monitoramento');
 
         return back()->with('success', 'Alertas salvos.');
+    }
+
+    /** "Renovar agora": deixa o pedido para o cron da VPS (root), que renova em até 5 minutos. */
+    public function renewSsl(): RedirectResponse
+    {
+        if (! SslCertificate::vpsRenewal()) {
+            return back()->with('error', SslCertificate::renewal()['renewal']);
+        }
+        $last = setting('ssl.last_request');
+        if ($last && Carbon::parse($last)->gt(now()->subDay())) {
+            // a Let's Encrypt limita renovações repetidas do mesmo certificado
+            return back()->with('error', 'Já houve um pedido de renovação nas últimas 24 horas. A renovação automática continua ligada.');
+        }
+        SslCertificate::requestRenewal();
+        ActivityLog::record('system', 'Pediu a renovação do certificado https');
+
+        return back()->with('success', 'Pedido enviado: o certificado será renovado em até 5 minutos. Depois clique em "Conferir de novo".');
     }
 
     public function clearLog(): RedirectResponse

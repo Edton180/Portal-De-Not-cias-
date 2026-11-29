@@ -194,6 +194,14 @@ final class ServerMonitor
         $disk = self::disk();
         $limit = (int) setting('monitor.disk_alert', 90);
         $out[] = ['name' => 'Espaço em disco', 'ok' => $disk['pct'] === null || $disk['pct'] < $limit, 'value' => $disk['pct'] !== null ? $disk['pct'].'% usado' : 'não informado', 'hint' => 'Apague backups antigos, registros (logs) ou aumente o plano.'];
+        $ssl = SslCertificate::info();
+        if ($ssl['host'] !== null) {
+            $sslOk = $ssl['ok'] && $ssl['valid'] && $ssl['days'] !== null && $ssl['days'] >= 14;
+            $out[] = ['name' => 'Certificado de segurança (https)', 'ok' => $sslOk,
+                'value' => $ssl['ok'] && $ssl['expires_at'] ? ($ssl['days'] < 0 ? 'VENCIDO em '.$ssl['expires_at']->format('d/m/Y') : ($ssl['valid'] ? 'válido' : 'não confiável').' até '.$ssl['expires_at']->format('d/m/Y').' ('.$ssl['days'].' dias)') : ($ssl['error'] ?? 'sem https'),
+                'hint' => $ssl['error'] && $ssl['ok'] ? $ssl['error'].' '.$ssl['renewal'] : $ssl['renewal']];
+            $out[] = ['name' => 'Renovação automática do certificado', 'ok' => $ssl['auto'], 'value' => $ssl['auto'] ? 'ligada' : 'não encontrada', 'hint' => $ssl['renewal']];
+        }
         $out[] = ['name' => 'OPcache (velocidade do PHP)', 'ok' => function_exists('opcache_get_status') && (bool) (@opcache_get_status(false)['opcache_enabled'] ?? false), 'value' => function_exists('opcache_get_status') && (@opcache_get_status(false)['opcache_enabled'] ?? false) ? 'ativo' : 'inativo', 'hint' => 'Opcional, mas deixa o site bem mais rápido.', 'optional' => true];
 
         return $out;

@@ -17,6 +17,9 @@
 #   Atualizar uma VPS já instalada (mantém o .env, os arquivos enviados e o banco):
 #       sudo bash instalar.sh --atualizar
 #
+#   Certificado https numa VPS já instalada (quando o domínio passou a apontar depois), com renovação automática:
+#       sudo bash instalar.sh --ssl
+#
 #   Hospedagem cPanel com Terminal (cria o banco pela UAPI, ajusta permissões, .htaccess e cron):
 #       bash instalar.sh --cpanel
 #
@@ -309,6 +312,13 @@ instalar_cpanel() {
         aviso "Não deu para gravar o cron. Adicione em Trabalhos Cron (uma vez por minuto): $linha"
     fi
 
+    azul "Certificado https (AutoSSL)"
+    # o AutoSSL do cPanel emite e renova sozinho; aqui só pede uma conferência agora
+    case "$(uapi_json SSL start_autossl_check 2>/dev/null)" in
+        ok) ok "AutoSSL acionado: o https é emitido em alguns minutos e renovado sozinho pela hospedagem" ;;
+        *) aviso "Não deu para acionar o AutoSSL pelo Terminal. No cPanel: SSL/TLS Status › Run AutoSSL (ele renova sozinho depois)." ;;
+    esac
+
     azul "Pronto! Agora abra $DOMINIO no navegador"
     if [ -n "$senha_banco" ]; then
         umask 077
@@ -477,18 +487,76 @@ configurar_cron() {
 }
 
 configurar_ssl() {
-    [ -n "$EMAIL_SSL" ] || { aviso "Sem e-mail para o certificado: o site fica em http por enquanto."; return; }
+    [ -n "$EMAIL_SSL" ] || { aviso "Sem e-mail para o certificado: o site fica em http por enquanto (depois: sudo bash instalar.sh --ssl)."; return; }
     azul "Gerando o certificado SSL (https) com Let's Encrypt"
     apt-get install -y -qq certbot python3-certbot-nginx >/dev/null
     local dominios=(-d "$DOMINIO")
     getent hosts "www.$DOMINIO" >/dev/null && dominios+=(-d "www.$DOMINIO")
-    if certbot --nginx "${dominios[@]}" --non-interactive --agree-tos -m "$EMAIL_SSL" --redirect >/dev/null 2>&1; then
+    if certbot --nginx "${dominios[@]}" --cert-name "$DOMINIO" --non-interactive --agree-tos -m "$EMAIL_SSL" --redirect >/dev/null 2>&1; then
         PROTOCOLO="https"
-        ok "https ativo e renovação automática ligada"
+        configurar_renovacao_ssl
+        ok "https ativo"
     else
         aviso "Não deu para gerar o certificado agora. Confira se o domínio já aponta para este servidor e rode:"
-        aviso "  sudo certbot --nginx -d $DOMINIO"
+        aviso "  sudo bash instalar.sh --ssl"
     fi
+}
+
+# Renovação automática do certificado (Let's Encrypt vale 90 dias; renova quando faltam 30):
+#  - o agendador do certbot (systemd) e, por garantia, um cron duas vezes por dia;
+#  - depois de renovar, o Nginx recarrega sozinho (gancho "deploy");
+#  - o botão "Renovar agora" do painel (Monitoramento) deixa um pedido que o cron atende em até 5 minutos.
+configurar_renovacao_ssl() {
+    somente_vps "renovação do certificado"
+    local dominio="${DOMINIO:-$(dominio_do_env)}" pedido="$DESTINO/storage/app/private/ssl-renovar" registro="$DESTINO/storage/logs/ssl.log"
+    [ -n "$dominio" ] || { aviso "Domínio não encontrado no .env: renovação automática não configurada."; return; }
+    mkdir -p /etc/letsencrypt/renewal-hooks/deploy "$DESTINO/storage/app/private" "$DESTINO/storage/logs"
+    cat >/etc/letsencrypt/renewal-hooks/deploy/portal-recarregar-nginx.sh <<'SH'
+#!/bin/sh
+# Portal de Notícias: aplica o certificado novo sem derrubar o site
+nginx -t >/dev/null 2>&1 && { systemctl reload nginx 2>/dev/null || service nginx reload; }
+SH
+    chmod 755 /etc/letsencrypt/renewal-hooks/deploy/portal-recarregar-nginx.sh
+    command -v systemctl >/dev/null && systemctl enable --now certbot.timer >/dev/null 2>&1 || true
+    cat >/etc/cron.d/portal-ssl <<CRON
+# Portal de Notícias: renovação automática do certificado https (Let's Encrypt)
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+17 3,15 * * * root certbot renew --quiet >>$registro 2>&1; chown www-data:www-data $registro
+*/5 * * * * root [ -f $pedido ] && rm -f $pedido && { echo "== \$(date '+\%d/\%m/\%Y \%H:\%M') renovação pedida pelo painel"; certbot renew --force-renewal --cert-name $dominio; } >>$registro 2>&1; chown www-data:www-data $registro 2>/dev/null
+CRON
+    chmod 644 /etc/cron.d/portal-ssl
+    touch "$registro" && chown www-data:www-data "$registro"
+    if certbot renew --dry-run --cert-name "$dominio" >/dev/null 2>&1; then
+        ok "Renovação automática do certificado ligada e testada (certbot renew --dry-run)"
+    else
+        aviso "Renovação automática ligada, mas o teste (certbot renew --dry-run) falhou: confira o DNS e a porta 80."
+    fi
+}
+
+dominio_do_env() { # domínio do APP_URL do .env (sem http/https e sem caminho)
+    local url
+    url=$(grep '^APP_URL=' "$DESTINO/.env" 2>/dev/null | cut -d= -f2- | tr -d '"')
+    url="${url#http://}"; url="${url#https://}"
+    printf '%s' "${url%%/*}"
+}
+
+instalar_ssl() { # sudo bash instalar.sh --ssl: emite (ou renova) o certificado de uma VPS já instalada
+    conferir_vps
+    [ -f "$DESTINO/.env" ] || erro "Não há instalação em $DESTINO. Para instalar: sudo bash instalar.sh"
+    DOMINIO="${DOMINIO:-$(dominio_do_env)}"
+    DOMINIO="${DOMINIO#www.}"
+    [ -n "$DOMINIO" ] || erro "Não achei o domínio no APP_URL do .env."
+    perguntar EMAIL_SSL "E-mail para o aviso do certificado" ""
+    [ -n "$EMAIL_SSL" ] || erro "Informe um e-mail para o certificado."
+    PROTOCOLO="http"
+    configurar_ssl
+    [ "$PROTOCOLO" = https ] || erro "O certificado não foi emitido."
+    definir_env APP_URL "https://$DOMINIO"
+    definir_env SESSION_SECURE_COOKIE true
+    artisan config:clear >/dev/null
+    artisan optimize >/dev/null || true
+    ok "Site em https://$DOMINIO com renovação automática"
 }
 
 obter_codigo() { # baixa (ou atualiza) o sistema em $CODIGO quando o instalador não está dentro de uma cópia dele
@@ -709,6 +777,7 @@ atualizar_vps() {
             || erro "Não achei os arquivos novos do sistema. Rode o instalar.sh de dentro da pasta da versão nova."
         azul "Atualizando o sistema em $DESTINO pela versão publicada"
         (cd "$DESTINO" && php artisan portal:atualizar --sim)
+        [ -d "/etc/letsencrypt/live/$(dominio_do_env)" ] && [ ! -f /etc/cron.d/portal-ssl ] && configurar_renovacao_ssl
         aplicar_permissoes 640
         chown -R www-data:www-data "$DESTINO/storage" "$DESTINO/bootstrap/cache" "$DESTINO/public/uploads" "$DESTINO/.env"
         ok "Atualização concluída"
@@ -729,6 +798,7 @@ atualizar_vps() {
     artisan optimize >/dev/null
     aplicar_permissoes 640
     chown -R www-data:www-data "$DESTINO/storage" "$DESTINO/bootstrap/cache" "$DESTINO/public/uploads" "$DESTINO/.env"
+    [ -d "/etc/letsencrypt/live/$(dominio_do_env)" ] && [ ! -f /etc/cron.d/portal-ssl ] && configurar_renovacao_ssl
     artisan up >/dev/null
     EM_MANUTENCAO=0
     ok "Atualização concluída"
@@ -738,6 +808,7 @@ case "${1:-}" in
     --local) instalar_local ;;
     --atualizar) atualizar_vps ;;
     --cpanel) instalar_cpanel ;;
+    --ssl) instalar_ssl ;;
     "" | --vps)
         if [ "$(uname -s)" = "Linux" ] && [ "$(id -u)" -eq 0 ]; then instalar_vps
         else
@@ -745,6 +816,6 @@ case "${1:-}" in
             echo "Para testar no computador:          bash instalar.sh --local"
             exit 1
         fi ;;
-    -h | --help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//' ;;
-    *) erro "Opção desconhecida: $1 (use --local, --cpanel, --atualizar ou --help)" ;;
+    -h | --help) sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) erro "Opção desconhecida: $1 (use --local, --cpanel, --atualizar, --ssl ou --help)" ;;
 esac

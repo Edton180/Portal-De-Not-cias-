@@ -64,7 +64,10 @@ E faz, sozinho:
 2. Baixa o sistema e as bibliotecas e copia para `/var/www/portal`.
 3. Cria o banco `portal` com usuário e senha aleatória (testa a conexão).
 4. Configura o Nginx (imagens com cache de 30 dias, scripts bloqueados em `/uploads`, gzip).
-5. Emite o https (Let's Encrypt) e renova sozinho.
+5. Emite o https (Let's Encrypt) e liga a **renovação automática**: o certbot confere duas vezes por dia
+   e renova quando faltam 30 dias para vencer, recarregando o Nginx sozinho (sem derrubar o site). O teste
+   de renovação (`certbot renew --dry-run`) roda na instalação. O vencimento aparece no painel
+   (**Monitoramento**), com aviso por e-mail se faltar menos de 14 dias.
 6. Cria as tabelas, as editorias, as páginas institucionais, a página inicial e o super admin.
 7. Liga o cron.
 
@@ -119,7 +122,8 @@ Coloca o site em manutenção, faz backup do banco em `storage/app/private/backu
 | Sintoma | Solução |
 |---|---|
 | "Já existe uma instalação" | O portal já está em `/var/www/portal`. Para atualizar, use `--atualizar`. |
-| O https não foi emitido | O domínio ainda não aponta para a VPS. Depois que apontar: `sudo certbot --nginx -d meuportal.com.br -d www.meuportal.com.br`. |
+| O https não foi emitido | O domínio ainda não aponta para a VPS. Depois que apontar: `sudo bash instalar.sh --ssl` (emite o certificado, troca o endereço para https e liga a renovação automática). |
+| Certificado venceu ou vai vencer | Painel › **Monitoramento** › **Renovar agora** (renova em até 5 minutos) ou `sudo certbot renew`. Registro das renovações: `storage/logs/ssl.log`. |
 | Parou com erro numa etapa | Leia a mensagem, corrija a causa e rode `sudo bash instalar.sh` de novo. |
 | 502 Bad Gateway | `sudo systemctl restart php8.3-fpm nginx`. |
 | E-mails não chegam | Muitas VPS bloqueiam a porta 25: use SMTP na porta 587 (Gmail, Workspace, SendGrid, Brevo). |
