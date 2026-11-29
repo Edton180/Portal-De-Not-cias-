@@ -22,6 +22,8 @@ rm -f "$TMP"/.env "$TMP"/storage/app/installed.json "$TMP"/storage/logs/*.log
 rm -rf "$TMP"/storage/framework/{cache/data,sessions,views}/*
 # as capturas ficam só no GitHub (deixam o pacote leve)
 rm -rf "$TMP/docs/screenshots"
+# material de venda e ferramentas do desenvolvedor não vão para o cliente
+rm -f "$TMP/PROPOSTA-COMERCIAL.md" "$TMP/docs/Proposta-Comercial-Portal-de-Noticias.pdf" "$TMP/docs/ferramentas/gerar-proposta-pdf.py" "$TMP/docs/ferramentas/publicar-versao.sh"
 # manifesto: impressão digital (SHA-1) de cada arquivo, usado pelo atualizador para trocar só o que mudou
 (cd "$TMP" && php -r '
   $files = [];
