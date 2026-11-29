@@ -49,11 +49,15 @@ class UpdateController extends Controller
 
     public function settings(Request $request): RedirectResponse
     {
+        // aceita também o endereço completo: https://github.com/dono/repositorio(.git)
+        $request->merge(['repo' => trim((string) preg_replace(['#^https?://(www\.)?github\.com/#i', '#\.git$#', '#/+$#'], '', trim((string) $request->input('repo'))))]);
         $data = $request->validate([
             'repo' => ['nullable', 'string', 'max:150', 'regex:#^[A-Za-z0-9_.\-]+/[A-Za-z0-9_.\-]+$#'],
+            'channel' => ['required', 'in:auto,release,branch'],
+            'branch' => ['nullable', 'string', 'max:100', 'regex:#^[A-Za-z0-9_.\-/]+$#'],
             'token' => ['nullable', 'string', 'max:255'],
         ], ['repo.regex' => 'Use o formato dono/repositório, ex.: Edton180/Portal-De-Not-cias-']);
-        $values = ['update.repo' => $data['repo'] ?? '', 'update.auto_check' => $request->boolean('auto_check')];
+        $values = ['update.repo' => $data['repo'] ?? '', 'update.channel' => $data['channel'], 'update.branch' => $data['branch'] ?? '', 'update.auto_check' => $request->boolean('auto_check')];
         if ($request->boolean('remove_token')) {
             $values['update.token'] = '';
         } elseif (! empty($data['token'])) {
@@ -69,12 +73,12 @@ class UpdateController extends Controller
     public function prepare(): RedirectResponse
     {
         $check = $this->updates->check(true);
-        if (! $check['available'] || ! $check['asset']) {
+        if (! $check['available']) {
             return back()->with('error', $check['error'] ?: 'Você já está na versão mais recente.');
         }
         try {
             $this->updates->cleanup();
-            $zip = $this->updates->download($check['asset'], (string) $check['latest']);
+            $zip = $this->updates->downloadLatest($check);
             $plan = $this->updates->prepare($zip);
         } catch (Throwable $e) {
             report($e);
@@ -155,6 +159,7 @@ class UpdateController extends Controller
     private function summary(array $plan): array
     {
         $out = $plan;
+        unset($out['files']);
         foreach (['changed', 'added', 'removed', 'kept', 'migrations'] as $k) {
             $out['count_'.$k] = count($plan[$k]);
             $out[$k] = array_slice($plan[$k], 0, 300);

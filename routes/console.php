@@ -261,8 +261,8 @@ Artisan::command('portal:atualizar {--verificar : só confere se há versão nov
 
             return 0;
         }
-        $this->info('Baixando a versão '.$check['latest'].'...');
-        $zip = $updates->download($check['asset'], (string) $check['latest']);
+        $this->info('Baixando a versão '.$check['latest'].($check['source'] === 'branch' ? ' (código da branch '.$check['branch'].')' : '').'...');
+        $zip = $updates->downloadLatest($check);
     } else {
         $zip = (string) $this->option('arquivo');
         if (! is_file($zip)) {

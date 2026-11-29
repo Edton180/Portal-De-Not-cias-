@@ -12,7 +12,7 @@
 <div class="cards">
     <div class="stat"><span>Versão instalada</span><strong>{{ $check['current'] }}</strong><small>Laravel {{ app()->version() }} · PHP {{ PHP_VERSION }}</small></div>
     <div class="stat"><span>Última versão publicada</span><strong>{{ $check['latest'] ?: '—' }}</strong><small>@if ($check['published_at']){{ \Illuminate\Support\Carbon::parse($check['published_at'])->timezone(config('app.timezone'))->format('d/m/Y') }}@else conferido {{ \Illuminate\Support\Carbon::parse($check['checked_at'])->diffForHumans() }}@endif</small></div>
-    <div class="stat"><span>Situação</span><strong style="font-size:19px">{{ $check['available'] ? 'Atualização disponível' : ($check['error'] ? 'Não foi possível conferir' : 'Sistema atualizado') }}</strong><small>{{ $repo ?: 'repositório não configurado' }}</small></div>
+    <div class="stat"><span>Situação</span><strong style="font-size:19px">{{ $check['available'] ? 'Atualização disponível' : ($check['error'] ? 'Não foi possível conferir' : 'Sistema atualizado') }}</strong><small>{{ $repo ?: 'repositório não configurado' }}@if ($check['visibility']) · {{ $check['visibility'] }}@endif @if ($check['source'] === 'branch') · código da branch {{ $check['branch'] }}@elseif ($check['source'] === 'release') · release @endif</small></div>
     <div class="stat"><span>Espaço livre</span><strong style="font-size:19px">{{ $M::bytes($disk['free']) }}</strong><small>a atualização precisa de uns 300 MB livres</small></div>
 </div>
 
@@ -58,6 +58,7 @@
 @elseif ($check['available'])
     <div class="card" style="border:2px solid var(--p)">
         <h2>Nova versão {{ $check['latest'] }} disponível</h2>
+        @if ($check['source'] === 'branch')<p class="help">Vem direto do código da branch <b>{{ $check['branch'] }}</b> no GitHub. As bibliotecas do servidor (pasta vendor) são mantidas; se a versão nova trocar bibliotecas, o sistema avisa e pede o pacote pronto da release.</p>@endif
         @if ($check['notes'])<div class="logline" style="font-family:inherit;font-size:13.5px;white-space:pre-wrap;max-height:320px;overflow:auto;margin-top:10px">{{ $check['notes'] }}</div>@endif
         <form method="post" action="{{ route('admin.updates.prepare') }}" style="margin-top:12px">@csrf<button class="btn" @disabled(! $zip)>Baixar e conferir o que muda</button></form>
         <p class="help">Nada é alterado neste passo: o pacote é baixado, conferido e a lista do que muda aparece antes de você confirmar.</p>
@@ -98,8 +99,12 @@
     <form class="card" method="post" action="{{ route('admin.updates.settings') }}">
         @csrf
         <h2>De onde vêm as atualizações</h2>
-        <div class="field" style="margin-top:10px"><label>Repositório no GitHub</label><input type="text" name="repo" value="{{ setting('update.repo') }}" placeholder="{{ config('portal.update_repo') }}"><small>Vazio = o oficial ({{ config('portal.update_repo') }}).</small></div>
-        <div class="field"><label>Token de acesso (somente leitura)</label><input type="password" name="token" autocomplete="off" placeholder="{{ $hasToken ? '•••••••• (guardado)' : 'github_pat_...' }}"><small>Fornecido junto com a licença. Fica guardado criptografado.</small>
+        <div class="field" style="margin-top:10px"><label>Repositório no GitHub</label><input type="text" name="repo" value="{{ setting('update.repo') }}" placeholder="{{ config('portal.update_repo') }}"><small>Vazio = o oficial ({{ config('portal.update_repo') }}). Pode colar o endereço completo do GitHub.</small></div>
+        <div class="field"><label>Origem das versões</label><select name="channel">
+            @foreach (['auto' => 'Automática: a release publicada; sem release, o código da branch principal', 'release' => 'Só releases publicadas (pacote pronto com as bibliotecas)', 'branch' => 'Código da branch (cada envio ao GitHub com versão nova)'] as $k => $l)<option value="{{ $k }}" @selected(setting('update.channel', 'auto') === $k)>{{ $l }}</option>@endforeach
+        </select><small>A versão é lida do <code>config/portal.php</code>. Só aparece atualização quando o número da versão sobe.</small></div>
+        <div class="field"><label>Branch</label><input type="text" name="branch" value="{{ setting('update.branch') }}" placeholder="vazio = a principal do repositório (main)"></div>
+        <div class="field"><label>Token de acesso (só para repositório privado)</label><input type="password" name="token" autocomplete="off" placeholder="{{ $hasToken ? '•••••••• (guardado)' : 'github_pat_...' }}"><small>Repositório <b>público</b>: deixe vazio. Repositório <b>privado</b>: token somente leitura do GitHub (Configurações › Developer settings › Fine-grained tokens › acesso só a este repositório, permissão <i>Contents: Read-only</i>). Fica guardado criptografado.</small>
             @if ($hasToken)<label class="check" style="margin-top:6px"><input type="checkbox" name="remove_token" value="1"> remover o token</label>@endif</div>
         <label class="check"><input type="checkbox" name="auto_check" value="1" @checked(setting('update.auto_check', true))> Conferir todo dia e avisar por e-mail quando sair versão nova</label>
         <button class="btn">Salvar</button>

@@ -13,6 +13,7 @@ namespace Tests\Feature;
 
 use App\Enums\Role;
 use App\Services\UpdateService;
+use App\Support\Settings;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -47,7 +48,7 @@ class UpdaterTest extends TestCase
     /** Pacote mínimo: cópia de alguns arquivos reais + mudanças. */
     private function package(string $version = '9.9.9'): void
     {
-        foreach (['artisan', 'composer.json', 'vendor/autoload.php', 'routes/web.php'] as $f) {
+        foreach (['artisan', 'composer.json', 'vendor/autoload.php', 'routes/web.php', 'app/Providers/AppServiceProvider.php'] as $f) {
             $this->file($f, (string) file_get_contents(base_path($f)));
         }
         $this->file('config/portal.php', (string) preg_replace("/'version' => '[^']+'/", "'version' => '{$version}'", (string) file_get_contents(base_path('config/portal.php'))));
@@ -108,9 +109,10 @@ class UpdaterTest extends TestCase
         $service->prepare($path);
     }
 
-    public function test_update_screen_shows_new_version_from_github(): void
+    public function test_public_repository_with_release_needs_no_token(): void
     {
         Http::fake([
+            'api.github.com/repos/Edton180/Portal-De-Not-cias-' => Http::response(['private' => false, 'default_branch' => 'main']),
             'api.github.com/repos/*/releases/latest' => Http::response([
                 'tag_name' => 'v9.9.9', 'body' => "Novidades da versão\n- item 1", 'published_at' => now()->toIso8601String(),
                 'html_url' => 'https://github.com/x/y/releases/v9.9.9',
@@ -119,23 +121,74 @@ class UpdaterTest extends TestCase
         ]);
         $this->actingAs($this->user(Role::Admin))->get('/painel/atualizacoes')->assertForbidden();
         $this->actingAs($this->user())->get('/painel/atualizacoes?verificar=1')
-            ->assertOk()->assertSee('Nova versão 9.9.9 disponível')->assertSee('Novidades da versão');
+            ->assertOk()->assertSee('Nova versão 9.9.9 disponível')->assertSee('Novidades da versão')->assertSee('público');
+        Http::assertSent(fn ($r) => ! $r->hasHeader('Authorization'));
+    }
 
-        // repositório privado sem token
-        Http::swap(new Factory);
+    public function test_without_release_uses_the_branch_code(): void
+    {
+        Http::fake([
+            'api.github.com/repos/Edton180/Portal-De-Not-cias-' => Http::response(['private' => false, 'default_branch' => 'main']),
+            'api.github.com/repos/*/releases/latest' => Http::response(['message' => 'Not Found'], 404),
+            'api.github.com/repos/*/contents/config/portal.php*' => Http::response("<?php return ['version' => '9.9.9'];"),
+            'api.github.com/repos/*/contents/CHANGELOG.md*' => Http::response("# Novidades\n\n## 9.9.9 — dezembro\n\n- Recurso novo da branch\n\n## 1.0.0\n\n- antigo"),
+            'api.github.com/repos/*/commits/main' => Http::response(['commit' => ['committer' => ['date' => now()->toIso8601String()]]]),
+        ]);
+        $check = app(UpdateService::class)->check(true);
+        $this->assertTrue($check['available']);
+        $this->assertSame('branch', $check['source']);
+        $this->assertSame('main', $check['branch']);
+        $this->assertSame('- Recurso novo da branch', $check['notes']);
+    }
+
+    public function test_private_repository_requires_and_sends_the_token(): void
+    {
         Http::fake(['api.github.com/*' => Http::response(['message' => 'Not Found'], 404)]);
         $check = app(UpdateService::class)->check(true);
         $this->assertFalse($check['available']);
-        $this->assertStringContainsString('token', (string) $check['error']);
+        $this->assertStringContainsString('privado', (string) $check['error']);
+
+        Settings::set(['update.token' => encrypt('github_pat_abc')]);
+        Http::swap(new Factory);
+        Http::fake([
+            'api.github.com/repos/Edton180/Portal-De-Not-cias-' => Http::response(['private' => true, 'default_branch' => 'main']),
+            'api.github.com/repos/*/releases/latest' => Http::response(['tag_name' => 'v9.9.9', 'body' => '', 'assets' => [['id' => 5, 'name' => 'portal-de-noticias.zip', 'size' => 10]]]),
+        ]);
+        $check = app(UpdateService::class)->check(true);
+        $this->assertTrue($check['available']);
+        $this->assertSame('privado', $check['visibility']);
+        Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'Bearer github_pat_abc'));
+    }
+
+    public function test_branch_code_without_vendor_keeps_server_libraries(): void
+    {
+        $this->package();
+        exec('rm -rf '.escapeshellarg($this->tmp.'/vendor'));
+        $this->file('tests/Feature/NaoVaiParaOServidor.php', '<?php');
+        $this->file('composer.lock', (string) file_get_contents(base_path('composer.lock')));
+        $plan = app(UpdateService::class)->planFromDirectory($this->tmp);
+        $this->assertTrue($plan['source_only']);
+        $this->assertNotContains('tests/Feature/NaoVaiParaOServidor.php', $plan['added']);
+        foreach ($plan['removed'] as $p) {
+            $this->assertStringStartsNotWith('vendor/', $p);
+        }
+
+        // bibliotecas trocadas: pede o pacote pronto
+        $lock = json_decode((string) file_get_contents(base_path('composer.lock')), true);
+        $lock['packages'][0]['version'] = '99.0.0';
+        $this->file('composer.lock', (string) json_encode($lock));
+        $this->expectExceptionMessage('trocou bibliotecas');
+        app(UpdateService::class)->planFromDirectory($this->tmp);
     }
 
     public function test_update_settings_store_token_encrypted(): void
     {
-        $this->actingAs($this->user())->post('/painel/atualizacoes/configuracoes', ['repo' => 'Edton180/Portal-De-Not-cias-', 'token' => 'github_pat_teste123', 'auto_check' => '1'])
+        $this->actingAs($this->user())->post('/painel/atualizacoes/configuracoes', ['repo' => 'https://github.com/Edton180/Portal-De-Not-cias-.git', 'channel' => 'auto', 'token' => 'github_pat_teste123', 'auto_check' => '1'])
             ->assertRedirect();
+        $this->assertSame('Edton180/Portal-De-Not-cias-', setting('update.repo'));
         $raw = (string) setting('update.token');
         $this->assertNotSame('github_pat_teste123', $raw);
         $this->assertSame('github_pat_teste123', decrypt($raw));
-        $this->actingAs($this->user())->post('/painel/atualizacoes/configuracoes', ['repo' => 'nao é repo'])->assertSessionHasErrors('repo');
+        $this->actingAs($this->user())->post('/painel/atualizacoes/configuracoes', ['repo' => 'nao é repo', 'channel' => 'auto'])->assertSessionHasErrors('repo');
     }
 }

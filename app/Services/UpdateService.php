@@ -53,6 +53,9 @@ final class UpdateService
         '#^database/.*\.sqlite#', '#^public/hot$#', '#^\.git/#', '#^node_modules/#',
     ];
 
+    /** Só de desenvolvimento: não vão para o servidor quando a atualização vem do código do GitHub. */
+    private const DEV_ONLY = '#^(tests/|\.github/|node_modules/|docs/screenshots/|phpunit\.xml|pint\.json|PROPOSTA-COMERCIAL\.md$|docs/Proposta-Comercial|docs/ferramentas/(gerar-proposta-pdf\.py|publicar-versao\.sh)$|\.styleci\.yml$)#';
+
     /** Arquivos que a hospedagem costuma mexer: se foram alterados no servidor, ficam como estão. */
     private const KEEP_IF_CHANGED = ['.htaccess', 'public/.htaccess', '.user.ini', 'public/.user.ini', 'php.ini', 'public/php.ini', 'public/robots.txt'];
 
@@ -90,53 +93,102 @@ final class UpdateService
         }
     }
 
+    /** Origem: auto (release; sem release, o código da branch principal), release ou branch. */
+    public function channel(): string
+    {
+        $c = (string) setting('update.channel', 'auto');
+
+        return in_array($c, ['auto', 'release', 'branch'], true) ? $c : 'auto';
+    }
+
     /**
-     * Consulta a última versão publicada no GitHub.
+     * Consulta a última versão no GitHub. Funciona com repositório público (sem token) e privado (com token).
      *
-     * @return array{current: string, latest: ?string, available: bool, notes: string, published_at: ?string, asset: ?array{id: int, size: int, digest: ?string}, url: ?string, error: ?string, checked_at: string}
+     * Duas origens: a release publicada (pacote pronto com as bibliotecas) ou, quando não há release, o
+     * código da branch principal (a versão vem do config/portal.php de lá; as bibliotecas do servidor são
+     * mantidas, desde que a versão nova não as tenha trocado).
+     *
+     * @return array<string, mixed>
      */
     public function check(bool $force = false): array
     {
-        $key = 'update.check.'.md5($this->repository());
+        $key = 'update.check.'.md5($this->repository().'|'.$this->channel().'|'.($this->token() ? 't' : ''));
         if (! $force && is_array($cached = Cache::get($key))) {
-            $cached['available'] = $cached['latest'] && version_compare($cached['latest'], $this->currentVersion(), '>');
+            $cached['available'] = $cached['latest'] && ($cached['asset'] || $cached['source'] === 'branch') && version_compare($cached['latest'], $this->currentVersion(), '>');
             $cached['current'] = $this->currentVersion();
 
             return $cached;
         }
-        $out = ['current' => $this->currentVersion(), 'latest' => null, 'available' => false, 'notes' => '', 'published_at' => null, 'asset' => null, 'url' => null, 'error' => null, 'checked_at' => now()->toIso8601String()];
+        $out = ['current' => $this->currentVersion(), 'latest' => null, 'available' => false, 'notes' => '', 'published_at' => null,
+            'asset' => null, 'url' => null, 'error' => null, 'checked_at' => now()->toIso8601String(), 'source' => null, 'branch' => null,
+            'visibility' => null];
         if ($this->repository() === '') {
             $out['error'] = 'Repositório de atualizações não configurado.';
 
             return $out;
         }
         try {
-            $res = $this->github()->get('https://api.github.com/repos/'.$this->repository().'/releases/latest');
-            if ($res->status() === 404) {
+            // 1. o repositório existe e está acessível? (público: sem token; privado: só com token)
+            $repo = $this->github()->get($this->api());
+            if ($repo->status() === 404) {
                 throw new RuntimeException($this->token()
-                    ? 'Nenhuma versão publicada ainda (ou o token não tem acesso ao repositório).'
-                    : 'Não foi possível ver as versões. O repositório é privado: cadastre o token de acesso abaixo.');
+                    ? 'O token cadastrado não tem acesso a '.$this->repository().' (confira se é do repositório certo e tem permissão de leitura do conteúdo).'
+                    : 'Repositório '.$this->repository().' não encontrado. Se ele for privado, cadastre o token de acesso abaixo.');
             }
-            if ($res->status() === 401 || $res->status() === 403) {
-                throw new RuntimeException('O GitHub recusou o acesso (token inválido, vencido ou sem permissão de leitura do repositório).');
+            if (in_array($repo->status(), [401, 403], true)) {
+                throw new RuntimeException($repo->status() === 403 && str_contains((string) $repo->body(), 'rate limit')
+                    ? 'Limite de consultas do GitHub atingido para este servidor. Tente de novo em uma hora (ou cadastre um token).'
+                    : 'O GitHub recusou o acesso (token inválido, vencido ou sem permissão de leitura do repositório).');
             }
-            if (! $res->successful()) {
-                throw new RuntimeException('O GitHub respondeu com erro '.$res->status().'.');
+            if (! $repo->successful()) {
+                throw new RuntimeException('O GitHub respondeu com erro '.$repo->status().'.');
             }
-            $release = $res->json();
-            $out['latest'] = ltrim((string) ($release['tag_name'] ?? ''), 'vV');
-            $out['notes'] = Str::limit((string) ($release['body'] ?? ''), 8000);
-            $out['published_at'] = $release['published_at'] ?? null;
-            $out['url'] = $release['html_url'] ?? null;
-            foreach ((array) ($release['assets'] ?? []) as $a) {
-                if (($a['name'] ?? '') === self::PACKAGE) {
-                    $out['asset'] = ['id' => (int) $a['id'], 'size' => (int) $a['size'], 'digest' => isset($a['digest']) ? (string) $a['digest'] : null];
+            $out['visibility'] = $repo->json('private') ? 'privado' : 'público';
+            $branch = trim((string) setting('update.branch', '')) ?: (string) ($repo->json('default_branch') ?: 'main');
+
+            // 2. release publicada (pacote pronto)
+            if ($this->channel() !== 'branch') {
+                $rel = $this->github()->get($this->api('/releases/latest'));
+                if ($rel->successful()) {
+                    $release = $rel->json();
+                    $out['source'] = 'release';
+                    $out['latest'] = ltrim((string) ($release['tag_name'] ?? ''), 'vV');
+                    $out['notes'] = Str::limit((string) ($release['body'] ?? ''), 8000);
+                    $out['published_at'] = $release['published_at'] ?? null;
+                    $out['url'] = $release['html_url'] ?? null;
+                    foreach ((array) ($release['assets'] ?? []) as $a) {
+                        if (($a['name'] ?? '') === self::PACKAGE) {
+                            $out['asset'] = ['id' => (int) $a['id'], 'size' => (int) $a['size'], 'digest' => isset($a['digest']) ? (string) $a['digest'] : null];
+                        }
+                    }
+                    if (! $out['asset'] && $this->channel() === 'release') {
+                        $out['error'] = 'A versão '.$out['latest'].' não tem o pacote '.self::PACKAGE.' anexado.';
+                    }
+                } elseif ($this->channel() === 'release') {
+                    throw new RuntimeException('Nenhuma versão (release) publicada ainda em '.$this->repository().'.');
                 }
             }
-            if (! $out['asset']) {
-                $out['error'] = 'A versão '.$out['latest'].' não tem o pacote '.self::PACKAGE.' anexado.';
+
+            // 3. sem release (ou origem "branch"): a versão do código da branch principal
+            if (! $out['asset'] && $this->channel() !== 'release') {
+                $config = $this->github()->withHeaders(['Accept' => 'application/vnd.github.raw'])->get($this->api('/contents/config/portal.php'), ['ref' => $branch]);
+                if (! $config->successful() || ! preg_match("/'version'\s*=>\s*'([^']+)'/", $config->body(), $m)) {
+                    throw new RuntimeException('Não foi possível ler a versão em config/portal.php da branch '.$branch.'.');
+                }
+                $out['source'] = 'branch';
+                $out['branch'] = $branch;
+                $out['latest'] = $m[1];
+                $out['url'] = 'https://github.com/'.$this->repository().'/tree/'.$branch;
+                $out['asset'] = null;
+                $out['error'] = null;
+                $changelog = $this->github()->withHeaders(['Accept' => 'application/vnd.github.raw'])->get($this->api('/contents/CHANGELOG.md'), ['ref' => $branch]);
+                if ($changelog->successful()) {
+                    $out['notes'] = Str::limit($this->changelogSection($changelog->body(), $m[1]), 8000);
+                }
+                $commit = $this->github()->get($this->api('/commits/'.rawurlencode($branch)));
+                $out['published_at'] = $commit->successful() ? $commit->json('commit.committer.date') : null;
             }
-            $out['available'] = $out['asset'] && version_compare($out['latest'], $this->currentVersion(), '>');
+            $out['available'] = $out['latest'] && ($out['asset'] || $out['source'] === 'branch') && version_compare((string) $out['latest'], $this->currentVersion(), '>');
         } catch (ConnectionException) {
             $out['error'] = 'Não foi possível falar com o GitHub (servidor sem internet ou acesso bloqueado pela hospedagem). Tente mais tarde ou use "Atualizar com um pacote".';
         } catch (Throwable $e) {
@@ -148,6 +200,59 @@ final class UpdateService
         return $out;
     }
 
+    /** Baixa a versão nova (pacote da release ou código da branch) e devolve o caminho do .zip. */
+    public function downloadLatest(array $check): string
+    {
+        if (($check['source'] ?? null) === 'branch') {
+            return $this->downloadBranch((string) $check['branch'], (string) $check['latest']);
+        }
+        if (empty($check['asset'])) {
+            throw new RuntimeException('A versão publicada não tem o pacote para baixar.');
+        }
+
+        return $this->download($check['asset'], (string) $check['latest']);
+    }
+
+    /** Código da branch (zip gerado pelo GitHub; repositório privado precisa do token). */
+    public function downloadBranch(string $branch, string $version): string
+    {
+        @set_time_limit(0);
+        $file = $this->directory().'/portal-'.preg_replace('/[^0-9A-Za-z.\-]/', '', $version).'-codigo.zip';
+        $res = $this->github(600)->sink($file)->get($this->api('/zipball/'.rawurlencode($branch)));
+        if (! $res->successful() || ! is_file($file) || filesize($file) < 1024) {
+            @unlink($file);
+            throw new RuntimeException('Não foi possível baixar o código da branch '.$branch.' (erro '.$res->status().').');
+        }
+
+        return $file;
+    }
+
+    private function api(string $path = ''): string
+    {
+        return 'https://api.github.com/repos/'.$this->repository().$path;
+    }
+
+    private function changelogSection(string $md, string $version): string
+    {
+        $out = [];
+        $on = false;
+        foreach (preg_split('/\R/', $md) ?: [] as $line) {
+            if (str_starts_with($line, '## ')) {
+                if ($on) {
+                    break;
+                }
+                $on = str_starts_with($line, '## '.$version);
+
+                continue;
+            }
+            if ($on) {
+                $out[] = $line;
+            }
+        }
+
+        return trim(implode("\n", $out));
+    }
+
     /** Baixa o pacote da versão publicada e devolve o caminho do .zip. */
     public function download(array $asset, string $version): string
     {
@@ -155,7 +260,7 @@ final class UpdateService
         $file = $this->directory().'/portal-'.preg_replace('/[^0-9A-Za-z.\-]/', '', $version).'.zip';
         $res = $this->github(600)->withHeaders(['Accept' => 'application/octet-stream'])
             ->sink($file)
-            ->get('https://api.github.com/repos/'.$this->repository().'/releases/assets/'.$asset['id']);
+            ->get($this->api('/releases/assets/'.$asset['id']));
         if (! $res->successful() || ! is_file($file) || filesize($file) < 1024) {
             @unlink($file);
             throw new RuntimeException('Não foi possível baixar o pacote (erro '.$res->status().').');
@@ -214,8 +319,15 @@ final class UpdateService
      */
     public function planFromDirectory(string $dir): array
     {
-        if (! is_file($dir.'/artisan') || ! is_file($dir.'/config/portal.php') || ! is_file($dir.'/vendor/autoload.php')) {
-            throw new RuntimeException('Este pacote não é do Portal de Notícias (ou veio sem a pasta vendor). Use o '.self::PACKAGE.' da página de versões.');
+        if (! is_file($dir.'/artisan') || ! is_file($dir.'/config/portal.php') || ! is_file($dir.'/app/Providers/AppServiceProvider.php')) {
+            throw new RuntimeException('Este pacote não é do Portal de Notícias. Use o '.self::PACKAGE.' da página de versões ou o código do repositório oficial.');
+        }
+        // código direto do GitHub (sem a pasta vendor): as bibliotecas do servidor continuam valendo,
+        // desde que a versão nova não tenha trocado bibliotecas (composer.lock igual)
+        $sourceOnly = ! is_file($dir.'/vendor/autoload.php');
+        if ($sourceOnly && is_file($dir.'/composer.lock') && is_file(base_path('composer.lock'))
+            && $this->lockPackages($dir.'/composer.lock') !== $this->lockPackages(base_path('composer.lock'))) {
+            throw new RuntimeException('Esta versão trocou bibliotecas do sistema (composer.lock). Atualize com o pacote pronto ('.self::PACKAGE.', da release) ou, na VPS, rode "composer install --no-dev" depois.');
         }
         if (! preg_match("/'version'\\s*=>\\s*'([^']+)'/", (string) file_get_contents($dir.'/config/portal.php'), $m)) {
             throw new RuntimeException('Não foi possível ler a versão do pacote.');
@@ -228,6 +340,10 @@ final class UpdateService
         }
 
         $new = $this->manifestOf($dir);
+        if ($sourceOnly) {
+            // o que só serve no desenvolvimento não vai para o servidor (o mesmo que o empacotador tira)
+            $new = array_filter($new, fn ($p) => ! preg_match(self::DEV_ONLY, (string) $p), ARRAY_FILTER_USE_KEY);
+        }
         $old = $this->installedManifest();
         $changed = $added = $kept = $removed = [];
         foreach ($new as $path => $hash) {
@@ -248,7 +364,8 @@ final class UpdateService
         }
         // removidos na nova versão: só os que vieram no pacote anterior e não foram alterados no servidor
         foreach ($old as $path => $hash) {
-            if (! isset($new[$path]) && ! $this->isProtected($path) && is_file(base_path($path)) && sha1_file(base_path($path)) === $hash) {
+            if (! isset($new[$path]) && ! $this->isProtected($path) && ! ($sourceOnly && (str_starts_with($path, 'vendor/') || preg_match(self::DEV_ONLY, $path)))
+                && is_file(base_path($path)) && sha1_file(base_path($path)) === $hash) {
                 $removed[] = $path;
             }
         }
@@ -263,7 +380,22 @@ final class UpdateService
         sort($added);
         sort($removed);
 
-        return compact('dir', 'version', 'changed', 'added', 'removed', 'kept', 'migrations', 'php');
+        $source_only = $sourceOnly;
+
+        return compact('dir', 'version', 'changed', 'added', 'removed', 'kept', 'migrations', 'php', 'source_only');
+    }
+
+    /** Pacotes e versões de um composer.lock (ignora o hash do arquivo). */
+    private function lockPackages(string $file): string
+    {
+        $lock = json_decode((string) @file_get_contents($file), true);
+        $list = [];
+        foreach ((array) ($lock['packages'] ?? []) as $p) {
+            $list[] = ($p['name'] ?? '').'@'.($p['version'] ?? '');
+        }
+        sort($list);
+
+        return implode(',', $list);
     }
 
     /**
@@ -297,7 +429,11 @@ final class UpdateService
                 $dbBackup = app(BackupService::class)->create('banco', ['note' => "Antes de atualizar de {$from} para {$to}"]);
             }
             $log('Guardando cópia dos arquivos que vão mudar...');
-            $this->backupCode($codeBackup, array_merge($plan['changed'], $plan['removed']), $plan['added'], $from, $to, $dbBackup);
+            $createdFiles = $plan['added'];
+            if (! is_file(base_path(self::MANIFEST))) {
+                $createdFiles[] = self::MANIFEST;
+            }
+            $this->backupCode($codeBackup, array_merge($plan['changed'], $plan['removed']), $createdFiles, $from, $to, $dbBackup);
 
             // 2. manutenção
             $log('Colocando o site em manutenção...');
@@ -316,7 +452,7 @@ final class UpdateService
             foreach ($plan['removed'] as $path) {
                 @unlink(base_path($path));
             }
-            @copy($plan['dir'].'/'.self::MANIFEST, base_path(self::MANIFEST));
+            $this->writeManifest($plan);
             $this->clearCompiled();
 
             // 4. banco de dados
@@ -580,6 +716,30 @@ final class UpdateService
             @unlink($tmp);
             throw new RuntimeException('Não foi possível substituir '.str_replace(base_path().DIRECTORY_SEPARATOR, '', $to).'.');
         }
+    }
+
+    /**
+     * Manifesto da versão instalada (usado na próxima atualização para saber o que saiu).
+     *
+     * @param  array<string, mixed>  $plan
+     */
+    private function writeManifest(array $plan): void
+    {
+        if (is_file($plan['dir'].'/'.self::MANIFEST)) {
+            @copy($plan['dir'].'/'.self::MANIFEST, base_path(self::MANIFEST));
+
+            return;
+        }
+        // código do GitHub: o manifesto antigo (com as bibliotecas) + os arquivos desta versão
+        $files = $this->installedManifest();
+        foreach ($plan['removed'] as $p) {
+            unset($files[$p]);
+        }
+        foreach (array_merge($plan['changed'], $plan['added']) as $p) {
+            $files[$p] = (string) sha1_file(base_path($p));
+        }
+        ksort($files);
+        @file_put_contents(base_path(self::MANIFEST), json_encode(['app' => 'portal-de-noticias', 'version' => $plan['version'], 'created_at' => now()->toIso8601String(), 'files' => $files], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     }
 
     /** @param array<string, mixed> $values */
