@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:wp="http://wordpress.org/export/1.2/">
+<channel>
+  <title>Site antigo</title>
+  <item>
+    <title>Enchente de 2019 atinge bairros da cidade</title>
+    <dc:creator><![CDATA[redacao]]></dc:creator>
+    <content:encoded><![CDATA[Primeiro parágrafo da matéria antiga.
+
+Segundo parágrafo com [caption id="1"]legenda[/caption] detalhes.]]></content:encoded>
+    <excerpt:encoded><![CDATA[Resumo antigo]]></excerpt:encoded>
+    <wp:post_id>10</wp:post_id>
+    <wp:post_date><![CDATA[2019-03-15 08:30:00]]></wp:post_date>
+    <wp:post_modified><![CDATA[2020-01-02 10:00:00]]></wp:post_modified>
+    <wp:post_name><![CDATA[enchente-de-2019]]></wp:post_name>
+    <wp:status><![CDATA[publish]]></wp:status>
+    <wp:post_type><![CDATA[post]]></wp:post_type>
+    <category domain="category" nicename="cidades"><![CDATA[Cidades]]></category>
+    <category domain="post_tag" nicename="chuvas"><![CDATA[Chuvas]]></category>
+    <wp:postmeta><wp:meta_key><![CDATA[_thumbnail_id]]></wp:meta_key><wp:meta_value><![CDATA[11]]></wp:meta_value></wp:postmeta>
+  </item>
+  <item>
+    <title>Foto</title>
+    <wp:post_id>11</wp:post_id>
+    <wp:post_type><![CDATA[attachment]]></wp:post_type>
+    <wp:attachment_url><![CDATA[https://sitesantigo.example/wp-content/uploads/2019/03/enchente.jpg]]></wp:attachment_url>
+  </item>
+  <item>
+    <title>Página institucional</title>
+    <wp:post_type><![CDATA[page]]></wp:post_type>
+    <wp:status><![CDATA[publish]]></wp:status>
+  </item>
+</channel>
+</rss>

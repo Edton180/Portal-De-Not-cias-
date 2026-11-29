@@ -1,0 +1,203 @@
+{{-- Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados. Desenvolvido por Edton Braz. --}}
+@php
+    $siteName = setting('site.name');
+    $t = theme();
+    $pageTitle = trim($__env->yieldContent('title'));
+    $fullTitle = $pageTitle !== '' ? $pageTitle.' | '.$siteName : $siteName.' - '.setting('site.tagline');
+    $description = trim($__env->yieldContent('description')) ?: setting('seo.description');
+    $ogImage = trim($__env->yieldContent('og_image')) ?: (setting('seo.og_image') ? media_url(setting('seo.og_image'), 'original') : null);
+    $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
+    $feed = app(\App\Services\NewsFeed::class);
+    $ads = app(\App\Services\AdService::class);
+    $consentNeeded = (bool) setting('privacy.cookie_banner', true);
+@endphp
+<!doctype html>
+<html lang="pt-BR" class="{{ \App\Support\Theme::isDark() ? 'is-dark' : '' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $fullTitle }}</title>
+    <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($description), 300) }}">
+    @if (setting('seo.keywords'))<meta name="keywords" content="{{ setting('seo.keywords') }}">@endif
+    @hasSection('noindex')<meta name="robots" content="noindex,follow">@else<meta name="robots" content="index,follow,max-image-preview:large">@endif
+    <link rel="canonical" href="{{ $canonical }}">
+    <meta name="theme-color" content="{{ $t['colors']['header_bg'] }}">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="{{ $pageTitle !== '' ? $pageTitle : $siteName }}">
+    <meta property="og:description" content="{{ \Illuminate\Support\Str::limit(strip_tags($description), 300) }}">
+    <meta property="og:url" content="{{ $canonical }}">
+    @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}"><meta name="twitter:image" content="{{ $ogImage }}">@endif
+    <meta name="twitter:card" content="summary_large_image">
+    @yield('meta')
+    @if (setting('seo.google_verification'))<meta name="google-site-verification" content="{{ setting('seo.google_verification') }}">@endif
+    @if (setting('seo.bing_verification'))<meta name="msvalidate.01" content="{{ setting('seo.bing_verification') }}">@endif
+    @if (setting('site.favicon'))<link rel="icon" href="{{ media_url(setting('site.favicon'), 'original') }}">@else<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">@endif
+    <link rel="manifest" href="{{ route('manifest') }}">
+    <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
+    @if (setting('ads.adsense_client'))<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>@endif
+    <link rel="alternate" type="application/rss+xml" title="{{ $siteName }}" href="{{ route('feed') }}">
+    <style>{!! \App\Support\Theme::cssVariables() !!}</style>
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ config('portal.version') }}">
+    @if (setting('theme.custom_css'))<style>{!! str_ireplace('</style', '', (string) setting('theme.custom_css')) !!}</style>@endif
+    <script type="application/ld+json">{!! json_encode(array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'NewsMediaOrganization',
+        'name' => $siteName,
+        'url' => url('/'),
+        'logo' => setting('site.logo') ? media_url(setting('site.logo'), 'original') : null,
+        'sameAs' => array_values(array_filter([setting('social.facebook'), setting('social.instagram'), setting('social.x'), setting('social.youtube'), setting('social.tiktok')])),
+    ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @yield('jsonld')
+    @include('site.partials.analytics')
+    {!! setting('scripts.head') !!}
+</head>
+<body class="theme-{{ $t['key'] }} layout-{{ $t['layout'] }} header-{{ $t['header'] }} @yield('body_class')">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+@ad('header_top')
+
+<div class="topbar">
+    <div class="wrap topbar-in">
+        <span class="topbar-date">{{ ucfirst(date_long_br()) }}</span>
+        <nav class="topbar-links" aria-label="Links rápidos">
+            @foreach ($feed->menu('top') as $item)
+                <a href="{{ $item->href }}" @if ($item->new_tab) target="_blank" rel="noopener" @endif>{{ $item->label }}</a>
+            @endforeach
+            @if (setting('tips.enabled', true))<a href="{{ route('tips.create') }}">Envie sua notícia</a>@endif
+        </nav>
+        <div class="topbar-social">@include('site.partials.social', ['size' => 16])</div>
+        @auth<a class="topbar-login" href="{{ route('admin.dashboard') }}">Painel</a>@else<a class="topbar-login" href="{{ route('login') }}">Entrar</a>@endauth
+    </div>
+</div>
+
+<header class="site-header">
+    <div class="wrap header-in">
+        <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" data-menu-toggle><span></span><span></span><span></span></button>
+        <a class="brand" href="{{ route('home') }}" aria-label="{{ $siteName }} - página inicial">
+            @if (setting('site.logo'))
+                <img src="{{ media_url(setting('site.logo'), 'original') }}" alt="{{ $siteName }}">
+            @else
+                <span class="brand-text">{{ $siteName }}</span>
+            @endif
+        </a>
+        @if ($t['header'] === 'central')<span class="header-tagline">{{ setting('site.tagline') }}</span>@endif
+        <div class="header-ad">@ad('header_side')</div>
+        <form class="header-search" action="{{ route('search') }}" method="get" role="search">
+            <input type="search" name="q" placeholder="Buscar notícias" aria-label="Buscar notícias" value="{{ request('q') }}">
+            <button type="submit" aria-label="Buscar">@include('site.partials.icon', ['n' => 'search'])</button>
+        </form>
+    </div>
+    <nav class="mainnav" aria-label="Editorias" data-menu>
+        <div class="wrap mainnav-in">
+            <a class="mainnav-home" href="{{ route('home') }}">Início</a>
+            @foreach ($feed->menu('header') as $item)
+                <div class="mainnav-item {{ ! empty($item->children) && count($item->children) ? 'has-sub' : '' }}">
+                    <a href="{{ $item->href }}" @if ($item->new_tab) target="_blank" rel="noopener" @endif @if ($item->color) style="--item-color: {{ $item->color }}" @endif>{{ $item->label }}</a>
+                    @if (! empty($item->children) && count($item->children))
+                        <button class="sub-toggle" type="button" aria-label="Abrir {{ $item->label }}" data-sub-toggle>▾</button>
+                        <div class="submenu">
+                            @foreach ($item->children as $child)
+                                <a href="{{ $child->href }}" @if ($child->new_tab) target="_blank" rel="noopener" @endif>{{ $child->label }}</a>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    </nav>
+</header>
+
+@include('site.partials.breaking', ['items' => $feed->breaking()])
+
+<div class="rail rail-left">@ad('rail_left')</div>
+<div class="rail rail-right">@ad('rail_right')</div>
+
+<main id="conteudo" class="site-main">
+    @yield('content')
+</main>
+
+<div class="wrap">@ad('footer_top')</div>
+
+<footer class="site-footer">
+    <div class="wrap footer-grid">
+        <div class="footer-brand">
+            @if (setting('site.logo_footer') || setting('site.logo'))
+                <img src="{{ media_url(setting('site.logo_footer') ?: setting('site.logo'), 'original') }}" alt="{{ $siteName }}">
+            @else
+                <strong class="brand-text">{{ $siteName }}</strong>
+            @endif
+            <p>{{ setting('site.tagline') }}</p>
+            <div class="footer-social">@include('site.partials.social', ['size' => 20])</div>
+        </div>
+        <div>
+            <h3>Editorias</h3>
+            <ul>
+                @foreach ($feed->menu('header')->take(12) as $item)<li><a href="{{ $item->href }}">{{ $item->label }}</a></li>@endforeach
+            </ul>
+        </div>
+        <div>
+            <h3>Institucional</h3>
+            <ul>
+                @foreach ($feed->menu('footer') as $item)<li><a href="{{ $item->href }}" @if ($item->new_tab) target="_blank" rel="noopener" @endif>{{ $item->label }}</a></li>@endforeach
+                @foreach ($feed->footerPages() as $p)<li><a href="{{ route('page.show', $p->slug) }}">{{ $p->title }}</a></li>@endforeach
+                <li><a href="{{ route('contact') }}">Fale conosco</a></li>
+            </ul>
+        </div>
+        <div>
+            <h3>Interatividade</h3>
+            <ul>
+                @if (setting('tips.enabled', true))<li><a href="{{ route('tips.create') }}">Envie sua notícia</a></li>@endif
+                <li><a href="{{ route('latest') }}">Últimas notícias</a></li>
+                <li><a href="{{ route('most-read') }}">Mais lidas</a></li>
+                <li><a href="{{ route('videos') }}">Vídeos</a></li>
+                <li><a href="{{ route('feed') }}">RSS</a></li>
+                <li><a href="#" data-cookie-settings>Preferências de cookies</a></li>
+            </ul>
+            @if (setting('newsletter.enabled', true))
+                @include('site.partials.newsletter-form', ['compact' => true])
+            @endif
+        </div>
+    </div>
+    <div class="wrap footer-bottom">
+        <p>
+            © {{ now()->year }} {{ $siteName }}. Todos os direitos reservados.
+            @if (setting('site.cnpj')) CNPJ {{ setting('site.cnpj') }}. @endif
+            @if (setting('site.editor_in_chief')) Editor-chefe: {{ setting('site.editor_in_chief') }}. @endif
+            @if (setting('site.address')) {{ setting('site.address') }}. @endif
+            @if (setting('privacy.dpo_email')) Encarregado de dados (LGPD): <a href="mailto:{{ setting('privacy.dpo_email') }}">{{ setting('privacy.dpo_email') }}</a>. @endif
+        </p>
+        <p class="credit">Desenvolvido por <a href="{{ config('portal.author.url') }}" target="_blank" rel="noopener">{{ config('portal.author.name') }}</a></p>
+    </div>
+</footer>
+
+<div class="mobile-sticky" data-mobile-sticky>
+    @ad('mobile_sticky')
+</div>
+
+@php($popup = $ads->render('popup'))
+@if ($popup !== '')
+    <div class="ad-popup" data-ad-popup data-hours="{{ (int) setting('ads.popup_hours', 12) }}" hidden>
+        <div class="ad-popup-box">
+            <button type="button" class="ad-popup-close" aria-label="Fechar anúncio" data-ad-popup-close>×</button>
+            {!! $popup !!}
+        </div>
+    </div>
+@endif
+
+@if ($consentNeeded)
+    <div class="cookie-bar pos-{{ setting('privacy.position', 'bottom') }}" data-cookie-bar data-days="{{ (int) setting('privacy.consent_days', 180) }}" hidden>
+        <p>{{ setting('privacy.cookie_text') }} <a href="{{ route('page.show', setting('privacy.policy_page', 'politica-de-privacidade')) }}">Política de privacidade</a>.</p>
+        <div>
+            <button type="button" class="btn btn-ghost" data-cookie="necessary">{{ setting('privacy.reject_label', 'Só os necessários') }}</button>
+            <button type="button" class="btn" data-cookie="all">{{ setting('privacy.accept_label', 'Aceitar todos') }}</button>
+        </div>
+    </div>
+@endif
+
+<script src="{{ asset('js/site.js') }}?v={{ config('portal.version') }}" defer></script>
+{!! $ads->footerScripts() !!}
+{!! setting('scripts.body') !!}
+</body>
+</html>

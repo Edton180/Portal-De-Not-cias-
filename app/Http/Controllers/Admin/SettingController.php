@@ -1,0 +1,288 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Portal de Notícias
+ * Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
+ * Desenvolvido por Edton Braz - https://www.linkedin.com/in/edton-braz-8b61732a0
+ * Uso sujeito ao arquivo LICENSE na raiz do projeto.
+ */
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Mail\SimpleMail;
+use App\Models\ActivityLog;
+use App\Models\Page;
+use App\Services\MediaService;
+use App\Support\Settings;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+
+/** Configurações do portal, em abas. Tudo fica na tabela settings (sem mexer em arquivos). */
+class SettingController extends Controller
+{
+    public const TABS = [
+        'geral' => 'Geral',
+        'marca' => 'Logo e ícone',
+        'dominio' => 'Domínio e e-mail',
+        'redes' => 'Redes sociais',
+        'contato' => 'Formulário de contato',
+        'seo' => 'SEO e Google',
+        'anuncios' => 'Anúncios',
+        'conteudo' => 'Conteúdo e comentários',
+        'privacidade' => 'Privacidade (LGPD)',
+        'codigos' => 'Códigos extras',
+    ];
+
+    public function edit(string $tab = 'geral'): View
+    {
+        abort_unless(array_key_exists($tab, self::TABS), 404);
+
+        return view('admin.settings.edit', ['tab' => $tab, 'tabs' => self::TABS, 'pages' => Page::orderBy('title')->get(['title', 'slug'])]);
+    }
+
+    public function update(Request $request, string $tab, MediaService $media): RedirectResponse
+    {
+        abort_unless(array_key_exists($tab, self::TABS), 404);
+        if (in_array($tab, ['codigos', 'dominio'], true)) {
+            abort_unless($request->user()->hasPermission('system.manage'), 403, 'Só o super admin pode colocar códigos no site.');
+        }
+
+        $values = match ($tab) {
+            'geral' => $request->validate([
+                'site.name' => ['required', 'string', 'max:120'],
+                'site.tagline' => ['nullable', 'string', 'max:200'],
+                'site.email' => ['nullable', 'email', 'max:150'],
+                'site.phone' => ['nullable', 'string', 'max:40'],
+                'site.whatsapp' => ['nullable', 'string', 'max:40'],
+                'site.address' => ['nullable', 'string', 'max:250'],
+                'site.editor_in_chief' => ['nullable', 'string', 'max:150'],
+                'site.cnpj' => ['nullable', 'string', 'max:30'],
+            ]),
+            'redes' => $this->socialValues($request, $media),
+            'seo' => $request->validate([
+                'seo.description' => ['nullable', 'string', 'max:300'],
+                'seo.keywords' => ['nullable', 'string', 'max:300'],
+                'seo.google_verification' => ['nullable', 'string', 'max:120'],
+                'seo.bing_verification' => ['nullable', 'string', 'max:120'],
+                'seo.news_publication' => ['nullable', 'string', 'max:120'],
+                'analytics.ga4' => ['nullable', 'regex:/^G-[A-Z0-9]{4,20}$/'],
+                'analytics.gtm' => ['nullable', 'regex:/^GTM-[A-Z0-9]{4,12}$/'],
+                'analytics.meta_pixel' => ['nullable', 'regex:/^\d{6,20}$/'],
+                'analytics.google_ads' => ['nullable', 'regex:/^AW-\d{6,15}$/'],
+            ], ['analytics.ga4.regex' => 'O ID do Google Analytics 4 começa com G- (ex.: G-ABC123XYZ).', 'analytics.gtm.regex' => 'O ID do Tag Manager começa com GTM-.', 'analytics.meta_pixel.regex' => 'O ID do Pixel tem só números.']),
+            'anuncios' => $this->adsValues($request),
+            'conteudo' => $request->validate([
+                'comments.mode' => ['required', 'in:native,off'],
+                'comments.moderation' => ['required', 'in:always,first'],
+                'home.most_read_days' => ['required', 'integer', 'min:1', 'max:60'],
+                'post.related_count' => ['required', 'integer', 'min:0', 'max:12'],
+            ]) + ['home.breaking_enabled' => $request->boolean('home.breaking_enabled'), 'post.read_also' => $request->boolean('post.read_also'), 'post.share_buttons' => $request->boolean('post.share_buttons'), 'newsletter.enabled' => $request->boolean('newsletter.enabled'), 'tips.enabled' => $request->boolean('tips.enabled')],
+            'privacidade' => $request->validate([
+                'privacy.cookie_text' => ['nullable', 'string', 'max:500'],
+                'privacy.policy_page' => ['nullable', 'string', 'max:150'],
+                'privacy.accept_label' => ['nullable', 'string', 'max:40'],
+                'privacy.reject_label' => ['nullable', 'string', 'max:40'],
+                'privacy.position' => ['required', 'in:bottom,bottom-left,center'],
+                'privacy.consent_days' => ['required', 'integer', 'min:1', 'max:730'],
+                'privacy.dpo_email' => ['nullable', 'email', 'max:150'],
+            ]) + ['privacy.cookie_banner' => $request->boolean('privacy.cookie_banner')],
+            'codigos' => $request->validate(['scripts.head' => ['nullable', 'string', 'max:50000'], 'scripts.body' => ['nullable', 'string', 'max:50000']]),
+            'dominio' => $this->domainValues($request),
+            'contato' => $this->contactValues($request),
+            'marca' => $this->brandValues($request, $media),
+        };
+
+        Settings::set($this->flatten($values));
+        ActivityLog::record('settings', 'Alterou as configurações: '.self::TABS[$tab]);
+
+        return back()->with('success', 'Configurações salvas.');
+    }
+
+    /** Domínio do site e servidor de e-mail (Gmail, Google Workspace, Outlook, SMTP da hospedagem). */
+    private function domainValues(Request $request): array
+    {
+        $data = $request->validate([
+            'site.url' => ['nullable', 'url', 'max:200'],
+            'mail.mailer' => ['required', 'in:log,smtp,sendmail'],
+            'mail.host' => ['nullable', 'required_if:mail.mailer,smtp', 'string', 'max:200'],
+            'mail.port' => ['nullable', 'integer', 'min:1', 'max:65535'],
+            'mail.encryption' => ['nullable', 'in:tls,ssl,none'],
+            'mail.username' => ['nullable', 'string', 'max:200'],
+            'mail.password' => ['nullable', 'string', 'max:300'],
+            'mail.from_address' => ['nullable', 'email', 'max:150'],
+            'mail.from_name' => ['nullable', 'string', 'max:150'],
+            'mail.notify_to' => ['nullable', 'string', 'max:500'],
+        ], [], ['site.url' => 'endereço do site', 'mail.host' => 'servidor SMTP']);
+
+        $out = $this->flatten($data);
+        $out['site.url'] = isset($out['site.url']) && $out['site.url'] ? rtrim((string) $out['site.url'], '/') : null;
+        // a senha só muda quando um valor novo é digitado; fica criptografada no banco
+        unset($out['mail.password']);
+        if ($request->filled('mail.password')) {
+            $out['mail.password'] = Crypt::encryptString((string) $request->input('mail.password'));
+        }
+        if ($request->boolean('mail.clear_password')) {
+            $out['mail.password'] = null;
+        }
+
+        return $out + [
+            'site.force_https' => $request->boolean('site.force_https'),
+            'mail.login_alert' => $request->boolean('mail.login_alert'),
+            'mail.notify_tips' => $request->boolean('mail.notify_tips'),
+            'mail.notify_contact' => $request->boolean('mail.notify_contact'),
+        ];
+    }
+
+    /** Envia um e-mail de teste com a configuração salva. */
+    public function testMail(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->hasPermission('system.manage'), 403);
+        $to = $request->validate(['to' => ['required', 'email']])['to'];
+        try {
+            Mail::to($to)->send(new SimpleMail(
+                subjectLine: 'Teste de e-mail · '.setting('site.name'),
+                heading: 'O e-mail do portal está funcionando',
+                lines: ['Se você recebeu esta mensagem, os avisos de login, a recuperação de senha e a newsletter vão chegar.'],
+                details: ['Servidor' => (string) config('mail.mailers.smtp.host', config('mail.default')), 'Enviado em' => now()->timezone(config('app.timezone'))->format('d/m/Y H:i')],
+            ));
+        } catch (\Throwable $e) {
+            return back()->withErrors(['to' => 'Falhou: '.Str::limit($e->getMessage(), 300)]);
+        }
+
+        return back()->with('success', config('mail.default') === 'log' ? 'O envio está no modo "log": a mensagem foi gravada em storage/logs e não sai para a internet.' : 'E-mail de teste enviado para '.$to.'.');
+    }
+
+    /** Formulário de contato personalizado: assuntos, destinatário e campos extras. */
+    private function contactValues(Request $request): array
+    {
+        $data = $request->validate([
+            'contact.recipient' => ['nullable', 'email', 'max:150'],
+            'contact.intro' => ['nullable', 'string', 'max:500'],
+            'contact.subjects' => ['nullable', 'string', 'max:2000'],
+            'contact.success' => ['nullable', 'string', 'max:300'],
+            'fields' => ['nullable', 'array', 'max:12'],
+            'fields.*.label' => ['nullable', 'string', 'max:80'],
+            'fields.*.type' => ['nullable', 'in:text,email,tel,number,date,textarea,select,checkbox'],
+            'fields.*.options' => ['nullable', 'string', 'max:500'],
+        ]);
+        $fields = [];
+        foreach ((array) ($data['fields'] ?? []) as $i => $f) {
+            if (trim((string) ($f['label'] ?? '')) === '') {
+                continue;
+            }
+            $fields[] = [
+                'key' => 'f'.substr(md5((string) $f['label']), 0, 8),
+                'label' => trim((string) $f['label']),
+                'type' => $f['type'] ?? 'text',
+                'required' => $request->boolean("fields.$i.required"),
+                'options' => trim((string) ($f['options'] ?? '')),
+            ];
+        }
+
+        return $this->flatten(array_diff_key($data, ['fields' => 1])) + ['contact.fields' => $fields, 'contact.show_phone' => $request->boolean('contact.show_phone')];
+    }
+
+    /** Redes sociais com ícones próprios (opcionais) e links extras. */
+    private function socialValues(Request $request, MediaService $media): array
+    {
+        $nets = array_keys(self::SOCIALS);
+        $rules = ['extra' => ['nullable', 'array', 'max:8'], 'extra.*.name' => ['nullable', 'string', 'max:40'], 'extra.*.url' => ['nullable', 'url', 'max:255'], 'extra.*.icon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,gif', 'max:512'], 'icon.*' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,gif', 'max:512']];
+        foreach ($nets as $k) {
+            $rules["social.$k"] = ['nullable', 'url', 'max:255'];
+        }
+        $data = $request->validate($rules);
+        $out = $this->flatten(['social' => $data['social'] ?? []]);
+
+        $icons = (array) setting('social.icons', []);
+        foreach ($nets as $k) {
+            if ($request->boolean("remove_icon.$k")) {
+                unset($icons[$k]);
+            }
+            if ($request->hasFile("icon.$k")) {
+                $icons[$k] = $media->store($request->file("icon.$k"), $request->user(), $k, null, 'marca')->path;
+            }
+        }
+        $old = (array) setting('social.extra', []);
+        $extra = [];
+        foreach ((array) $request->input('extra', []) as $i => $row) {
+            if (empty($row['name']) || empty($row['url']) || $request->boolean("extra.$i.remove")) {
+                continue;
+            }
+            $icon = $old[$i]['icon'] ?? null;
+            if ($request->hasFile("extra.$i.icon")) {
+                $icon = $media->store($request->file("extra.$i.icon"), $request->user(), $row['name'], null, 'marca')->path;
+            }
+            $extra[] = ['name' => mb_substr((string) $row['name'], 0, 40), 'url' => (string) $row['url'], 'icon' => $icon];
+        }
+
+        return $out + ['social.icons' => $icons, 'social.extra' => $extra];
+    }
+
+    public const SOCIALS = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'x' => 'X (Twitter)', 'youtube' => 'YouTube', 'tiktok' => 'TikTok', 'telegram' => 'Telegram', 'whatsapp_channel' => 'Canal do WhatsApp', 'linkedin' => 'LinkedIn', 'threads' => 'Threads', 'kwai' => 'Kwai'];
+
+    /** @return array<string, mixed> */
+    private function adsValues(Request $request): array
+    {
+        $data = $request->validate([
+            'ads.label' => ['nullable', 'string', 'max:40'],
+            'ads.adsense_client' => ['nullable', 'regex:/^ca-pub-\d{10,20}$/'],
+            'ads.txt' => ['nullable', 'string', 'max:20000'],
+            'ads.inside_paragraph' => ['required', 'integer', 'min:1', 'max:30'],
+            'ads.inside_repeat' => ['required', 'integer', 'min:0', 'max:30'],
+            'ads.popup_hours' => ['required', 'integer', 'min:1', 'max:720'],
+        ], ['ads.adsense_client.regex' => 'O ID de editor do AdSense tem o formato ca-pub-1234567890123456.']);
+
+        return $data + [
+            'ads.enabled' => $request->boolean('ads.enabled'),
+            'ads.adsense_auto' => $request->boolean('ads.adsense_auto'),
+            'ads.require_consent' => $request->boolean('ads.require_consent'),
+            'ads.lazy' => $request->boolean('ads.lazy'),
+            'ads.hide_for_logged' => $request->boolean('ads.hide_for_logged'),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function brandValues(Request $request, MediaService $media): array
+    {
+        $request->validate([
+            'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'logo_footer' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'favicon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
+            'og_image' => ['nullable', 'image', 'max:4096'],
+        ]);
+        $out = [];
+        foreach (['logo' => 'site.logo', 'logo_footer' => 'site.logo_footer', 'favicon' => 'site.favicon', 'og_image' => 'seo.og_image'] as $field => $key) {
+            if ($request->boolean("remove_$field")) {
+                $out[$key] = null;
+            }
+            if ($request->hasFile($field)) {
+                $out[$key] = $media->store($request->file($field), $request->user(), null, null, 'marca')->path;
+            }
+        }
+
+        return $out;
+    }
+
+    /** "site" => ["name" => "x"] vira "site.name" => "x" (o Laravel transforma os pontos dos campos em arrays). */
+    private function flatten(array $values, string $prefix = ''): array
+    {
+        $out = [];
+        foreach ($values as $k => $v) {
+            $key = $prefix === '' ? (string) $k : $prefix.'.'.$k;
+            if (is_array($v) && ! array_is_list($v) && count(explode('.', $key)) < 2) {
+                $out += $this->flatten($v, $key);
+            } else {
+                $out[$key] = $v;
+            }
+        }
+
+        return $out;
+    }
+}

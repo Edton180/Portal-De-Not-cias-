@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+# Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
+#
+# Refaz as capturas de tela da documentação (docs/screenshots).
+# Pré-requisitos: pip install playwright && playwright install chromium
+# Uso, com o portal rodando com os dados de demonstração e o super admin admin@admin.com / admin12345:
+#   php artisan migrate:fresh --seed && php artisan db:seed --class=DemoSeeder
+#   php -S 127.0.0.1:8000 -t public server.php
+#   python3 docs/ferramentas/capturar-telas.py [http://127.0.0.1:8000] [caminho-do-chrome]
+import asyncio, os, subprocess, sys
+from playwright.async_api import async_playwright
+
+BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8000'
+CHROME = sys.argv[2] if len(sys.argv) > 2 else None
+RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(RAIZ, 'docs', 'screenshots')
+EMAIL, SENHA = 'admin@admin.com', 'admin12345'
+MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+
+SITE = [
+    ('site/01-pagina-inicial.png', '/', True),
+    ('site/02-materia.png', '/n/1', True),
+    ('site/03-ao-vivo.png', '/n/4', False),
+    ('site/04-editoria.png', '/politica', False),
+    ('site/05-regiao-submenu.png', '/regiao', False),
+    ('site/06-busca.png', '/busca?q=cidade', False),
+    ('site/07-envie-sua-noticia.png', '/envie-sua-noticia', False),
+    ('site/08-fale-conosco.png', '/contato', False),
+    ('site/09-autor.png', '/autor/rafael-souza', False),
+    ('site/10-video.png', '/n/9', False),
+]
+PAINEL = [
+    ('painel/01-visao-geral.png', '/painel'),
+    ('painel/02-noticias.png', '/painel/noticias'),
+    ('painel/03-escrever-noticia.png', '/painel/noticias/1/edit'),
+    ('painel/04-cobertura-ao-vivo.png', '/painel/noticias/4/edit#ao-vivo'),
+    ('painel/05-editorias.png', '/painel/editorias'),
+    ('painel/06-tags.png', '/painel/tags'),
+    ('painel/07-imagens.png', '/painel/midia'),
+    ('painel/08-comentarios.png', '/painel/comentarios'),
+    ('painel/09-paginas.png', '/painel/paginas'),
+    ('painel/10-importar.png', '/painel/importar'),
+    ('painel/11-pagina-inicial.png', '/painel/pagina-inicial'),
+    ('painel/12-menus.png', '/painel/menus'),
+    ('painel/13-temas.png', '/painel/temas'),
+    ('painel/14-personalizar-tema.png', '/painel/temas/aurora/personalizar'),
+    ('painel/15-anuncios.png', '/painel/anuncios'),
+    ('painel/16-novo-anuncio.png', '/painel/anuncios/1/edit'),
+    ('painel/17-posicoes-carrossel.png', '/painel/anuncios/posicoes'),
+    ('painel/18-relatorio-anuncios.png', '/painel/anuncios/relatorio'),
+    ('painel/19-anunciantes.png', '/painel/anunciantes'),
+    ('painel/20-envie-sua-noticia.png', '/painel/sugestoes'),
+    ('painel/21-fale-conosco.png', '/painel/mensagens'),
+    ('painel/22-newsletter.png', '/painel/newsletter'),
+    ('painel/23-usuarios.png', '/painel/usuarios'),
+    ('painel/24-config-geral.png', '/painel/configuracoes/geral'),
+    ('painel/25-config-logo.png', '/painel/configuracoes/marca'),
+    ('painel/26-config-dominio-email.png', '/painel/configuracoes/dominio'),
+    ('painel/27-config-redes.png', '/painel/configuracoes/redes'),
+    ('painel/28-config-contato.png', '/painel/configuracoes/contato'),
+    ('painel/29-config-seo.png', '/painel/configuracoes/seo'),
+    ('painel/30-config-anuncios.png', '/painel/configuracoes/anuncios'),
+    ('painel/31-config-conteudo.png', '/painel/configuracoes/conteudo'),
+    ('painel/32-config-privacidade.png', '/painel/configuracoes/privacidade'),
+    ('painel/33-config-codigos.png', '/painel/configuracoes/codigos'),
+    ('painel/34-atividades.png', '/painel/atividades'),
+    ('painel/35-sistema.png', '/painel/sistema'),
+    ('painel/36-meu-perfil.png', '/painel/perfil'),
+]
+TEMAS = ['aurora', 'gazeta', 'horizonte', 'noturno', 'amazonia', 'arena', 'essencial', 'tribuna']
+
+
+def tema(chave):
+    subprocess.run(['php', 'artisan', 'tinker', '--execute', f"App\\Support\\Settings::set(['theme.active' => '{chave}']);"], cwd=RAIZ, check=True, capture_output=True)
+
+
+async def rolar(pg):
+    h = await pg.evaluate('document.body.scrollHeight')
+    for y in range(0, h, 600):
+        await pg.evaluate(f'window.scrollTo(0,{y})')
+        await pg.wait_for_timeout(50)
+    await pg.evaluate('window.scrollTo(0,0)')
+    await pg.wait_for_timeout(400)
+
+
+async def main():
+    for d in ('site', 'painel', 'temas'):
+        os.makedirs(os.path.join(OUT, d), exist_ok=True)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox']) if CHROME else await p.chromium.launch()
+        init = "try{localStorage.setItem('cookie_consent','necessary');localStorage.setItem('cookie_consent_at',String(Date.now()));localStorage.setItem('ad_popup_at',String(Date.now()))}catch(e){}"
+
+        tema('aurora')
+        ctx = await b.new_context(viewport={'width': 1366, 'height': 900})
+        await ctx.add_init_script(init)
+        pg = await ctx.new_page()
+        for arq, url, full in SITE:
+            await pg.goto(BASE + url, wait_until='networkidle')
+            await rolar(pg)
+            await pg.screenshot(path=os.path.join(OUT, arq), full_page=full)
+            print('ok', arq)
+        # barra de cookies (primeira visita)
+        c2 = await b.new_context(viewport={'width': 1366, 'height': 760})
+        p2 = await c2.new_page()
+        await p2.goto(BASE + '/', wait_until='networkidle')
+        await p2.wait_for_timeout(500)
+        await p2.screenshot(path=os.path.join(OUT, 'site/11-cookies-lgpd.png'))
+        await c2.close()
+
+        # celular
+        cm = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, user_agent=MOBILE_UA, device_scale_factor=2)
+        await cm.add_init_script(init)
+        pm = await cm.new_page()
+        for arq, url in [('site/12-celular-inicio.png', '/'), ('site/13-celular-materia.png', '/n/1')]:
+            await pm.goto(BASE + url, wait_until='networkidle')
+            await pm.wait_for_timeout(400)
+            await pm.screenshot(path=os.path.join(OUT, arq))
+            print('ok', arq)
+        await pm.goto(BASE + '/', wait_until='networkidle')
+        await pm.click('[data-menu-toggle]')
+        await pm.wait_for_timeout(300)
+        await pm.screenshot(path=os.path.join(OUT, 'site/14-celular-menu.png'))
+        await cm.close()
+
+        # temas prontos
+        for t in TEMAS:
+            tema(t)
+            await pg.goto(BASE + '/', wait_until='networkidle')
+            await rolar(pg)
+            await pg.screenshot(path=os.path.join(OUT, f'temas/{t}.png'))
+            print('ok tema', t)
+        tema('aurora')
+
+        # login, recuperar senha e painel
+        await pg.goto(BASE + '/esqueci-a-senha')
+        await pg.screenshot(path=os.path.join(OUT, 'painel/00-esqueci-a-senha.png'))
+        await pg.goto(BASE + '/entrar')
+        await pg.screenshot(path=os.path.join(OUT, 'painel/00-login.png'))
+        await pg.fill('#email', EMAIL)
+        await pg.fill('#password', SENHA)
+        await pg.click('button[type=submit]')
+        await pg.wait_for_load_state('networkidle')
+        for arq, url in PAINEL:
+            await pg.goto(BASE + url, wait_until='networkidle')
+            await pg.wait_for_timeout(250)
+            await pg.screenshot(path=os.path.join(OUT, arq), full_page=True)
+            print('ok', arq)
+        # seção da página inicial aberta para edição
+        await pg.goto(BASE + '/painel/pagina-inicial', wait_until='networkidle')
+        await pg.click('.sortable > li:nth-child(6) [data-toggle]')
+        await pg.wait_for_timeout(200)
+        el = await pg.query_selector('.sortable > li:nth-child(6)')
+        await el.screenshot(path=os.path.join(OUT, 'painel/11b-editar-secao.png'))
+        await b.close()
+
+asyncio.run(main())

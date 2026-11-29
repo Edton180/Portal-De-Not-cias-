@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Portal de Notícias
+ * Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
+ * Desenvolvido por Edton Braz - https://www.linkedin.com/in/edton-braz-8b61732a0
+ * Uso sujeito ao arquivo LICENSE na raiz do projeto.
+ */
+
+return [
+    'version' => '1.0.0',
+
+    'author' => [
+        'name' => 'Edton Braz',
+        'url' => 'https://www.linkedin.com/in/edton-braz-8b61732a0',
+    ],
+
+    // Tamanho máximo das imagens enviadas (KB).
+    'upload_max_kb' => (int) env('UPLOAD_MAX_KB', 10240),
+
+    // Tentativas de login antes do bloqueio temporário (por e-mail + IP).
+    'login_attempts' => (int) env('LOGIN_ATTEMPTS', 5),
+
+    // Larguras geradas para cada imagem enviada (em pixels). O original é reduzido para "large".
+    'image_sizes' => [
+        'thumb' => 400,
+        'medium' => 800,
+        'large' => 1600,
+    ],
+
+    // Quantas notícias por página nas listas do site.
+    'per_page' => 18,
+
+    // Robôs conhecidos não contam visualização de notícia nem impressão de anúncio.
+    'bot_pattern' => '/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|lighthouse|headless|curl|wget|python|monitor/i',
+];

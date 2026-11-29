@@ -1,0 +1,190 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Portal de Notícias
+ * Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
+ * Desenvolvido por Edton Braz - https://www.linkedin.com/in/edton-braz-8b61732a0
+ * Uso sujeito ao arquivo LICENSE na raiz do projeto.
+ */
+
+namespace App\Support;
+
+use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
+use Throwable;
+
+/**
+ * Configurações do portal guardadas no banco (tabela settings), com cache. Os valores padrão abaixo
+ * valem enquanto a configuração não foi salva na tela Configurações.
+ */
+final class Settings
+{
+    private const CACHE_KEY = 'portal.settings';
+
+    /** @var array<string, mixed>|null */
+    private static ?array $loaded = null;
+
+    public const DEFAULTS = [
+        'site.name' => 'Portal de Notícias',
+        'site.tagline' => 'Informação com credibilidade',
+        'site.logo' => null,
+        'site.logo_footer' => null,
+        'site.favicon' => null,
+        'site.email' => null,
+        'site.phone' => null,
+        'site.whatsapp' => null,
+        'site.address' => null,
+        'site.editor_in_chief' => null,
+        'site.cnpj' => null,
+
+        // domínio e e-mail (só super admin)
+        'site.url' => null,
+        'site.force_https' => false,
+        'site.redirect_www' => 'none',
+        'mail.mailer' => null,
+        'mail.host' => null,
+        'mail.port' => 587,
+        'mail.username' => null,
+        'mail.password' => null,
+        'mail.encryption' => 'tls',
+        'mail.from_address' => null,
+        'mail.from_name' => null,
+        'mail.login_alert' => true,
+        'mail.notify_to' => null,
+        'mail.notify_tips' => true,
+        'mail.notify_contact' => true,
+
+        'contact.recipient' => null,
+        'contact.intro' => 'Dúvidas, correções, sugestões ou anúncios: escreva para a redação.',
+        'contact.subjects' => "Sugestão de pauta\nCorreção de matéria\nAnuncie\nOutros assuntos",
+        'contact.fields' => [],
+        'contact.success' => 'Mensagem enviada. A redação responde pelo e-mail informado.',
+        'contact.show_phone' => true,
+
+        'social.icons' => [],
+        'social.extra' => [],
+        'social.facebook' => null,
+        'social.instagram' => null,
+        'social.x' => null,
+        'social.youtube' => null,
+        'social.tiktok' => null,
+        'social.telegram' => null,
+        'social.whatsapp_channel' => null,
+
+        'seo.description' => 'As últimas notícias da sua região, do Brasil e do mundo.',
+        'seo.keywords' => 'notícias, últimas notícias, política, economia, esportes',
+        'seo.og_image' => null,
+        'seo.google_verification' => null,
+        'seo.bing_verification' => null,
+        'seo.news_publication' => null,
+
+        'analytics.ga4' => null,
+        'analytics.gtm' => null,
+        'analytics.meta_pixel' => null,
+        'analytics.google_ads' => null,
+        'scripts.head' => null,
+        'scripts.body' => null,
+
+        'ads.enabled' => true,
+        'ads.label' => 'Publicidade',
+        'ads.adsense_client' => null,
+        'ads.adsense_auto' => false,
+        'ads.txt' => null,
+        'ads.inside_paragraph' => 3,
+        'ads.inside_repeat' => 0,
+        'ads.popup_hours' => 12,
+        'ads.require_consent' => false,
+        'ads.lazy' => true,
+        'ads.hide_for_logged' => false,
+        'ads.positions' => ['home_carousel' => ['mode' => 'carousel', 'interval' => 6], 'article_carousel' => ['mode' => 'carousel', 'interval' => 6]],
+
+        'comments.mode' => 'native',
+        'comments.moderation' => 'always',
+
+        'privacy.cookie_banner' => true,
+        'privacy.cookie_text' => 'Usamos cookies para melhorar sua experiência, medir a audiência e exibir anúncios. Você pode aceitar todos ou usar só os necessários.',
+        'privacy.policy_page' => 'politica-de-privacidade',
+        'privacy.accept_label' => 'Aceitar todos',
+        'privacy.reject_label' => 'Só os necessários',
+        'privacy.position' => 'bottom',
+        'privacy.consent_days' => 180,
+        'privacy.dpo_email' => null,
+
+        'newsletter.enabled' => true,
+        'tips.enabled' => true,
+
+        'home.breaking_enabled' => true,
+        'home.most_read_days' => 7,
+        'home.show_videos' => true,
+        'home.show_opinion' => true,
+        'home.latest_count' => 10,
+
+        'post.related_count' => 4,
+        'post.read_also' => true,
+        'post.share_buttons' => true,
+
+        'theme.active' => 'aurora',
+        'theme.custom' => [],
+        'theme.custom_css' => null,
+    ];
+
+    public static function get(string $key, mixed $default = null): mixed
+    {
+        $all = self::all();
+        if (array_key_exists($key, $all) && $all[$key] !== null && $all[$key] !== '') {
+            return $all[$key];
+        }
+
+        return $default ?? (self::DEFAULTS[$key] ?? null);
+    }
+
+    /** @return array<string, mixed> */
+    public static function all(): array
+    {
+        if (self::$loaded !== null) {
+            return self::$loaded;
+        }
+
+        try {
+            $rows = Cache::rememberForever(self::CACHE_KEY, function (): array {
+                if (! Schema::hasTable('settings')) {
+                    return [];
+                }
+
+                return Setting::query()->pluck('value', 'key')->map(fn ($v) => self::decode($v))->all();
+            });
+        } catch (Throwable) {
+            $rows = [];
+        }
+
+        return self::$loaded = array_merge(self::DEFAULTS, $rows);
+    }
+
+    /** @param array<string, mixed> $values */
+    public static function set(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            Setting::updateOrCreate(['key' => $key], ['value' => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+        }
+        self::flush();
+    }
+
+    public static function flush(): void
+    {
+        Cache::forget(self::CACHE_KEY);
+        self::$loaded = null;
+    }
+
+    private static function decode(mixed $value): mixed
+    {
+        if (! is_string($value)) {
+            return $value;
+        }
+        $decoded = json_decode($value, true);
+
+        return json_last_error() === JSON_ERROR_NONE ? $decoded : $value;
+    }
+}

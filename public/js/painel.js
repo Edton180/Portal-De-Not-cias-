@@ -1,0 +1,343 @@
+/*
+ * Portal de Notícias - painel administrativo (sem bibliotecas)
+ * Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
+ * Desenvolvido por Edton Braz - https://www.linkedin.com/in/edton-braz-8b61732a0
+ */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var csrf = ($('meta[name="csrf-token"]') || {}).content;
+
+  // Menu lateral no celular e menu do usuário
+  var side = $('[data-side]');
+  $$('[data-side-toggle]').forEach(function (b) { b.addEventListener('click', function () { side.classList.toggle('open'); }); });
+  $$('[data-dropdown]').forEach(function (d) {
+    $('[data-dropdown-toggle]', d).addEventListener('click', function (e) { e.stopPropagation(); $('.dropdown', d).classList.toggle('open'); });
+  });
+  document.addEventListener('click', function () { $$('.dropdown.open').forEach(function (d) { d.classList.remove('open'); }); });
+
+  // Alertas de sucesso somem sozinhos
+  $$('[data-autohide]').forEach(function (a) { setTimeout(function () { a.style.transition = 'opacity .4s'; a.style.opacity = '0'; setTimeout(function () { a.remove(); }, 400); }, 5000); });
+
+  // Confirmação antes de excluir
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    var msg = f.getAttribute('data-confirm');
+    if (msg && !window.confirm(msg)) e.preventDefault();
+  }, true);
+  $$('[data-confirm-click]').forEach(function (b) {
+    b.addEventListener('click', function (e) { if (!window.confirm(b.getAttribute('data-confirm-click'))) e.preventDefault(); });
+  });
+
+  // Selecionar todos (ações em lote)
+  $$('[data-check-all]').forEach(function (all) {
+    all.addEventListener('change', function () { $$('[data-check-item]').forEach(function (c) { c.checked = all.checked; }); });
+  });
+  $$('[data-bulk-form]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      $$('input[name="ids[]"]', form).forEach(function (i) { i.remove(); });
+      var checked = $$('[data-check-item]:checked');
+      if (!checked.length) { e.preventDefault(); window.alert('Marque pelo menos um item na lista.'); return; }
+      checked.forEach(function (c) { var h = document.createElement('input'); h.type = 'hidden'; h.name = 'ids[]'; h.value = c.value; form.appendChild(h); });
+    });
+  });
+
+  // Endereço (slug) a partir do título
+  var slugify = function (s) {
+    return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90);
+  };
+  $$('[data-slug-from]').forEach(function (slug) {
+    var src = $(slug.getAttribute('data-slug-from'));
+    if (!src) return;
+    var touched = slug.value !== '';
+    slug.addEventListener('input', function () { touched = slug.value !== ''; });
+    src.addEventListener('input', function () { if (!touched) slug.placeholder = slugify(src.value); });
+  });
+
+  // Contadores de caracteres (título, SEO)
+  $$('[data-count]').forEach(function (el) {
+    var max = parseInt(el.getAttribute('data-count'), 10);
+    var c = document.createElement('span'); c.className = 'counter';
+    var label = el.closest('.field') ? $('label', el.closest('.field')) : null;
+    if (label) label.appendChild(c);
+    var upd = function () { c.textContent = el.value.length + '/' + max; c.classList.toggle('over', el.value.length > max); };
+    el.addEventListener('input', upd); upd();
+  });
+
+  // Mostrar campos conforme uma escolha: data-show-when="nome-do-campo:valor1,valor2"
+  var showWhen = function () {
+    $$('[data-show-when]').forEach(function (el) {
+      var parts = el.getAttribute('data-show-when').split(':');
+      var scope = el.closest('form') || document;
+      var input = $('[name="' + parts[0] + '"]:checked', scope) || $('select[name="' + parts[0] + '"]', scope) || $('[name="' + parts[0] + '"]', scope);
+      var value = input ? input.value : '';
+      if (input && (input.type === 'checkbox' || input.type === 'radio') && !input.checked) value = '';
+      var hide = parts[1].split(',').indexOf(value) === -1;
+      el.classList.toggle('hidden', hide);
+      // campos escondidos não são enviados (evita dois campos com o mesmo nome)
+      $$('input,select,textarea', el).forEach(function (i) { i.disabled = hide; });
+    });
+  };
+  document.addEventListener('change', showWhen);
+  showWhen();
+
+  // Cor: campo de cor + texto sincronizados
+  $$('[data-color]').forEach(function (row) {
+    var pick = $('input[type=color]', row), txt = $('input[type=text]', row);
+    pick.addEventListener('input', function () { txt.value = pick.value; });
+    txt.addEventListener('input', function () { if (/^#[0-9a-f]{6}$/i.test(txt.value)) pick.value = txt.value; });
+  });
+
+  // Preenche o SMTP com os dados do provedor escolhido (Gmail, Outlook...)
+  $$('[data-mail-preset]').forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      var o = sel.options[sel.selectedIndex]; if (!o.value) return;
+      var f = sel.closest('form');
+      $('[name="mail[host]"]', f).value = o.getAttribute('data-host');
+      $('[name="mail[port]"]', f).value = o.getAttribute('data-port');
+      $('[name="mail[encryption]"]', f).value = o.getAttribute('data-enc');
+    });
+  });
+
+  // Abrir/fechar painéis de edição (seções, itens de menu)
+  $$('[data-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () { var t = $(b.getAttribute('data-toggle')); if (t) t.classList.toggle('hidden'); });
+  });
+
+  // Prévia da imagem escolhida
+  $$('[data-preview]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      var img = $(input.getAttribute('data-preview'));
+      if (img && input.files && input.files[0]) { img.src = URL.createObjectURL(input.files[0]); img.classList.remove('hidden'); }
+    });
+  });
+
+  // Copiar texto (link curto da matéria etc.)
+  $$('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = b.getAttribute('data-copy');
+      var ok = function () { var t = b.textContent; b.textContent = 'Copiado!'; setTimeout(function () { b.textContent = t; }, 1600); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(v).then(ok);
+      else { window.prompt('Copie:', v); }
+    });
+  });
+
+  // Listas arrastáveis (página inicial, menus, editorias): grava a nova ordem
+  $$('[data-sortable]').forEach(function (list) {
+    var url = list.getAttribute('data-sortable');
+    var dragging = null;
+    $$(':scope > li', list).forEach(function (li) {
+      var handle = $('.handle', li);
+      if (handle) {
+        handle.addEventListener('mousedown', function () { li.draggable = true; });
+        handle.addEventListener('touchstart', function () { li.draggable = true; }, { passive: true });
+      }
+      li.addEventListener('dragstart', function (e) { dragging = li; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', ''); } catch (x) {} });
+      li.addEventListener('dragend', function () { li.classList.remove('dragging'); li.draggable = false; $$('.drag-over', list).forEach(function (x) { x.classList.remove('drag-over'); }); save(); });
+      li.addEventListener('dragover', function (e) {
+        if (!dragging || dragging === li || dragging.parentNode !== li.parentNode) return;
+        e.preventDefault();
+        var r = li.getBoundingClientRect();
+        var after = (e.clientY - r.top) > r.height / 2;
+        li.parentNode.insertBefore(dragging, after ? li.nextSibling : li);
+      });
+    });
+    // botões subir/descer (acessível e funciona no celular)
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-move]');
+      if (!b) return;
+      var li = b.closest('li');
+      if (b.getAttribute('data-move') === 'up' && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
+      if (b.getAttribute('data-move') === 'down' && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
+      save();
+    });
+    var save = function () {
+      var ids = $$(':scope > li', list).map(function (li) { return li.getAttribute('data-id'); });
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, body: JSON.stringify({ ids: ids }) })
+        .then(function (r) { if (!r.ok) throw new Error(); flash('Ordem salva.'); })
+        .catch(function () { flash('Não foi possível salvar a ordem. Recarregue a página.', true); });
+    };
+  });
+
+  var flash = function (msg, err) {
+    var a = document.createElement('div');
+    a.className = 'alert ' + (err ? 'err' : 'ok');
+    a.textContent = msg;
+    a.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.15)';
+    document.body.appendChild(a);
+    setTimeout(function () { a.remove(); }, 2500);
+  };
+
+  // Biblioteca de imagens em janela (capa da notícia e imagem no texto)
+  var modal = $('[data-media-modal]');
+  var pickCallback = null;
+  var openPicker = function (cb) {
+    if (!modal) return;
+    pickCallback = cb;
+    modal.hidden = false;
+    loadMedia('');
+  };
+  var loadMedia = function (q) {
+    var grid = $('[data-media-grid]', modal);
+    grid.innerHTML = '<p class="muted">Carregando...</p>';
+    fetch(modal.getAttribute('data-url') + '?json=1&q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (items) {
+        grid.innerHTML = '';
+        if (!items.length) grid.innerHTML = '<p class="muted">Nenhuma imagem ainda. Envie a primeira.</p>';
+        items.forEach(function (m) {
+          var b = document.createElement('button'); b.type = 'button'; b.title = m.alt || '';
+          var img = document.createElement('img'); img.src = m.thumb; img.alt = '';
+          b.appendChild(img);
+          b.addEventListener('click', function () { modal.hidden = true; if (pickCallback) pickCallback(m); });
+          grid.appendChild(b);
+        });
+      });
+  };
+  if (modal) {
+    $('[data-media-close]', modal).addEventListener('click', function () { modal.hidden = true; });
+    modal.addEventListener('click', function (e) { if (e.target === modal) modal.hidden = true; });
+    var search = $('[data-media-search]', modal);
+    var t = null;
+    search.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { loadMedia(search.value); }, 300); });
+    $('[data-media-upload]', modal).addEventListener('change', function (e) {
+      var files = e.target.files; if (!files.length) return;
+      upload(files[0], function (m) { modal.hidden = true; if (pickCallback) pickCallback(m); });
+      e.target.value = '';
+    });
+  }
+  var upload = function (file, cb) {
+    var fd = new FormData(); fd.append('files[]', file);
+    flash('Enviando imagem...');
+    fetch(modal.getAttribute('data-url'), { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, body: fd })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || (j.errors ? Object.values(j.errors)[0][0] : 'Erro no envio')); return j; }); })
+      .then(cb)
+      .catch(function (err) { flash(err.message, true); });
+  };
+
+  // Capa da notícia escolhida na biblioteca
+  $$('[data-pick-cover]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      openPicker(function (m) {
+        $('[name="cover_path"]').value = m.path;
+        var img = $('#cover-preview'); img.src = m.url; img.classList.remove('hidden');
+        var credit = $('[name="cover_credit"]'); if (credit && !credit.value && m.credit) credit.value = m.credit;
+      });
+    });
+  });
+
+  // ---------- editor de texto das notícias ----------
+  $$('textarea[data-editor]').forEach(function (ta) {
+    var wrap = document.createElement('div'); wrap.className = 'editor';
+    var bar = document.createElement('div'); bar.className = 'editor-bar';
+    var area = document.createElement('div'); area.className = 'editor-area'; area.contentEditable = 'true';
+    area.setAttribute('data-placeholder', ta.getAttribute('placeholder') || 'Escreva o texto aqui...');
+    var foot = document.createElement('div'); foot.className = 'editor-foot';
+    ta.parentNode.insertBefore(wrap, ta);
+    ta.classList.add('editor-source');
+    wrap.appendChild(bar); wrap.appendChild(area); wrap.appendChild(ta); wrap.appendChild(foot);
+    area.innerHTML = ta.value;
+    try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
+
+    var exec = function (cmd, val) { area.focus(); document.execCommand(cmd, false, val || null); sync(); };
+    var buttons = [
+      ['P', 'Parágrafo', function () { exec('formatBlock', '<p>'); }],
+      ['T2', 'Intertítulo', function () { exec('formatBlock', '<h2>'); }],
+      ['T3', 'Subtítulo menor', function () { exec('formatBlock', '<h3>'); }],
+      '|',
+      ['<b>B</b>', 'Negrito (Ctrl+B)', function () { exec('bold'); }],
+      ['<i>I</i>', 'Itálico (Ctrl+I)', function () { exec('italic'); }],
+      ['<u>S</u>', 'Sublinhado', function () { exec('underline'); }],
+      ['🔗', 'Link', function () {
+        var url = window.prompt('Endereço do link (https://...):', 'https://');
+        if (!url || url === 'https://') return;
+        exec('createLink', url);
+        if (window.confirm('Abrir o link em outra aba?')) {
+          var sel = window.getSelection(); var a = sel && sel.anchorNode ? (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentNode).closest('a') : null;
+          if (a) { a.target = '_blank'; a.rel = 'noopener'; }
+        }
+        sync();
+      }],
+      ['✕🔗', 'Tirar link', function () { exec('unlink'); }],
+      '|',
+      ['• Lista', 'Lista', function () { exec('insertUnorderedList'); }],
+      ['1. Lista', 'Lista numerada', function () { exec('insertOrderedList'); }],
+      ['❝', 'Citação', function () { exec('formatBlock', '<blockquote>'); }],
+      ['―', 'Linha', function () { exec('insertHorizontalRule'); }],
+      '|',
+      ['🖼 Imagem', 'Imagem (biblioteca ou envio)', function () {
+        var range = saveRange();
+        openPicker(function (m) {
+          restoreRange(range);
+          var cap = window.prompt('Legenda da imagem (opcional):', m.credit ? 'Foto: ' + m.credit : '') || '';
+          var html = '<figure><img src="' + m.url + '" alt="' + (m.alt || '').replace(/"/g, '&quot;') + '">' + (cap ? '<figcaption>' + cap.replace(/</g, '&lt;') + '</figcaption>' : '') + '</figure><p><br></p>';
+          exec('insertHTML', html);
+        });
+      }],
+      ['▶ Vídeo/rede', 'YouTube, TikTok, Instagram, X, Facebook, Spotify ou Google Maps', function () {
+        var url = window.prompt('Cole o link do vídeo ou da publicação (YouTube, TikTok, Instagram, X, Facebook, Vimeo, Spotify):');
+        if (!url) return;
+        if (!/^https?:\/\//i.test(url)) { window.alert('O link precisa começar com https://'); return; }
+        exec('insertHTML', '<figure class="embed" data-embed-url="' + url.replace(/"/g, '&quot;') + '" contenteditable="false"></figure><p><br></p>');
+      }],
+      ['Leia também', 'Link para outra matéria em destaque', function () {
+        var url = window.prompt('Endereço da matéria relacionada:'); if (!url) return;
+        var title = window.prompt('Título que vai aparecer:'); if (!title) return;
+        exec('insertHTML', '<blockquote class="leia-tambem"><a href="' + url.replace(/"/g, '&quot;') + '">' + title.replace(/</g, '&lt;') + '</a></blockquote><p><br></p>');
+      }],
+      '|',
+      ['↶', 'Desfazer', function () { exec('undo'); }],
+      ['↷', 'Refazer', function () { exec('redo'); }],
+      ['⌫ Formatação', 'Limpar formatação do trecho', function () { exec('removeFormat'); }],
+      ['&lt;/&gt;', 'Ver e editar o HTML', function () {
+        if (wrap.classList.contains('source')) { area.innerHTML = ta.value; wrap.classList.remove('source'); }
+        else { sync(); wrap.classList.add('source'); }
+      }]
+    ];
+    buttons.forEach(function (b) {
+      if (b === '|') { var s = document.createElement('span'); s.className = 'sep'; bar.appendChild(s); return; }
+      var btn = document.createElement('button'); btn.type = 'button'; btn.innerHTML = b[0]; btn.title = b[1];
+      btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      btn.addEventListener('click', b[2]);
+      bar.appendChild(btn);
+    });
+
+    var saveRange = function () { var s = window.getSelection(); return s.rangeCount ? s.getRangeAt(0).cloneRange() : null; };
+    var restoreRange = function (r) { if (!r) return; area.focus(); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); };
+    var sync = function () {
+      if (!wrap.classList.contains('source')) ta.value = area.innerHTML;
+      var words = (area.innerText || '').trim().split(/\s+/).filter(Boolean).length;
+      foot.innerHTML = '<span>' + words + ' palavras · cerca de ' + Math.max(1, Math.ceil(words / 200)) + ' min de leitura</span><span>Dica: cole o texto do Word ou do WhatsApp; a formatação extra é limpa ao salvar.</span>';
+    };
+    area.addEventListener('input', sync);
+    ta.addEventListener('input', function () { if (wrap.classList.contains('source')) area.innerHTML = ta.value; });
+    // colar como texto limpo (mantém parágrafos)
+    area.addEventListener('paste', function (e) {
+      var html = (e.clipboardData || window.clipboardData).getData('text/html');
+      var text = (e.clipboardData || window.clipboardData).getData('text/plain');
+      if (html) return; // o servidor limpa o HTML colado
+      e.preventDefault();
+      var safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').split(/\n{2,}|\r\n\r\n/).map(function (p) { return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; }).join('');
+      document.execCommand('insertHTML', false, safe);
+    });
+    // arrastar imagem para dentro do texto
+    area.addEventListener('drop', function (e) {
+      if (!e.dataTransfer || !e.dataTransfer.files.length || !/^image\//.test(e.dataTransfer.files[0].type)) return;
+      e.preventDefault();
+      upload(e.dataTransfer.files[0], function (m) { exec('insertHTML', '<figure><img src="' + m.url + '" alt=""></figure><p><br></p>'); });
+    });
+    var form = ta.closest('form');
+    if (form) form.addEventListener('submit', function () { if (!wrap.classList.contains('source')) ta.value = area.innerHTML; });
+    sync();
+
+    // aviso ao sair sem salvar
+    var dirty = false;
+    area.addEventListener('input', function () { dirty = true; });
+    if (form) {
+      $$('input,textarea,select', form).forEach(function (i) { i.addEventListener('change', function () { dirty = true; }); });
+      form.addEventListener('submit', function () { dirty = false; });
+    }
+    window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+  });
+})();

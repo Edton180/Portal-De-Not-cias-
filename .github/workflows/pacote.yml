@@ -1,0 +1,55 @@
+# Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
+#
+# Roda os testes a cada mudança e gera o pacote pronto para instalação (com a pasta vendor/).
+# - Push na main: testes + pacote para baixar na aba Actions (artefato portal-de-noticias).
+# - Tag vX.Y.Z: testes + release com o portal-de-noticias.zip anexado.
+name: Testes e pacote para instalação
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: zip, sqlite3, pdo_sqlite, intl, gd
+          tools: composer:v2
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+
+  pacote:
+    needs: testes
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+      - run: bash docs/ferramentas/empacotar.sh portal-de-noticias.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portal-de-noticias
+          path: portal-de-noticias.zip
+      - name: Publica a release (só em tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" portal-de-noticias.zip --title "Portal de Notícias $GITHUB_REF_NAME" --notes "Pacote pronto para instalação (cPanel, VPS e computador). Veja docs/instalacao."

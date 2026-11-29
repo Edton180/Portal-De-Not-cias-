@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Portal de Notícias
+ * Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
+ * Desenvolvido por Edton Braz - https://www.linkedin.com/in/edton-braz-8b61732a0
+ * Uso sujeito ao arquivo LICENSE na raiz do projeto.
+ */
+
+namespace App\Http\Controllers\Site;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Page;
+use App\Models\Post;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
+
+/** robots.txt, ads.txt, mapas do site (incluindo o do Google Notícias), RSS e manifesto. */
+class SeoController extends Controller
+{
+    private const PER_SITEMAP = 2000;
+
+    public function robots(): Response
+    {
+        $lines = [
+            'User-agent: *',
+            'Disallow: /painel',
+            'Disallow: /entrar',
+            'Disallow: /busca',
+            'Disallow: /install',
+            'Disallow: /publicidade/',
+            '',
+            'Sitemap: '.route('sitemap'),
+            'Sitemap: '.route('sitemap.news'),
+        ];
+
+        return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /** Arquivo de vendedores autorizados exigido pelo AdSense e pelas redes de anúncio. */
+    public function adsTxt(): Response
+    {
+        $txt = trim((string) setting('ads.txt'));
+        $client = trim((string) setting('ads.adsense_client'));
+        if ($txt === '' && $client !== '') {
+            $txt = 'google.com, '.str_replace('ca-', '', $client).', DIRECT, f08c47fec0942fa0';
+        }
+        abort_if($txt === '', 404);
+
+        return response($txt."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    public function sitemapIndex(): Response
+    {
+        $total = Post::published()->count();
+        $pages = max(1, (int) ceil($total / self::PER_SITEMAP));
+
+        return $this->xml(view('site.seo.sitemap-index', ['pages' => $pages])->render());
+    }
+
+    /** Google Notícias: só as matérias dos últimos 2 dias. */
+    public function newsSitemap(): Response
+    {
+        $posts = Post::published()->where('published_at', '>=', now()->subDays(2))->with('category')->latest('published_at')->limit(1000)->get();
+
+        return $this->xml(view('site.seo.sitemap-news', ['posts' => $posts])->render());
+    }
+
+    public function postsSitemap(int $page): Response
+    {
+        $xml = Cache::remember('sitemap.posts.'.$page, 900, function () use ($page) {
+            $posts = Post::published()->with('category')->orderByDesc('published_at')
+                ->skip(($page - 1) * self::PER_SITEMAP)->take(self::PER_SITEMAP)->get(['id', 'slug', 'category_id', 'updated_at', 'published_at', 'cover_path', 'title']);
+            abort_if($posts->isEmpty() && $page > 1, 404);
+
+            return view('site.seo.sitemap-posts', ['posts' => $posts])->render();
+        });
+
+        return $this->xml($xml);
+    }
+
+    public function pagesSitemap(): Response
+    {
+        return $this->xml(view('site.seo.sitemap-pages', [
+            'categories' => Category::active()->get(),
+            'pages' => Page::where('is_published', true)->get(),
+        ])->render());
+    }
+
+    public function feed(?Category $category = null): Response
+    {
+        $posts = Post::query()->latestPublished()->with(['category', 'author'])
+            ->when($category, fn ($q) => $q->whereIn('category_id', $category->children()->pluck('id')->push($category->id)))
+            ->limit(40)->get();
+
+        return response(view('site.seo.feed', ['posts' => $posts, 'category' => $category])->render(), 200, ['Content-Type' => 'application/rss+xml; charset=UTF-8']);
+    }
+
+    public function manifest(): JsonResponse
+    {
+        $icon = setting('site.favicon');
+
+        return response()->json([
+            'name' => setting('site.name'),
+            'short_name' => mb_substr((string) setting('site.name'), 0, 12),
+            'start_url' => '/',
+            'display' => 'standalone',
+            'background_color' => theme('colors.bg'),
+            'theme_color' => theme('colors.header_bg'),
+            'icons' => $icon ? [['src' => media_url($icon, 'original'), 'sizes' => '512x512', 'type' => 'image/png']] : [],
+        ], 200, [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+
+    private function xml(string $content): Response
+    {
+        return response($content, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+}
