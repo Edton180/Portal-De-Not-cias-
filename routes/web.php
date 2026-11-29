@@ -190,6 +190,12 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
         Route::get('monitoramento/ao-vivo', [Admin\MonitorController::class, 'live'])->name('monitor.live');
         Route::post('monitoramento/alertas', [Admin\MonitorController::class, 'settings'])->name('monitor.settings');
         Route::post('monitoramento/limpar-registro', [Admin\MonitorController::class, 'clearLog'])->name('monitor.clear-log');
+        Route::get('atualizacoes', [Admin\UpdateController::class, 'index'])->name('updates.index');
+        Route::post('atualizacoes/configuracoes', [Admin\UpdateController::class, 'settings'])->name('updates.settings');
+        Route::post('atualizacoes/preparar', [Admin\UpdateController::class, 'prepare'])->middleware('throttle:10,1')->name('updates.prepare');
+        Route::post('atualizacoes/enviar', [Admin\UpdateController::class, 'upload'])->middleware('throttle:10,1')->name('updates.upload');
+        Route::post('atualizacoes/instalar', [Admin\UpdateController::class, 'apply'])->middleware('throttle:5,1')->name('updates.apply');
+        Route::post('atualizacoes/desfazer', [Admin\UpdateController::class, 'undo'])->middleware('throttle:5,1')->name('updates.undo');
         Route::get('sistema', [Admin\SystemController::class, 'index'])->name('system.index');
         Route::post('sistema/limpar-cache', [Admin\SystemController::class, 'clearCache'])->name('system.clear');
         Route::post('sistema/otimizar', [Admin\SystemController::class, 'optimize'])->name('system.optimize');

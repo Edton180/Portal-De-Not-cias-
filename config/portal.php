@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 
 return [
-    'version' => '1.2.0',
+    'version' => '1.3.0',
 
     'author' => [
         'name' => 'Edton Braz',
@@ -21,6 +21,10 @@ return [
     'upload_max_kb' => (int) env('UPLOAD_MAX_KB', 30720),
 
     // Fotos: o lado maior é reduzido para este tamanho (em pixels), sem cortar. Vídeos: limite em MB.
+    // Atualizações pelo painel: repositório no GitHub (dono/nome) e token de leitura (repositório privado).
+    'update_repo' => env('UPDATE_REPO', 'Edton180/Portal-De-Not-cias-'),
+    'update_token' => env('UPDATE_TOKEN'),
+
     'image_max' => (int) env('IMAGE_MAX', 2400),
     'video_max_mb' => (int) env('VIDEO_MAX_MB', 300),
     'ffmpeg' => env('FFMPEG_PATH', ''),

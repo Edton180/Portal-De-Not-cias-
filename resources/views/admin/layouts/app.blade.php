@@ -44,6 +44,7 @@
             ['admin.activity.index', 'Atividades', 'list', $can('activity.view'), 0],
             ['admin.backups.index', 'Backups', 'archive', $can('backups.manage'), 0],
             ['admin.monitor.index', 'Monitoramento', 'pulse', $can('system.manage'), $can('system.manage') ? \Illuminate\Support\Facades\Cache::remember('monitor.alert_count', 300, fn () => count(\App\Support\ServerMonitor::alerts())) : 0],
+            ['admin.updates.index', 'Atualizações', 'refresh', $can('system.manage'), (setting('update.latest') && version_compare((string) setting('update.latest'), (string) config('portal.version'), '>')) ? 1 : 0],
             ['admin.system.index', 'Sistema', 'server', $can('system.manage'), 0],
         ]],
     ];

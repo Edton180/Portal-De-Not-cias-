@@ -17,8 +17,10 @@ use App\Models\User;
 use App\Services\BackupService;
 use App\Services\Importer;
 use App\Services\SourceImporter;
+use App\Services\UpdateService;
 use App\Support\MailConfig;
 use App\Support\ServerMonitor;
+use App\Support\Settings;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -239,6 +241,77 @@ Artisan::command('portal:importar-links {arquivo} {--editoria=} {--autor=} {--pu
     return 0;
 })->purpose('Adiciona em massa as matérias dos links de um arquivo de texto (um por linha)');
 
+Artisan::command('portal:atualizar {--verificar : só confere se há versão nova} {--arquivo= : pacote .zip baixado} {--sim : não pergunta}', function (UpdateService $updates): int {
+    if (! $this->option('arquivo')) {
+        $check = $updates->check(true);
+        $this->line('Instalada: '.$check['current'].' · Publicada: '.($check['latest'] ?: '—'));
+        if ($check['error']) {
+            $this->warn($check['error']);
+        }
+        if (! $check['available']) {
+            $this->info('Nada para atualizar.');
+
+            return $check['error'] ? 1 : 0;
+        }
+        if ($this->option('verificar')) {
+            $this->info('Nova versão disponível: '.$check['latest']);
+            if ($check['notes']) {
+                $this->line($check['notes']);
+            }
+
+            return 0;
+        }
+        $this->info('Baixando a versão '.$check['latest'].'...');
+        $zip = $updates->download($check['asset'], (string) $check['latest']);
+    } else {
+        $zip = (string) $this->option('arquivo');
+        if (! is_file($zip)) {
+            $this->error('Arquivo não encontrado: '.$zip);
+
+            return 1;
+        }
+    }
+    $plan = $updates->prepare($zip);
+    $this->table(['O que', 'Quantos'], [
+        ['Arquivos alterados', count($plan['changed'])], ['Arquivos novos', count($plan['added'])],
+        ['Arquivos removidos', count($plan['removed'])], ['Mudanças no banco', count($plan['migrations'])],
+        ['Mantidos (alterados no servidor)', count($plan['kept'])],
+    ]);
+    if ($this->option('verificar') || (! $this->option('sim') && ! $this->confirm('Instalar a versão '.$plan['version'].' agora?'))) {
+        $updates->cleanup();
+
+        return 0;
+    }
+    $result = $updates->apply($plan, fn (string $m) => $this->line(' · '.$m));
+    $this->info("Atualizado de {$result['from']} para {$result['to']}. Para desfazer: Painel › Atualizações.");
+
+    return 0;
+})->purpose('Atualiza o sistema para a última versão publicada (só o que mudou, com backup e desfazer)');
+
+Artisan::command('portal:verificar-atualizacao', function (UpdateService $updates): int {
+    if (! setting('update.auto_check', true)) {
+        return 0;
+    }
+    $check = $updates->check(true);
+    if ($check['available'] && setting('update.notified') !== $check['latest'] && ($to = MailConfig::notifyList())) {
+        try {
+            MailConfig::apply();
+            Mail::to($to)->send(new SimpleMail(
+                subjectLine: 'Nova versão do Portal de Notícias: '.$check['latest'],
+                heading: 'Versão '.$check['latest'].' disponível',
+                details: ['Instalada' => $check['current'], 'Nova' => $check['latest'], 'Novidades' => Str::limit($check['notes'], 600)],
+                buttonText: 'Abrir Atualizações',
+                buttonUrl: route('admin.updates.index'),
+            ));
+            Settings::set(['update.notified' => $check['latest']]);
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    return 0;
+})->purpose('Confere se saiu versão nova e avisa por e-mail');
+
 // Uma linha no cron do servidor roda tudo: * * * * * php artisan schedule:run
 Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
 Schedule::command('portal:breaking-cleanup')->everyFiveMinutes();
@@ -250,3 +323,4 @@ Schedule::call(fn () => ServerMonitor::beat())->everyMinute()->name('portal-hear
 Schedule::command('portal:fontes')->everyFiveMinutes()->withoutOverlapping(30);
 Schedule::command('portal:backup-agendado')->hourlyAt(5)->withoutOverlapping(120);
 Schedule::command('portal:monitor')->hourly();
+Schedule::command('portal:verificar-atualizacao')->dailyAt('07:40');

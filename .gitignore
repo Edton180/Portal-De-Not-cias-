@@ -36,3 +36,4 @@ Thumbs.db
 /portal-de-noticias.zip
 .env.*
 !.env.example
+/portal-manifest.json
