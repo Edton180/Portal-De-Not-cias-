@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 
 return [
-    'version' => '1.1.0',
+    'version' => '1.2.0',
 
     'author' => [
         'name' => 'Edton Braz',
@@ -18,7 +18,12 @@ return [
     ],
 
     // Tamanho máximo das imagens enviadas (KB).
-    'upload_max_kb' => (int) env('UPLOAD_MAX_KB', 10240),
+    'upload_max_kb' => (int) env('UPLOAD_MAX_KB', 30720),
+
+    // Fotos: o lado maior é reduzido para este tamanho (em pixels), sem cortar. Vídeos: limite em MB.
+    'image_max' => (int) env('IMAGE_MAX', 2400),
+    'video_max_mb' => (int) env('VIDEO_MAX_MB', 300),
+    'ffmpeg' => env('FFMPEG_PATH', ''),
 
     // Tentativas de login antes do bloqueio temporário (por e-mail + IP).
     'login_attempts' => (int) env('LOGIN_ATTEMPTS', 5),

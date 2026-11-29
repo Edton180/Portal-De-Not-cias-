@@ -236,8 +236,9 @@ class SettingController extends Controller
             'ads.txt' => ['nullable', 'string', 'max:20000'],
             'ads.inside_paragraph' => ['required', 'integer', 'min:1', 'max:30'],
             'ads.inside_repeat' => ['required', 'integer', 'min:0', 'max:30'],
+            'ads.inside_list' => ['nullable', 'string', 'max:100', 'regex:/^[\d\s,;]*$/'],
             'ads.popup_hours' => ['required', 'integer', 'min:1', 'max:720'],
-        ], ['ads.adsense_client.regex' => 'O ID de editor do AdSense tem o formato ca-pub-1234567890123456.']);
+        ], ['ads.adsense_client.regex' => 'O ID de editor do AdSense tem o formato ca-pub-1234567890123456.', 'ads.inside_list.regex' => 'Escreva só os números dos parágrafos, separados por vírgula. Ex.: 2, 5, 9']);
 
         return $data + [
             'ads.enabled' => $request->boolean('ads.enabled'),
@@ -252,10 +253,10 @@ class SettingController extends Controller
     private function brandValues(Request $request, MediaService $media): array
     {
         $request->validate([
-            'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
-            'logo_footer' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'logo' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
+            'logo_footer' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
             'favicon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
-            'og_image' => ['nullable', 'image', 'max:4096'],
+            'og_image' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
         ]);
         $out = [];
         foreach (['logo' => 'site.logo', 'logo_footer' => 'site.logo_footer', 'favicon' => 'site.favicon', 'og_image' => 'seo.og_image'] as $field => $key) {

@@ -9,7 +9,7 @@
 @endphp
 <article class="card card-{{ $v }} {{ $cover ? 'has-img' : 'no-img' }}" @if ($catColor) style="--cat: {{ $catColor }}" @endif>
     @if ($cover && $v !== 'text' && $v !== 'opinion')
-        <a class="card-img" href="{{ $p->url() }}" tabindex="-1" aria-hidden="true">
+        <a class="card-img" href="{{ $p->url() }}" tabindex="-1" aria-hidden="true" style="--bg:url('{{ $p->coverUrl('thumb') }}')">
             <img src="{{ $cover }}" alt="" loading="{{ ($eager ?? false) ? 'eager' : 'lazy' }}" @if ($eager ?? false) fetchpriority="high" @endif>
             @if ($p->video_url || $p->type->value === 'video')<span class="card-play">@include('site.partials.icon', ['n' => 'play', 'size' => 44])</span>@endif
             @if ($p->type->value === 'live')<span class="badge-live">● Ao vivo</span>@endif

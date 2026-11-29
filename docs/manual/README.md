@@ -78,10 +78,23 @@ O painel fica em `https://seu-portal/painel`; o login, em `https://seu-portal/en
 
 **Editor de texto:**
 - **🖼 Imagem:** escolhe da biblioteca ou envia do computador; pede a legenda. Também dá para **arrastar** a
-  imagem para dentro do texto.
-- **▶ Vídeo/rede:** cole o link do **YouTube** (inclusive Shorts e lives), TikTok, Instagram, X, Facebook,
-  Vimeo, Spotify ou Google Maps. O vídeo aparece no site com o player oficial.
+  imagem para dentro do texto. Quantas fotos quiser, em qualquer ponto, de **qualquer formato e tamanho** —
+  deitada, em pé, quadrada ou panorâmica: a foto aparece **inteira, sem cortes** (a foto em pé fica
+  centralizada numa altura confortável).
+- **🎬 Vídeo:** vídeo enviado do computador (MP4, WebM ou MOV), tocando no próprio site, em pé ou deitado.
+  Também dá para arrastar o arquivo de vídeo para o texto.
+- **▶ Vídeo das redes:** cole o link do **Instagram, TikTok, YouTube** (inclusive Shorts e lives),
+  **Facebook**, X, Vimeo, Spotify ou Google Maps e escolha:
+  - **Abrir na rede social** — no site aparece só a imagem do vídeo com o botão de play e a marca da rede;
+    o clique leva ao vídeo no Instagram, TikTok, YouTube ou Facebook (as visualizações vão para a sua página).
+    Formato automático (Reels, TikTok e Shorts ficam em pé) ou escolhido. A imagem vem sozinha do YouTube e
+    do TikTok; para Instagram e Facebook escolha uma imagem (um print do vídeo) ou será usada a capa da matéria.
+  - **Tocar aqui no site** — o vídeo ou a publicação aparece dentro da matéria com o player oficial.
 - **Leia também:** link destacado para outra matéria.
+
+![Editor com fotos e vídeos](../screenshots/painel/45-editor-fotos-e-videos.png)
+
+![Vídeo das redes](../screenshots/painel/46-video-das-redes.png)
 - **Colar do Word ou do WhatsApp:** a formatação extra é limpa ao salvar.
 - O rodapé do editor mostra palavras e tempo de leitura. Sair sem salvar pede confirmação.
 
@@ -93,8 +106,13 @@ O painel fica em `https://seu-portal/painel`; o login, em `https://seu-portal/en
   atualizada** e escolha **registrar a atualização agora**, **manter a data atual** ou **usar uma data
   específica**. Desmarcado, a correção não aparece para o leitor nem para o Google.
 - **Editoria e assuntos:** editoria (com subeditorias), tags separadas por vírgula e local.
-- **Imagem de capa:** enviar ou escolher da biblioteca, legenda, crédito e **vídeo principal** (link do
-  YouTube no lugar da foto; sem foto, a miniatura do vídeo vira a capa).
+- **Imagem de capa:** enviar ou escolher da biblioteca (qualquer foto, que aparece inteira, sem cortes),
+  legenda, crédito e **vídeo principal** (link do YouTube, Instagram, TikTok, Facebook... no lugar da foto;
+  sem foto, a imagem do vídeo vira a capa). Em **Ao clicar no vídeo** escolha **Tocar aqui no site** ou
+  **Abrir na rede social** — ideal para a matéria de vídeo publicada no Instagram, TikTok e YouTube: no site
+  fica só a imagem com o play, e o clique leva à rede.
+
+  ![Matéria de vídeo que abre na rede](../screenshots/site/17-materia-de-video-abre-na-rede.png)
 - **Destaque e opções:** Manchete, Destaque, **Urgente** (por quantas horas), Conteúdo patrocinado (com o
   nome do patrocinador), **Sem anúncios nesta matéria** e Permitir comentários.
 
@@ -136,9 +154,25 @@ duas**.
 
 ![Imagens](../screenshots/painel/07-imagens.png)
 
-Biblioteca de todas as imagens. Envie até 20 de uma vez, com descrição e crédito. Cada imagem é reduzida para
-no máximo 1600 px e ganha versões WebP de 400, 800 e 1600 px (as listas e o celular usam as menores).
-**Copiar link** e **Excluir** em cada imagem.
+![Imagens e vídeos](../screenshots/painel/47-imagens-e-videos.png)
+
+Biblioteca de fotos e vídeos. Envie até 20 de uma vez, com descrição e crédito.
+
+- **Fotos de qualquer formato e tamanho:** JPG, PNG, WebP, GIF, BMP, AVIF e — com a extensão Imagick no
+  servidor — HEIC do iPhone e TIFF (pelo navegador do iPhone a foto já chega em JPG). Deitada, em pé,
+  quadrada ou panorâmica: **nada é cortado**. Fotos enormes são só reduzidas (lado maior até 2400 px,
+  ajustável com `IMAGE_MAX` no `.env`), mantendo a proporção, e ganham versões WebP leves para as listas e o celular.
+- **Vídeos:** MP4, WebM ou MOV até 300 MB (`VIDEO_MAX_MB`; o limite de envio do PHP da hospedagem também
+  vale). Com o ffmpeg no servidor, a primeira imagem do vídeo vira a capa.
+- **Copiar link** e **Excluir** em cada item.
+
+**Fotos sem corte em todo o site:** nas listas, manchetes e cartões o quadro tem tamanho fixo (para a página
+não ficar desalinhada), mas a foto aparece inteira dentro dele, com o espaço que sobra preenchido pela
+própria foto desfocada. Na matéria, a capa e as fotos do texto aparecem inteiras.
+
+| | |
+|---|---|
+| ![Capa em pé na página inicial](../screenshots/site/18-capa-sem-corte-na-inicial.png) | ![Fotos e vídeos na matéria](../screenshots/site/16-fotos-e-videos-na-materia.png) |
 
 ### Comentários
 

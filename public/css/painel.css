@@ -171,7 +171,7 @@ details.more summary{cursor:pointer;font-weight:700}
 /* biblioteca de imagens */
 .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .media-item{background:#fff;border:1px solid var(--bd);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-.media-item img{aspect-ratio:4/3;object-fit:cover;width:100%;background:var(--bg)}
+.media-item img{aspect-ratio:4/3;object-fit:contain;width:100%;background:var(--bg)}
 .media-item .mi-body{padding:8px;font-size:12px;display:flex;flex-direction:column;gap:6px}
 .media-item input{font-size:12px;padding:5px 7px}
 .modal{position:fixed;inset:0;background:rgba(15,20,30,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
@@ -183,7 +183,7 @@ details.more summary{cursor:pointer;font-weight:700}
 .pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .pick-grid button{border:2px solid transparent;border-radius:8px;padding:0;background:var(--bg);cursor:pointer;overflow:hidden}
 .pick-grid button:hover{border-color:var(--p)}
-.pick-grid img{aspect-ratio:4/3;object-fit:cover;width:100%;display:block}
+.pick-grid img{aspect-ratio:4/3;object-fit:contain;width:100%;display:block}
 
 /* listas arrastáveis */
 .sortable{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -284,3 +284,11 @@ legend{font-weight:800;padding:0 6px}
 .t.kv th{white-space:normal;text-transform:none;letter-spacing:0;font-size:12.5px;width:50%}
 .t.kv td{word-break:break-word;white-space:normal}
 .bk-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;min-width:130px}
+/* 1.2 · vídeos no editor e na biblioteca */
+.editor-area figure.embed[data-embed-mode="link"]{background:#3b0d0d}
+.editor-area figure.embed[data-embed-mode="link"]::before{content:"↗ Vídeo que abre na rede social: " attr(data-embed-url)}
+.editor-area figure.video-file video{max-width:100%;max-height:360px;border-radius:8px;margin:0 auto;display:block;background:#000}
+.pick-video,.mi-video span{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:#111;color:#fff;font-size:12px;padding:6px;word-break:break-all}
+.mi-video{position:relative;display:block}
+.mi-video img+span{position:absolute;left:6px;bottom:6px;aspect-ratio:auto;border-radius:4px;padding:2px 6px;background:rgba(0,0,0,.7)}
+[hidden]{display:none!important}

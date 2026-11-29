@@ -95,6 +95,7 @@ final class Settings
         'ads.txt' => null,
         'ads.inside_paragraph' => 3,
         'ads.inside_repeat' => 0,
+        'ads.inside_list' => '',
         'ads.popup_hours' => 12,
         'ads.require_consent' => false,
         'ads.lazy' => true,

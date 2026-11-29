@@ -13,7 +13,8 @@ O portal mostra anúncios em **18 posições** e aceita quatro tipos de anúncio
 
 | Tipo | Quando usar | O que preencher |
 |---|---|---|
-| **Banner próprio** | Anunciantes locais que pagam direto ao portal | Imagem (JPG, PNG, WebP ou GIF animado), imagem para celular (opcional), link do anunciante |
+| **Banner próprio** | Anunciantes locais que pagam direto ao portal | Imagem de qualquer formato (JPG, PNG, WebP, GIF animado...), imagem para celular (opcional), link do anunciante |
+| **Vídeo próprio** | Anúncio vendido em vídeo (dentro da matéria, na lateral, no topo...) | Arquivo MP4, WebM ou MOV (em pé ou deitado) e link do anunciante. Toca sozinho, sem som e em repetição — a regra dos navegadores para vídeo automático; o clique leva ao site do anunciante |
 | **Google AdSense** | Renda automática do Google | ID do bloco (`data-ad-slot`) e formato; o ID de editor (`ca-pub-...`) vai em Configurações › Anúncios |
 | **Google Ad Manager** | Portais que vendem por Ad Manager (GAM/DFP) | Caminho do bloco (`/1234567/portal_topo`) e tamanhos (`728x90, 970x90, fluid`) |
 | **Código de outra rede** | Taboola, Outbrain, MGID, Prebid, Amazon, afiliados, banners em HTML | Cole o código como a rede entregou |
@@ -34,7 +35,7 @@ leva ao site do anunciante (com `rel="sponsored"`, como o Google pede).
 | Coluna lateral: **fixo ao rolar** | Lateral, acompanha a rolagem | 300x600 |
 | Notícia: antes do texto | Abaixo da foto | 728x90 |
 | **Notícia: carrossel de banners** | Abaixo da foto, passando todos os banners | 728x90 ou 970x250 |
-| Notícia: dentro do texto | Depois do parágrafo escolhido (e repetido, se quiser) | 336x280 ou 300x250 |
+| Notícia: dentro do texto | Depois do parágrafo escolhido (e repetido, se quiser) **ou nos parágrafos da lista** (ex.: `2, 5, 9`, até 8 por matéria) | 336x280, 300x250 ou vídeo |
 | Notícia: depois do texto | Antes dos assuntos e do "Veja também" | 728x90 ou recomendação de conteúdo |
 | Listas: topo | Editoria, tag, autor e busca | 728x90 |
 | Listas: no meio | Depois da sexta notícia | 728x90 ou nativo |
@@ -42,6 +43,16 @@ leva ao site do anunciante (com `rel="sponsored"`, como o Google pede).
 | **Laterais fixas** (esquerda e direita) | Monitores grandes (1600 px ou mais), paradas ao rolar | 160x600 ou 300x600 |
 | **Celular: faixa fixa** | Embaixo da tela do celular, com botão fechar | 320x50 ou 320x100 |
 | **Janela (popup)** | Sobre o site, no máximo uma vez a cada X horas por leitor | 300x250 a 600x400 |
+
+## Anúncios dentro do texto
+
+Em **Configurações › Anúncios**: depois de qual parágrafo entra o primeiro anúncio e de quantos em quantos
+parágrafos ele se repete — ou, no campo **Ou escolha os parágrafos**, a lista exata (ex.: `2, 5, 9`). Cada
+espaço mostra um anúncio **diferente** cadastrado na posição "Notícia: dentro do texto": banner, **vídeo**,
+AdSense, Ad Manager ou outra rede. Os anúncios automáticos do AdSense continuam funcionando junto.
+Para vender um espaço só para uma matéria, use **Só nestas matérias** no anúncio.
+
+![Anúncio em vídeo](screenshots/painel/48-anuncio-em-video.png)
 
 ## Rodízio, carrossel ou empilhado
 

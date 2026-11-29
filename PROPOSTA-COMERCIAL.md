@@ -66,7 +66,15 @@ Desenvolvido por **Edton Braz**
 | **Editorias** com cores e subeditorias | **Abas e submenus** como nos grandes portais (ex.: Região › cidades) |
 | ![Vídeo](docs/screenshots/site/10-video.png) | ![Envie sua notícia](docs/screenshots/site/07-envie-sua-noticia.png) |
 | **Vídeos do YouTube** por link, com dados para o Google | **Envie sua notícia**: o leitor manda pauta, foto, vídeo e áudio |
+| ![Fotos e vídeos na matéria](docs/screenshots/site/16-fotos-e-videos-na-materia.png) | ![Matéria de vídeo](docs/screenshots/site/17-materia-de-video-abre-na-rede.png) |
+| **Fotos inteiras e vídeos** em qualquer ponto do texto | **Matéria de vídeo** que leva o leitor ao Instagram, TikTok ou YouTube |
 
+- **Fotos sem corte**: qualquer foto — do celular, em pé, deitada, quadrada ou panorâmica, até a HEIC do
+  iPhone — aparece inteira na capa, no texto e nas listas. Quantas fotos quiser em qualquer ponto da matéria.
+- **Vídeos do jeito que a redação trabalha**: o vídeo publicado no Instagram, TikTok, YouTube ou Facebook
+  entra na matéria só com a imagem e o botão de play, e o clique leva o leitor para a sua rede social
+  (mais visualizações e seguidores) — ou toca no próprio site, se preferir. Também dá para enviar o vídeo
+  direto do computador.
 - Página inicial montada por seções: manchetes em 4 formatos, destaques, últimas, mais lidas, blocos por
   editoria, carrosséis, vídeos, colunistas, "ao vivo agora", newsletter.
 - Faixa **Urgente**, busca, páginas de autor, opinião, vídeos e mais lidas.
@@ -91,9 +99,11 @@ Desenvolvido por **Edton Braz**
 
 - **18 posições**: topo, ao lado do logo, entre editorias, **carrossel na página inicial**, **carrossel na
   matéria**, lateral fixa ao rolar, dentro do texto, laterais fixas, faixa fixa no celular e janela (popup).
-- **Banner próprio** (imagem para computador e outra para celular, GIF), **Google AdSense**,
+- **Banner próprio** (imagem para computador e outra para celular, GIF), **vídeo próprio** (o anúncio em
+  vídeo que toca sozinho, sem som, dentro da matéria), **Google AdSense**,
   **Google Ad Manager** e código de **qualquer rede** (Taboola, Outbrain, MGID, afiliados).
 - **Carrossel sem limite de banners**, passando sozinho, cada um levando ao site do anunciante.
+- **Vários anúncios dentro do texto**, nos parágrafos que você escolher, cada espaço com um anunciante diferente.
 - Agendamento, limite de impressões e cliques, só no celular ou no computador, por editoria, **só em
   matérias escolhidas** ou só na página inicial.
 - **Relatório de impressões e cliques** por anúncio e por anunciante, em **PDF** e CSV, para enviar ao cliente.
@@ -198,7 +208,7 @@ Desenvolvido por **Edton Braz**
 - Funciona em **VPS** (instalador automático com Nginx, https e cron em um comando), **hospedagem
   cPanel** comum e no **computador** (Windows, Linux e macOS).
 - **Instalador pelo navegador**: servidor, portal, banco e super admin em 4 passos.
-- Código testado com 65 testes automáticos; documentação completa com manual de cada tela.
+- Código testado com 73 testes automáticos; documentação completa com manual de cada tela.
 
 ![Instalador](docs/screenshots/install.png)
 

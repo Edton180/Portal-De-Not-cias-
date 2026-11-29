@@ -29,16 +29,17 @@ final class HtmlSanitizer
         'a' => ['href', 'title', 'target', 'rel'],
         'ul' => [], 'ol' => [], 'li' => [],
         'blockquote' => ['class'], 'cite' => [], 'q' => [],
-        'figure' => ['class', 'data-embed-url'], 'figcaption' => [],
+        'figure' => ['class', 'data-embed-url', 'data-embed-mode', 'data-embed-format', 'data-embed-thumb'], 'figcaption' => [],
+        'video' => ['src', 'poster', 'width', 'height'],
         'img' => ['src', 'alt', 'title', 'width', 'height'],
         'hr' => [], 'pre' => [], 'code' => [],
         'table' => [], 'thead' => [], 'tbody' => [], 'tr' => [], 'th' => ['colspan', 'rowspan'], 'td' => ['colspan', 'rowspan'], 'caption' => [],
     ];
 
     /** Removidas com todo o conteúdo. */
-    private const DROP = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'select', 'textarea', 'svg', 'math', 'link', 'meta', 'base', 'noscript', 'template', 'head', 'title', 'frame', 'frameset', 'applet', 'video', 'audio', 'source'];
+    private const DROP = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'select', 'textarea', 'svg', 'math', 'link', 'meta', 'base', 'noscript', 'template', 'head', 'title', 'frame', 'frameset', 'applet', 'audio', 'source', 'track'];
 
-    private const ALLOWED_CLASSES = ['embed', 'destaque', 'citacao', 'leia-tambem'];
+    private const ALLOWED_CLASSES = ['embed', 'destaque', 'citacao', 'leia-tambem', 'video-file'];
 
     public static function clean(?string $html): string
     {
@@ -124,6 +125,12 @@ final class HtmlSanitizer
                 $child->setAttribute('class', 'embed');
             }
 
+            if ($tag === 'video' && ! $child->hasAttribute('src')) {
+                $node->removeChild($child);
+
+                continue;
+            }
+
             if ($tag === 'img' && ! $child->hasAttribute('src')) {
                 $node->removeChild($child);
 
@@ -169,6 +176,18 @@ final class HtmlSanitizer
             if ($name === 'id' && ! preg_match('/^[a-z][a-z0-9\-_]{0,60}$/i', $value)) {
                 $el->removeAttribute('id');
             }
+            if ($name === 'data-embed-mode' && ! in_array($value, ['site', 'link'], true)) {
+                $el->removeAttribute($attr->name);
+            }
+            if ($name === 'data-embed-format' && ! in_array($value, ['auto', 'vertical', 'horizontal'], true)) {
+                $el->removeAttribute($attr->name);
+            }
+            if ($name === 'data-embed-thumb' && ! self::safeUrl($value, true) && ! preg_match('#^[A-Za-z0-9_\-/]+\.(jpe?g|png|webp|gif)$#i', $value)) {
+                $el->removeAttribute($attr->name);
+            }
+            if ($tag === 'video' && in_array($name, ['src', 'poster'], true) && ! self::localUpload($value)) {
+                $el->removeAttribute($attr->name);
+            }
         }
 
         if ($tag === 'a') {
@@ -186,6 +205,26 @@ final class HtmlSanitizer
         if ($tag === 'img') {
             $el->setAttribute('loading', 'lazy');
         }
+        if ($tag === 'video') {
+            // vídeo enviado à biblioteca: sempre com controles, sem tocar sozinho
+            $el->setAttribute('controls', '');
+            $el->setAttribute('playsinline', '');
+            $el->setAttribute('preload', 'metadata');
+        }
+    }
+
+    /** Só arquivos que existem na biblioteca do próprio portal (pasta uploads). */
+    private static function localUpload(string $url): bool
+    {
+        if (str_contains($url, '..')) {
+            return false;
+        }
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        if (! preg_match('#/uploads/([A-Za-z0-9_\-/.]+\.(mp4|webm|mov|ogv|m4v|jpe?g|png|webp))$#i', $path, $m)) {
+            return false;
+        }
+
+        return is_file(public_path('uploads/'.$m[1]));
     }
 
     private static function safeUrl(string $url, bool $image): bool

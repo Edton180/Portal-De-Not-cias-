@@ -37,6 +37,18 @@
                 <label class="check"><input type="checkbox" name="new_tab" value="1" @checked(old('new_tab', $ad->new_tab))> Abrir em outra aba</label>
             </div>
 
+            <div class="card" data-show-when="type:video">
+                <h2>Vídeo do anunciante</h2>
+                <div class="row" style="margin-top:10px">
+                    <div class="field"><label>Arquivo de vídeo</label>
+                        @if ($ad->video_path)<video src="{{ media_url($ad->video_path, 'original') }}" muted loop autoplay playsinline style="max-height:160px;max-width:100%;border-radius:6px;margin-bottom:6px;background:#000"></video>@endif
+                        <input type="file" name="video" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"><small>MP4 (recomendado), WebM ou MOV, até {{ config('portal.video_max_mb') }} MB. Em pé ou deitado. Toca sozinho, sem som e em repetição — a regra dos navegadores para vídeo automático. Dica: até 30 segundos e menos de 10 MB carrega rápido no celular.</small></div>
+                    <div class="field"><label>Link de destino</label><input type="url" name="link_url" value="{{ old('link_url', $ad->link_url) }}" placeholder="https://site-do-anunciante.com.br"><small>Os cliques são contados.</small>
+                        <label class="check" style="margin-top:8px"><input type="checkbox" name="new_tab" value="1" @checked(old('new_tab', $ad->new_tab))> Abrir em outra aba</label></div>
+                </div>
+                <div class="field"><label>Descrição (para leitores de tela)</label><input type="text" name="alt" value="{{ old('alt', $ad->alt) }}"></div>
+            </div>
+
             <div class="card" data-show-when="type:adsense">
                 <h2>Google AdSense</h2>
                 @if (! setting('ads.adsense_client'))<div class="alert warn" style="margin-top:10px">Informe antes o ID de editor (ca-pub-...) em <a href="{{ route('admin.settings.edit', 'anuncios') }}">Configurações › Anúncios</a>.</div>@endif

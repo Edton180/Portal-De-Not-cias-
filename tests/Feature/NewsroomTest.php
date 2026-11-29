@@ -91,13 +91,14 @@ class NewsroomTest extends TestCase
 
     public function test_cover_upload_creates_webp_versions(): void
     {
-        $this->actingAs($this->user(Role::Editor))->post('/painel/noticias', $this->payload(['cover' => UploadedFile::fake()->image('capa.jpg', 2000, 1125)]));
+        $this->actingAs($this->user(Role::Editor))->post('/painel/noticias', $this->payload(['cover' => UploadedFile::fake()->image('capa.jpg', 3200, 1800)]));
         $post = Post::first();
         $this->assertNotNull($post->cover_path);
         $this->assertFileExists(public_path('uploads/'.$post->cover_path));
         $this->assertStringEndsWith('-medium.webp', (string) $post->coverUrl('medium'));
-        [$w] = getimagesize(public_path('uploads/'.$post->cover_path));
-        $this->assertSame(1600, $w);
+        // reduzida pelo lado maior (2400 px), mantendo a proporção: nada é cortado
+        [$w, $h] = getimagesize(public_path('uploads/'.$post->cover_path));
+        $this->assertSame([2400, 1350], [$w, $h]);
     }
 
     public function test_embed_is_rendered_from_url(): void

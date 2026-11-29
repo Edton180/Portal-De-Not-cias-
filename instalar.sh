@@ -376,7 +376,7 @@ instalar_pacotes() {
     export COMPOSER_ALLOW_SUPERUSER=1
     conferir_composer
 
-    sed -i -E 's/^;?(upload_max_filesize|post_max_size) = .*/\1 = 64M/; s/^;?memory_limit = .*/memory_limit = 256M/; s/^;?max_execution_time = .*/max_execution_time = 300/' "/etc/php/$PHP_VERSAO/fpm/php.ini"
+    sed -i -E 's/^;?(upload_max_filesize|post_max_size) = .*/\1 = 320M/; s/^;?memory_limit = .*/memory_limit = 512M/; s/^;?max_execution_time = .*/max_execution_time = 300/' "/etc/php/$PHP_VERSAO/fpm/php.ini"
     systemctl restart "php$PHP_VERSAO-fpm" 2>/dev/null || service "php$PHP_VERSAO-fpm" restart >/dev/null
 }
 
@@ -411,7 +411,7 @@ $IPV6
     server_name $DOMINIO www.$DOMINIO;
     root $DESTINO/public;
     index index.php;
-    client_max_body_size 64M;
+    client_max_body_size 320M;
     charset utf-8;
 
     add_header X-Frame-Options "SAMEORIGIN";

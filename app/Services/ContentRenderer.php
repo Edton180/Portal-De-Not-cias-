@@ -54,13 +54,19 @@ final class ContentRenderer
                 $caption = '<figcaption>'.e($fc->textContent).'</figcaption>';
             }
             $marker = '@@EMBED'.$i++.'@@';
-            $replacements[$marker] = '<figure class="embed">'.Embed::render($url).$caption.'</figure>';
+            $html = $figure->getAttribute('data-embed-mode') === 'link' && in_array(Embed::provider($url), Embed::LINKABLE, true)
+                ? Embed::card($url, $figure->getAttribute('data-embed-thumb') ?: null, $figure->getAttribute('data-embed-format') ?: 'auto', $post->coverUrl('large'), trim($figure->textContent) ?: null)
+                : Embed::render($url);
+            $replacements[$marker] = '<figure class="embed">'.$html.$caption.'</figure>';
             $figure->parentNode?->replaceChild($doc->createTextNode($marker), $figure);
         }
 
         $adEvery = (int) setting('ads.inside_repeat', 0);
         $adAfter = max(1, (int) setting('ads.inside_paragraph', 3));
-        $readAfter = $adAfter + 2;
+        // lista de parágrafos escolhidos (ex.: "2, 5, 9") tem preferência
+        $adList = array_values(array_unique(array_filter(array_map('intval', preg_split('/[\s,;]+/', (string) setting('ads.inside_list', '')) ?: []), fn ($n) => $n > 0)));
+        $maxAds = $adList ? 8 : 4;
+        $readAfter = ($adList[0] ?? $adAfter) + 2;
         $paragraphs = 0;
         $adsPlaced = 0;
         foreach (iterator_to_array($root->childNodes) as $node) {
@@ -68,8 +74,10 @@ final class ContentRenderer
                 continue;
             }
             $paragraphs++;
-            $wantsAd = $paragraphs === $adAfter || ($adEvery > 0 && $paragraphs > $adAfter && ($paragraphs - $adAfter) % $adEvery === 0);
-            if ($wantsAd && $adsPlaced < 4) {
+            $wantsAd = $adList
+                ? in_array($paragraphs, $adList, true)
+                : $paragraphs === $adAfter || ($adEvery > 0 && $paragraphs > $adAfter && ($paragraphs - $adAfter) % $adEvery === 0);
+            if ($wantsAd && $adsPlaced < $maxAds) {
                 $marker = '@@AD'.$adsPlaced++.'@@';
                 $replacements[$marker] = '__AD__';
                 $this->insertAfter($doc, $node, $marker);

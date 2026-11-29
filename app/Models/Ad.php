@@ -24,7 +24,7 @@ class Ad extends Model
         'advertiser_id', 'name', 'position', 'type', 'image_path', 'image_mobile_path', 'alt', 'link_url',
         'new_tab', 'html', 'adsense_slot', 'adsense_format', 'gam_unit', 'gam_sizes', 'width', 'height',
         'device', 'category_ids', 'post_ids', 'only_home', 'starts_at', 'ends_at', 'weight', 'max_impressions',
-        'max_clicks', 'is_active', 'impressions', 'clicks',
+        'max_clicks', 'is_active', 'impressions', 'clicks', 'video_path',
     ];
 
     protected function casts(): array

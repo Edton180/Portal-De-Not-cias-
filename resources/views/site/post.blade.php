@@ -92,11 +92,15 @@
             @if (setting('post.share_buttons', true))@include('site.partials.share')@endif
         </header>
 
-        @if ($post->video_url && \App\Support\Embed::supports($post->video_url))
+        @if ($post->video_url && $post->video_link_out && in_array(\App\Support\Embed::provider($post->video_url), \App\Support\Embed::LINKABLE, true))
+            <figure class="post-cover embed">{!! \App\Support\Embed::card($post->video_url, $post->cover_path, 'auto', $post->coverUrl('large'), $post->title) !!}
+                @if ($post->cover_caption || $post->cover_credit)<figcaption>{{ $post->cover_caption }}@if ($post->cover_credit) <span class="credit">— {{ $post->cover_credit }}</span>@endif</figcaption>@endif
+            </figure>
+        @elseif ($post->video_url && \App\Support\Embed::supports($post->video_url))
             <figure class="post-cover embed">{!! \App\Support\Embed::render($post->video_url) !!}</figure>
         @elseif ($post->coverUrl())
             <figure class="post-cover">
-                <img src="{{ $post->coverUrl('large') }}" alt="{{ $post->cover_caption ?: $post->title }}" fetchpriority="high">
+                <div class="photo-frame" style="--bg:url('{{ $post->coverUrl('thumb') }}')"><img src="{{ $post->coverUrl('large') }}" alt="{{ $post->cover_caption ?: $post->title }}" fetchpriority="high"></div>
                 @if ($post->cover_caption || $post->cover_credit)
                     <figcaption>{{ $post->cover_caption }}@if ($post->cover_credit) <span class="credit">— Foto: {{ $post->cover_credit }}</span>@endif</figcaption>
                 @endif

@@ -20,6 +20,7 @@ use App\Models\Post;
 use App\Models\PostRevision;
 use App\Models\Tag;
 use App\Models\User;
+use App\Services\EmbedThumbnails;
 use App\Services\MediaService;
 use App\Support\Embed;
 use App\Support\HtmlSanitizer;
@@ -216,12 +217,13 @@ class PostController extends Controller
             'body' => ['nullable', 'string', 'max:2000000'],
             'excerpt' => ['nullable', 'string', 'max:600'],
             'tags' => ['nullable', 'string', 'max:500'],
-            'cover' => ['nullable', 'image', 'max:'.config('portal.upload_max_kb')],
+            'cover' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
             'cover_path' => ['nullable', 'string', 'max:255'],
             'remove_cover' => ['nullable', 'boolean'],
             'cover_caption' => ['nullable', 'string', 'max:300'],
             'cover_credit' => ['nullable', 'string', 'max:150'],
             'video_url' => ['nullable', 'url', 'max:255'],
+            'video_link_out' => ['nullable', 'boolean'],
             'location' => ['nullable', 'string', 'max:120'],
             'source_name' => ['nullable', 'string', 'max:150'],
             'source_url' => ['nullable', 'url', 'max:1000'],
@@ -252,7 +254,7 @@ class PostController extends Controller
             $this->snapshot($post);
         }
 
-        $body = HtmlSanitizer::clean($data['body'] ?? '');
+        $body = app(EmbedThumbnails::class)->fill(HtmlSanitizer::clean($data['body'] ?? ''));
         $post->fill([
             'type' => $data['type'],
             'title' => trim($data['title']),
@@ -264,6 +266,7 @@ class PostController extends Controller
             'cover_caption' => $data['cover_caption'] ?? null,
             'cover_credit' => $data['cover_credit'] ?? null,
             'video_url' => $data['video_url'] ?? null,
+            'video_link_out' => $request->boolean('video_link_out'),
             'location' => $data['location'] ?? null,
             'source_name' => $data['source_name'] ?? null,
             'source_url' => $data['source_url'] ?? null,
@@ -302,6 +305,11 @@ class PostController extends Controller
             }
         } elseif (! empty($data['cover_path']) && is_file(public_path('uploads/'.ltrim($data['cover_path'], '/'))) && ! str_contains($data['cover_path'], '..')) {
             $post->cover_path = ltrim($data['cover_path'], '/');
+        }
+
+        // matéria de vídeo sem foto de capa: usa a imagem do vídeo (YouTube, TikTok, Vimeo)
+        if (! $post->cover_path && $post->video_url) {
+            $post->cover_path = app(EmbedThumbnails::class)->thumbFor($post->video_url);
         }
 
         $when = ! empty($data['published_at']) ? Carbon::parse($data['published_at'], config('app.timezone')) : null;

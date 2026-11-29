@@ -104,6 +104,7 @@ return [
 
     'types' => [
         'image' => 'Banner próprio (imagem com link)',
+        'video' => 'Vídeo próprio (MP4 com link, toca sem som)',
         'adsense' => 'Google AdSense (bloco de anúncio)',
         'admanager' => 'Google Ad Manager (GPT)',
         'html' => 'Código de outra rede ou HTML livre',

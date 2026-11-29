@@ -15,7 +15,7 @@
             ['admin.posts.create', 'Escrever notícia', 'plus', $can('posts.create'), 0],
             ['admin.categories.index', 'Editorias', 'folder', $can('categories.manage'), 0],
             ['admin.tags.index', 'Tags', 'tag', $can('tags.manage'), 0],
-            ['admin.media.index', 'Imagens', 'image', $can('media.manage', 'posts.create'), 0],
+            ['admin.media.index', 'Imagens e vídeos', 'image', $can('media.manage', 'posts.create'), 0],
             ['admin.comments.index', 'Comentários', 'chat', $can('comments.moderate'), $pendingComments],
             ['admin.pages.index', 'Páginas', 'page', $can('pages.manage'), 0],
             ['admin.import.index', 'Importar matérias', 'inbox', $can('posts.edit_all'), 0],

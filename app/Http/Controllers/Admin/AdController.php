@@ -28,6 +28,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -198,8 +199,9 @@ class AdController extends Controller
             'advertiser_id' => ['nullable', 'exists:advertisers,id'],
             'position' => ['required', Rule::in(array_keys(config('ads.positions')))],
             'type' => ['required', Rule::in(array_keys(config('ads.types')))],
-            'image' => [Rule::requiredIf(fn () => $request->input('type') === 'image' && ! $ad->image_path), 'nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.config('portal.upload_max_kb')],
-            'image_mobile' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif', 'max:'.config('portal.upload_max_kb')],
+            'image' => [Rule::requiredIf(fn () => $request->input('type') === 'image' && ! $ad->image_path), 'nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
+            'image_mobile' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
+            'video' => [Rule::requiredIf(fn () => $request->input('type') === 'video' && ! $ad->video_path), 'nullable', 'file', MediaService::VIDEO_RULE, 'max:'.((int) config('portal.video_max_mb') * 1024)],
             'alt' => ['nullable', 'string', 'max:255'],
             'link_url' => ['nullable', 'url', 'max:2000'],
             'html' => [Rule::requiredIf(fn () => $request->input('type') === 'html'), 'nullable', 'string', 'max:50000'],
@@ -221,7 +223,7 @@ class AdController extends Controller
         ], [
             'adsense_slot.regex' => 'O "ID do bloco" do AdSense tem só números (data-ad-slot).',
             'gam_unit.regex' => 'O caminho do bloco do Ad Manager tem o formato /1234567/nome-do-bloco.',
-        ], ['name' => 'nome', 'image' => 'imagem do banner', 'html' => 'código', 'adsense_slot' => 'ID do bloco', 'gam_unit' => 'caminho do bloco']);
+        ], ['name' => 'nome', 'video' => 'vídeo do anúncio', 'image' => 'imagem do banner', 'html' => 'código', 'adsense_slot' => 'ID do bloco', 'gam_unit' => 'caminho do bloco']);
 
         foreach (['image' => 'image_path', 'image_mobile' => 'image_mobile_path'] as $field => $column) {
             if ($request->hasFile($field)) {
@@ -236,8 +238,22 @@ class AdController extends Controller
         if ($request->boolean('remove_image_mobile')) {
             $ad->image_mobile_path = null;
         }
+        if ($request->hasFile('video')) {
+            try {
+                $m = $media->storeVideo($request->file('video'), $request->user(), $data['alt'] ?? $data['name'], null, 'banners');
+            } catch (\RuntimeException $e) {
+                throw ValidationException::withMessages(['video' => $e->getMessage()]);
+            }
+            $ad->video_path = $m->path;
+            $data['width'] ??= $m->width;
+            $data['height'] ??= $m->height;
+            // a primeira imagem do vídeo serve de capa enquanto ele carrega
+            if (! $ad->image_path && ($poster = $m->posterUrl('large'))) {
+                $ad->image_path = preg_replace('#^.*?/uploads/#', '', $poster);
+            }
+        }
 
-        unset($data['image'], $data['image_mobile']);
+        unset($data['image'], $data['image_mobile'], $data['video']);
         $data['post_ids'] = $this->postIds((string) ($data['post_list'] ?? '')) ?: null;
         unset($data['post_list']);
         $tz = config('app.timezone');

@@ -53,6 +53,59 @@ final class Embed
         return null;
     }
 
+    /** Redes cujo vídeo pode virar um cartão que abre na rede social. */
+    public const LINKABLE = ['youtube', 'vimeo', 'tiktok', 'instagram', 'facebook', 'x'];
+
+    public const NAMES = ['youtube' => 'YouTube', 'vimeo' => 'Vimeo', 'tiktok' => 'TikTok', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'x' => 'X'];
+
+    /** Vídeo em pé? (Reels, TikTok, Shorts) */
+    public static function isVertical(string $url): bool
+    {
+        $p = self::provider($url);
+
+        return $p === 'tiktok'
+            || ($p === 'youtube' && str_contains($url, '/shorts/'))
+            || ($p === 'instagram' && (bool) preg_match('#/(reel|reels|tv)/#', $url))
+            || ($p === 'facebook' && (bool) preg_match('#/(reel|reels)/#', $url));
+    }
+
+    /** Imagem do vídeo que não expira (YouTube). Outras redes: ver EmbedThumbnails. */
+    public static function staticThumb(string $url): ?string
+    {
+        if (self::provider($url) === 'youtube' && ($id = self::youtubeId($url))) {
+            return 'https://i.ytimg.com/vi/'.$id.'/hqdefault.jpg';
+        }
+
+        return null;
+    }
+
+    /**
+     * Cartão do vídeo que abre na rede social: só a imagem, o botão de play e a marca da rede.
+     * A foto aparece inteira (sem corte), com o fundo preenchido pela própria imagem desfocada.
+     *
+     * @param  string|null  $thumb  caminho da biblioteca ou endereço https da imagem
+     * @param  string|null  $fallback  imagem usada quando o vídeo não tem uma (a capa da matéria)
+     */
+    public static function card(string $url, ?string $thumb = null, string $format = 'auto', ?string $fallback = null, ?string $caption = null): string
+    {
+        $provider = self::provider($url) ?? 'link';
+        $name = self::NAMES[$provider] ?? 'a rede social';
+        $vertical = $format === 'vertical' || ($format === 'auto' && self::isVertical($url));
+        $img = $thumb ? media_url($thumb, 'large') : null;
+        $img ??= self::staticThumb($url) ?? $fallback;
+        $label = ($caption ? $caption.' — ' : '').'assistir no '.$name;
+        $icon = in_array($provider, ['youtube', 'tiktok', 'instagram', 'facebook', 'x'], true)
+            ? view('site.partials.icon', ['n' => $provider, 'size' => 18])->render() : '';
+
+        return '<a class="social-video social-video-'.e($provider).($vertical ? ' is-vertical' : '').'" href="'.e($url).'" target="_blank" rel="noopener nofollow" aria-label="'.e($label).'">'
+            .'<span class="sv-media"'.($img ? ' style="--bg:url(\''.e($img).'\')"' : '').'>'
+            .($img ? '<img src="'.e($img).'" alt="" loading="lazy" referrerpolicy="no-referrer">' : '')
+            .'<span class="sv-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span>'
+            .'</span>'
+            .'<span class="sv-bar">'.$icon.'<span>Assistir no '.e($name).'</span><svg class="sv-out" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14zM5 5h6v2H7v10h10v-4h2v6H5z"/></svg></span>'
+            .'</a>';
+    }
+
     public static function render(string $url): string
     {
         $provider = self::provider($url);

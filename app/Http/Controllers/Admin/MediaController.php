@@ -29,9 +29,10 @@ class MediaController extends Controller
             $q->where(fn ($w) => $w->where('original_name', 'like', "%{$term}%")->orWhere('alt', 'like', "%{$term}%"));
         }
         if ($request->wantsJson() || $request->query('json')) {
-            return response()->json($q->limit(60)->get()->map(fn (Media $m) => [
-                'id' => $m->id, 'path' => $m->path, 'thumb' => $m->url('thumb'), 'url' => $m->url('large'), 'alt' => $m->alt, 'credit' => $m->credit,
-            ]));
+            $type = (string) $request->query('tipo', 'imagem');
+            $q->where('mime', $type === 'video' ? 'like' : 'not like', 'video/%');
+
+            return response()->json($q->limit(60)->get()->map(fn (Media $m) => $this->json($m)));
         }
 
         return view('admin.media.index', ['items' => $q->paginate(48)->withQueryString()]);
@@ -41,7 +42,7 @@ class MediaController extends Controller
     {
         $request->validate([
             'files' => ['required', 'array', 'max:20'],
-            'files.*' => ['image', 'max:'.config('portal.upload_max_kb')],
+            'files.*' => ['file', 'extensions:jpg,jpeg,jfif,png,webp,gif,bmp,avif,heic,heif,tif,tiff,mp4,m4v,webm,mov,ogv', 'max:'.max((int) config('portal.upload_max_kb'), (int) config('portal.video_max_mb') * 1024)],
             'alt' => ['nullable', 'string', 'max:255'],
             'credit' => ['nullable', 'string', 'max:150'],
         ], [], ['files.*' => 'imagem']);
@@ -49,19 +50,30 @@ class MediaController extends Controller
         $saved = [];
         try {
             foreach ($request->file('files') as $file) {
-                $saved[] = $media->store($file, $request->user(), $request->input('alt'), $request->input('credit'));
+                $saved[] = $media->store($file, $request->user(), $request->input('alt'), $request->input('credit'), '', true);
             }
         } catch (\RuntimeException $e) {
             return $request->wantsJson() ? response()->json(['message' => $e->getMessage()], 422) : back()->withErrors(['files' => $e->getMessage()]);
         }
 
         if ($request->wantsJson()) {
-            $m = $saved[0];
-
-            return response()->json(['id' => $m->id, 'path' => $m->path, 'url' => $m->url('large'), 'thumb' => $m->url('thumb'), 'alt' => $m->alt, 'credit' => $m->credit]);
+            return response()->json($this->json($saved[0]));
         }
 
-        return back()->with('success', count($saved).' imagem(ns) enviada(s).');
+        return back()->with('success', count($saved).' arquivo(s) enviado(s).');
+    }
+
+    /** @return array<string, mixed> */
+    private function json(Media $m): array
+    {
+        return [
+            'id' => $m->id, 'path' => $m->path, 'alt' => $m->alt, 'credit' => $m->credit,
+            'type' => $m->isVideo() ? 'video' : 'image',
+            'url' => $m->url('large'),
+            'thumb' => $m->isVideo() ? $m->posterUrl('thumb') : $m->url('thumb'),
+            'poster' => $m->isVideo() ? $m->posterUrl('large') : null,
+            'width' => $m->width, 'height' => $m->height,
+        ];
     }
 
     public function update(Request $request, Media $media): RedirectResponse

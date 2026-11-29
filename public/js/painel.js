@@ -172,24 +172,28 @@
   // Biblioteca de imagens em janela (capa da notícia e imagem no texto)
   var modal = $('[data-media-modal]');
   var pickCallback = null;
-  var openPicker = function (cb) {
+  var pickType = 'imagem';
+  var openPicker = function (cb, type) {
     if (!modal) return;
     pickCallback = cb;
+    pickType = type === 'video' ? 'video' : 'imagem';
+    var title = $('strong', modal); if (title) title.textContent = pickType === 'video' ? 'Biblioteca de vídeos' : 'Biblioteca de imagens';
+    var input = $('[data-media-upload]', modal); if (input) input.accept = pickType === 'video' ? 'video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v' : 'image/*,.heic,.heif';
     modal.hidden = false;
     loadMedia('');
   };
   var loadMedia = function (q) {
     var grid = $('[data-media-grid]', modal);
     grid.innerHTML = '<p class="muted">Carregando...</p>';
-    fetch(modal.getAttribute('data-url') + '?json=1&q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+    fetch(modal.getAttribute('data-url') + '?json=1&tipo=' + pickType + '&q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.json(); })
       .then(function (items) {
         grid.innerHTML = '';
-        if (!items.length) grid.innerHTML = '<p class="muted">Nenhuma imagem ainda. Envie a primeira.</p>';
+        if (!items.length) grid.innerHTML = '<p class="muted">' + (pickType === 'video' ? 'Nenhum vídeo ainda. Envie o primeiro.' : 'Nenhuma imagem ainda. Envie a primeira.') + '</p>';
         items.forEach(function (m) {
           var b = document.createElement('button'); b.type = 'button'; b.title = m.alt || '';
-          var img = document.createElement('img'); img.src = m.thumb; img.alt = '';
-          b.appendChild(img);
+          if (m.thumb) { var img = document.createElement('img'); img.src = m.thumb; img.alt = ''; b.appendChild(img); }
+          else { var sp = document.createElement('span'); sp.className = 'pick-video'; sp.textContent = '▶ ' + (m.path.split('/').pop()); b.appendChild(sp); }
           b.addEventListener('click', function () { modal.hidden = true; if (pickCallback) pickCallback(m); });
           grid.appendChild(b);
         });
@@ -209,7 +213,7 @@
   }
   var upload = function (file, cb) {
     var fd = new FormData(); fd.append('files[]', file);
-    flash('Enviando imagem...');
+    flash(/^video\//.test(file.type) ? 'Enviando vídeo... pode levar alguns minutos.' : 'Enviando imagem...');
     fetch(modal.getAttribute('data-url'), { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, body: fd })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || (j.errors ? Object.values(j.errors)[0][0] : 'Erro no envio')); return j; }); })
       .then(cb)
@@ -275,11 +279,25 @@
           exec('insertHTML', html);
         });
       }],
-      ['▶ Vídeo/rede', 'YouTube, TikTok, Instagram, X, Facebook, Spotify ou Google Maps', function () {
-        var url = window.prompt('Cole o link do vídeo ou da publicação (YouTube, TikTok, Instagram, X, Facebook, Vimeo, Spotify):');
-        if (!url) return;
-        if (!/^https?:\/\//i.test(url)) { window.alert('O link precisa começar com https://'); return; }
-        exec('insertHTML', '<figure class="embed" data-embed-url="' + url.replace(/"/g, '&quot;') + '" contenteditable="false"></figure><p><br></p>');
+      ['🎬 Vídeo', 'Vídeo do computador (MP4, WebM ou MOV) tocando aqui no site', function () {
+        var range = saveRange();
+        openPicker(function (m) {
+          restoreRange(range);
+          var cap = window.prompt('Legenda do vídeo (opcional):', '') || '';
+          var html = '<figure class="video-file"><video src="' + m.url + '"' + (m.poster ? ' poster="' + m.poster + '"' : '') + ' controls playsinline preload="metadata"></video>' + (cap ? '<figcaption>' + cap.replace(/</g, '&lt;') + '</figcaption>' : '') + '</figure><p><br></p>';
+          exec('insertHTML', html);
+        }, 'video');
+      }],
+      ['▶ Vídeo das redes', 'YouTube, Instagram, TikTok, Facebook, X, Vimeo, Spotify ou Google Maps', function () {
+        var range = saveRange();
+        socialDialog(function (o) {
+          restoreRange(range);
+          var attrs = ' data-embed-url="' + o.url.replace(/"/g, '&quot;') + '"';
+          if (o.mode === 'link') attrs += ' data-embed-mode="link" data-embed-format="' + o.format + '"' + (o.thumb ? ' data-embed-thumb="' + o.thumb.replace(/"/g, '&quot;') + '"' : '');
+          var label = o.mode === 'link' ? 'Vídeo que abre na rede social' : 'Vídeo tocando no site';
+          exec('insertHTML', '<figure class="embed"' + attrs + ' contenteditable="false">' + (o.caption ? '<figcaption>' + o.caption.replace(/</g, '&lt;') + '</figcaption>' : '') + '</figure><p><br></p>');
+          flash(label + ' inserido.');
+        });
       }],
       ['Leia também', 'Link para outra matéria em destaque', function () {
         var url = window.prompt('Endereço da matéria relacionada:'); if (!url) return;
@@ -303,6 +321,43 @@
       bar.appendChild(btn);
     });
 
+    // janela do "Vídeo das redes": link, tocar no site ou abrir na rede, formato e imagem
+    var socialDialog = function (done) {
+      var box = document.createElement('div'); box.className = 'modal'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+      box.innerHTML = '<div class="modal-box" style="max-width:560px"><div class="modal-head"><strong>Vídeo das redes</strong><button type="button" class="modal-close" aria-label="Fechar">×</button></div>'
+        + '<div class="modal-body"><div class="field"><label>Link do vídeo ou da publicação</label><input type="url" data-f="url" placeholder="https://www.instagram.com/reel/... · tiktok.com/... · youtu.be/..."></div>'
+        + '<div class="field"><label>Ao clicar</label>'
+        + '<label class="check"><input type="radio" name="sv-mode" value="link" checked> Abrir na rede social <small>Mostra só a imagem do vídeo com o botão de play; o clique leva ao Instagram, TikTok, YouTube ou Facebook.</small></label>'
+        + '<label class="check"><input type="radio" name="sv-mode" value="site"> Tocar aqui no site <small>O vídeo ou a publicação aparece dentro da matéria.</small></label></div>'
+        + '<div data-link-only><div class="field"><label>Formato</label><select data-f="format"><option value="auto">Automático (Reels, TikTok e Shorts ficam em pé)</option><option value="vertical">Em pé (9:16)</option><option value="horizontal">Deitado (16:9)</option></select></div>'
+        + '<div class="field"><label>Imagem do vídeo</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><img data-thumb-preview alt="" style="max-height:70px;border-radius:6px" hidden><button type="button" class="btn btn-sm btn-ghost" data-pick-thumb>Escolher imagem</button><button type="button" class="btn btn-sm btn-ghost" data-clear-thumb hidden>Tirar</button></div>'
+        + '<small>YouTube e TikTok trazem a imagem sozinhos. Instagram e Facebook não liberam: escolha uma imagem (um print do vídeo) ou será usada a foto de capa da matéria.</small></div></div>'
+        + '<div class="field"><label>Legenda (opcional)</label><input type="text" data-f="caption" maxlength="200"></div>'
+        + '<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn btn-ghost" data-cancel>Cancelar</button><button type="button" class="btn" data-ok>Inserir vídeo</button></div></div></div>';
+      document.body.appendChild(box);
+      var thumb = '';
+      var close = function () { box.remove(); };
+      var f = function (k) { return $('[data-f="' + k + '"]', box); };
+      var syncMode = function () { $('[data-link-only]', box).hidden = $('input[name="sv-mode"]:checked', box).value !== 'link'; };
+      $$('input[name="sv-mode"]', box).forEach(function (r) { r.addEventListener('change', syncMode); });
+      $('.modal-close', box).addEventListener('click', close);
+      $('[data-cancel]', box).addEventListener('click', close);
+      $('[data-pick-thumb]', box).addEventListener('click', function () {
+        box.hidden = true;
+        openPicker(function (m) { thumb = m.path; var p = $('[data-thumb-preview]', box); p.src = m.thumb || m.url; p.hidden = false; $('[data-clear-thumb]', box).hidden = false; box.hidden = false; });
+        var back = function () { if (modal.hidden) { box.hidden = false; } else { setTimeout(back, 300); } }; setTimeout(back, 300);
+      });
+      $('[data-clear-thumb]', box).addEventListener('click', function () { thumb = ''; $('[data-thumb-preview]', box).hidden = true; this.hidden = true; });
+      $('[data-ok]', box).addEventListener('click', function () {
+        var url = f('url').value.trim();
+        if (!/^https?:\/\//i.test(url)) { flash('Cole o link completo, começando com https://', true); f('url').focus(); return; }
+        var mode = $('input[name="sv-mode"]:checked', box).value;
+        close();
+        done({ url: url, mode: mode, format: f('format').value, thumb: thumb, caption: f('caption').value.trim() });
+      });
+      syncMode();
+      f('url').focus();
+    };
     var saveRange = function () { var s = window.getSelection(); return s.rangeCount ? s.getRangeAt(0).cloneRange() : null; };
     var restoreRange = function (r) { if (!r) return; area.focus(); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); };
     var sync = function () {
@@ -323,9 +378,13 @@
     });
     // arrastar imagem para dentro do texto
     area.addEventListener('drop', function (e) {
-      if (!e.dataTransfer || !e.dataTransfer.files.length || !/^image\//.test(e.dataTransfer.files[0].type)) return;
+      if (!e.dataTransfer || !e.dataTransfer.files.length || !/^(image|video)\//.test(e.dataTransfer.files[0].type)) return;
       e.preventDefault();
-      upload(e.dataTransfer.files[0], function (m) { exec('insertHTML', '<figure><img src="' + m.url + '" alt=""></figure><p><br></p>'); });
+      upload(e.dataTransfer.files[0], function (m) {
+        exec('insertHTML', m.type === 'video'
+          ? '<figure class="video-file"><video src="' + m.url + '"' + (m.poster ? ' poster="' + m.poster + '"' : '') + ' controls playsinline preload="metadata"></video></figure><p><br></p>'
+          : '<figure><img src="' + m.url + '" alt=""></figure><p><br></p>');
+      });
     });
     var form = ta.closest('form');
     if (form) form.addEventListener('submit', function () { if (!wrap.classList.contains('source')) ta.value = area.innerHTML; });

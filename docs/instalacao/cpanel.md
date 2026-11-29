@@ -51,8 +51,8 @@ Em **MultiPHP Manager** (ou **Selecionar versão do PHP**; hPanel: **Avançado �
 escolha **PHP 8.3** ou mais novo para o domínio. Em **Extensões**, confirme `gd`, `zip`, `fileinfo`,
 `pdo_mysql`, `mbstring`, `intl` (opcional) e `curl`.
 
-Aumente também (em **Opções** do PHP): `upload_max_filesize = 64M`, `post_max_size = 64M`,
-`memory_limit = 256M` e `max_execution_time = 300`. Isso deixa enviar vídeos de leitores e importar
+Aumente também (em **Opções** do PHP): `upload_max_filesize = 320M`, `post_max_size = 320M` (para enviar vídeos; só fotos: 64M basta), `memory_limit = 512M`
+e `max_execution_time = 300`. Isso deixa enviar vídeos de leitores e importar
 arquivos grandes do site antigo.
 
 ## Passo 4: enviar os arquivos

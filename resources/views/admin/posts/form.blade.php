@@ -127,11 +127,15 @@
                         <button type="button" class="btn btn-sm btn-ghost" data-pick-cover>Escolher da biblioteca</button>
                     </div>
                     @if ($post->cover_path)<label class="check" style="justify-content:center;margin-top:8px"><input type="checkbox" name="remove_cover" value="1"> Remover capa</label>@endif
-                    <small class="hint">Ideal: 1600×900 (16:9). A imagem é otimizada sozinha.</small>
+                    <small class="hint">Qualquer foto serve: deitada, em pé ou quadrada, de qualquer tamanho e formato (JPG, PNG, WebP, HEIC do iPhone...). Ela aparece inteira, sem cortes, e é otimizada sozinha.</small>
                 </div>
                 <div class="field" style="margin-top:10px"><label>Legenda</label><input type="text" name="cover_caption" maxlength="300" value="{{ old('cover_caption', $post->cover_caption) }}"></div>
                 <div class="field"><label>Crédito da foto</label><input type="text" name="cover_credit" maxlength="150" value="{{ old('cover_credit', $post->cover_credit) }}" placeholder="Ex.: João Silva / Portal"></div>
-                <div class="field"><label>Vídeo principal (no lugar da capa)</label><input type="url" name="video_url" value="{{ old('video_url', $post->video_url) }}" placeholder="Link do YouTube, TikTok, Instagram..."></div>
+                <div class="field"><label>Vídeo principal (no lugar da capa)</label><input type="url" name="video_url" value="{{ old('video_url', $post->video_url) }}" placeholder="Link do YouTube, TikTok, Instagram, Facebook..."><small>Sem foto de capa, a imagem do vídeo vira a capa (YouTube, TikTok e Vimeo).</small></div>
+                <div class="field"><label>Ao clicar no vídeo</label>
+                    <label class="check" style="margin:0"><input type="radio" name="video_link_out" value="0" @checked(! old('video_link_out', $post->video_link_out))> Tocar aqui no site</label>
+                    <label class="check" style="margin:0"><input type="radio" name="video_link_out" value="1" @checked(old('video_link_out', $post->video_link_out))> Abrir na rede social <small>Mostra só a imagem com o botão de play; o clique leva ao vídeo no Instagram, TikTok, YouTube ou Facebook.</small></label>
+                </div>
             </div>
 
             <div class="card">

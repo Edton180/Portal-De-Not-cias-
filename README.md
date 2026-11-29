@@ -40,8 +40,13 @@ feito em Laravel 13 com PHP 8.3+.
   agora", anúncios, newsletter, "Envie sua notícia" e texto livre.
 - Abas de editorias com submenus (ex.: **Região › Tucuruí, Breu Branco, Marabá...**), barra do topo com links
   rápidos, busca, data e redes sociais, e faixa **Urgente** com as notícias de última hora.
+- **Fotos sem corte em todo o site**: qualquer formato (JPG, PNG, WebP, GIF, BMP, AVIF, HEIC do iPhone,
+  TIFF) e qualquer tamanho — deitada, em pé, quadrada ou panorâmica — aparecem inteiras na capa, no texto,
+  nas manchetes e nas listas.
+- **Vídeos**: vídeo enviado do computador tocando no site e **vídeo das redes que abre na rede social**
+  (Instagram, TikTok, YouTube, Facebook: só a imagem com o play; o clique leva à rede) ou toca no site.
 - Matéria completa: chapéu, título, linha fina, autor com foto, local, data de publicação, "Atualizado em"
-  (opcional), tempo de leitura, foto com legenda e crédito ou **vídeo do YouTube** no lugar da capa,
+  (opcional), tempo de leitura, foto com legenda e crédito ou **vídeo** no lugar da capa,
   intertítulos, citações, imagens, vídeos e posts de YouTube, TikTok, Instagram, X, Facebook, Vimeo,
   Spotify e Google Maps dentro do texto, "Leia também" automático, assuntos (tags), fonte, caixa do autor,
   "Veja também", comentários com moderação e barra de progresso de leitura.
@@ -63,12 +68,14 @@ feito em Laravel 13 com PHP 8.3+.
   parágrafos) e depois do texto, listas, rodapé, **laterais fixas** em monitores grandes, **faixa fixa no
   celular** (com fechar) e **janela (popup)** com frequência por leitor.
 - Tipos: **banner próprio** (imagem para computador e outra para celular, GIF animado, link do anunciante),
+  **vídeo próprio** (MP4 que toca sem som, com link do anunciante),
   **Google AdSense** (blocos e anúncios automáticos), **Google Ad Manager** (GPT) e **código de qualquer
   rede** (Taboola, Outbrain, MGID, Prebid, Amazon, afiliados).
 - Cada posição em **rodízio** (sorteio pelo peso), **carrossel sem limite de banners** passando sozinho
   (cada banner leva ao site do anunciante) ou **todos empilhados**.
 - Agendamento (início e fim), limite de impressões e de cliques, aparelho (computador/celular),
   editorias, **só em matérias escolhidas** e só na página inicial. Matéria sem anúncios com um clique.
+  Dentro do texto: **nos parágrafos que você escolher** (ex.: 2, 5, 9), cada espaço com um anúncio diferente.
 - Contagem de impressões e cliques por dia (robôs não contam), CTR, relatório por período, por anúncio e por
   anunciante, com **CSV** e **PDF** para enviar ao cliente. Cadastro de anunciantes.
 - `ads.txt` editável (gerado sozinho a partir do ID do AdSense) e opção de só carregar as redes depois do
@@ -178,6 +185,8 @@ No celular:
 | ![Backups](docs/screenshots/painel/37-backups.png) | ![Monitoramento do servidor](docs/screenshots/painel/38-monitoramento.png) |
 | ![Fontes automáticas](docs/screenshots/painel/39-fontes-automaticas.png) | ![Testar fonte](docs/screenshots/painel/41-testar-fonte.png) |
 | ![Adicionar em massa](docs/screenshots/painel/43-resultado-em-massa.png) | ![Matéria importada com crédito](docs/screenshots/site/15-materia-importada-com-fonte.png) |
+| ![Fotos e vídeos na matéria](docs/screenshots/site/16-fotos-e-videos-na-materia.png) | ![Vídeo das redes](docs/screenshots/painel/46-video-das-redes.png) |
+| ![Capa em pé sem corte](docs/screenshots/site/18-capa-sem-corte-na-inicial.png) | ![Anúncio em vídeo](docs/screenshots/painel/48-anuncio-em-video.png) |
 
 As telas usam dados fictícios do `DemoSeeder`. O [manual](docs/manual/README.md) mostra e explica cada item
 do painel. Para refazer as capturas: `python3 docs/ferramentas/capturar-telas.py` (detalhes no manual).
@@ -191,6 +200,8 @@ do painel. Para refazer as capturas: `python3 docs/ferramentas/capturar-telas.py
 - Apache (com `mod_rewrite`) ou Nginx.
 - Composer 2 (o pacote pronto já traz as bibliotecas).
 - Cron do servidor (uma linha).
+- Opcionais: extensão `imagick` (fotos HEIC do iPhone e TIFF), `ffmpeg` (capa automática dos vídeos enviados) e
+  `upload_max_filesize`/`post_max_size` maiores para enviar vídeos (o instalador de VPS já ajusta para 320 MB).
 - Laravel **13** (versão atual do framework; vem no pacote).
 
 ## Instalação

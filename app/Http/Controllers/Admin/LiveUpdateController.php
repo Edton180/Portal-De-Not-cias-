@@ -27,7 +27,7 @@ class LiveUpdateController extends Controller
         $data = $request->validate([
             'title' => ['nullable', 'string', 'max:200'],
             'body' => ['required', 'string', 'max:5000'],
-            'image' => ['nullable', 'image', 'max:'.config('portal.upload_max_kb')],
+            'image' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
         ]);
         $path = $request->hasFile('image') ? $media->store($request->file('image'), $request->user())->path : null;
         $post->liveUpdates()->create([

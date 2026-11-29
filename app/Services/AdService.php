@@ -197,6 +197,21 @@ final class AdService
 
                 return '<a href="'.e(route('ads.click', $ad)).'" rel="sponsored noopener"'.($ad->new_tab ? ' target="_blank"' : '').'>'.$img.'</a>';
 
+            case 'video':
+                if (! $ad->video_path) {
+                    return '';
+                }
+                // toca sozinho, sem som e em repetição (regra dos navegadores para vídeo automático)
+                $video = '<video src="'.e(media_url($ad->video_path, 'original')).'"'
+                    .($ad->image_path ? ' poster="'.e(media_url($ad->image_path, 'large')).'"' : '')
+                    .' muted autoplay loop playsinline preload="metadata" aria-label="'.e($ad->alt ?: $ad->name).'"'
+                    .($ad->width ? ' width="'.(int) $ad->width.'"' : '').($ad->height ? ' height="'.(int) $ad->height.'"' : '').'></video>';
+                if (! $ad->link_url) {
+                    return '<span class="ad-video">'.$video.'</span>';
+                }
+
+                return '<a class="ad-video" href="'.e(route('ads.click', $ad)).'" rel="sponsored noopener"'.($ad->new_tab ? ' target="_blank"' : '').'>'.$video.'</a>';
+
             case 'adsense':
                 if ($client === '' || ! $ad->adsense_slot) {
                     return '';

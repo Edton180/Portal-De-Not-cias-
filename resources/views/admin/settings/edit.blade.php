@@ -139,6 +139,7 @@
                 <div class="field"><label>Repetir a cada (parágrafos)</label><input type="number" name="ads[inside_repeat]" min="0" max="30" value="{{ $v('ads.inside_repeat') }}"><small>0 = só uma vez.</small></div>
                 <div class="field"><label>Janela (popup): no máximo a cada (horas)</label><input type="number" name="ads[popup_hours]" min="1" max="720" value="{{ $v('ads.popup_hours') }}"></div>
             </div>
+            <div class="field"><label>Ou escolha os parágrafos dos anúncios dentro do texto</label><input type="text" name="ads[inside_list]" value="{{ $v('ads.inside_list') }}" placeholder="Ex.: 2, 5, 9" maxlength="100"><small>Um anúncio depois de cada parágrafo da lista (até 8 por matéria). Preenchido, vale no lugar dos dois campos acima. Cada espaço mostra um anúncio diferente da posição "Dentro do texto" — banner, vídeo, AdSense ou outra rede.</small></div>
             <div class="field"><label>ads.txt</label><textarea class="code" name="ads[txt]" rows="6" placeholder="google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0">{{ $v('ads.txt') }}</textarea><small>Fica em {{ route('ads.txt') }}. Em branco, é gerado sozinho a partir do ID do AdSense. Acrescente as linhas das outras redes.</small></div>
             @break
         @case('conteudo')

@@ -36,7 +36,7 @@ class ProfileController extends Controller
             'email' => ['required', 'email', 'max:150', Rule::unique('users')->ignore($user->id)],
             'job_title' => ['nullable', 'string', 'max:120'],
             'bio' => ['nullable', 'string', 'max:1000'],
-            'avatar' => ['nullable', 'image', 'max:4096'],
+            'avatar' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
             'social.instagram' => ['nullable', 'url', 'max:200'],
             'social.x' => ['nullable', 'url', 'max:200'],
             'social.linkedin' => ['nullable', 'url', 'max:200'],
