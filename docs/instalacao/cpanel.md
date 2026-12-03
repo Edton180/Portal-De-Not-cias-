@@ -121,11 +121,17 @@ Baixou o código sem a pasta `vendor/`? Pelo **Terminal** do cPanel, dentro da p
 
 ## Atualizar para uma nova versão
 
-1. Faça backup do banco (phpMyAdmin › Exportar) e da pasta `public/uploads`.
-2. Envie o pacote novo e extraia **por cima**, sem apagar o `.env`, a pasta `storage/` e a pasta
-   `public/uploads`.
-3. No Terminal: `php artisan migrate --force && php artisan optimize:clear`. Sem Terminal, abra o painel:
-   **Sistema › Limpar caches** (as migrações rodam pelo comando; peça ao suporte se precisar).
+Pelo **Terminal** do cPanel (ou com o `php` completo, se o do Terminal for antigo):
+
+```bash
+cd ~/public_html
+php artisan portal:atualizar --verificar   # só confere a versão
+php artisan portal:atualizar --sim         # baixa, faz backup, troca só o que mudou e roda as migrações
+```
+
+Sem Terminal ou sem acesso ao GitHub: envie o ZIP da versão nova pelo Gerenciador de Arquivos e rode
+`php artisan portal:atualizar --arquivo=/home/CONTA/portal-de-noticias.zip --sim`. O painel também atualiza
+(**Administração › Atualizações**). O guia completo está em [atualizacoes.md](../atualizacoes.md).
 
 ## Problemas comuns
 

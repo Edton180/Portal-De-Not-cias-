@@ -98,6 +98,12 @@ cd /root && sudo bash instalar.sh --atualizar
 Coloca o site em manutenção, faz backup do banco em `storage/app/private/backups`, copia os arquivos novos
 (mantendo `.env`, `storage/` e `public/uploads`), roda as migrações, limpa os caches e volta ao ar.
 
+Só quer conferir se há versão nova, sem alterar nada?
+
+```bash
+sudo -u www-data php /var/www/portal/artisan portal:atualizar --verificar
+```
+
 ## Comandos úteis
 
 | Para | Comando |

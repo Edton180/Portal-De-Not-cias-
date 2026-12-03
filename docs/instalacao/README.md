@@ -78,3 +78,6 @@ mudar de servidor:
 
 Pelo painel: **Administração › Atualizações** — troca só os arquivos que mudaram, com backup e opção de
 desfazer. Guia completo: [docs/atualizacoes.md](../atualizacoes.md).
+
+Pelo terminal, em qualquer tipo de instalação: VPS com `sudo bash instalar.sh --atualizar`; cPanel e computador
+com `php artisan portal:atualizar` dentro da pasta do portal. Os comandos de cada caso estão no guia.
