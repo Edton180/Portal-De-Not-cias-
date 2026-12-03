@@ -197,6 +197,7 @@ Desenvolvido por **Edton Braz**
 | ![Horizonte](docs/screenshots/temas/horizonte.png) | ![Noturno](docs/screenshots/temas/noturno.png) |
 | ![Amazônia](docs/screenshots/temas/amazonia.png) | ![Arena](docs/screenshots/temas/arena.png) |
 | ![Essencial](docs/screenshots/temas/essencial.png) | ![Tribuna](docs/screenshots/temas/tribuna.png) |
+| ![Carajás](docs/screenshots/temas/carajas.png) | |
 
 - **8 temas prontos**, cada um com 16 cores editáveis, fontes, cabeçalho, formato das manchetes e CSS próprio.
 - Logo do cabeçalho, logo do rodapé, favicon e imagem para as redes enviados pelo painel.
