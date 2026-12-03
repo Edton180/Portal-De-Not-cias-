@@ -100,3 +100,103 @@
             <label class="check"><input type="checkbox" name="mail[notify_contact]" value="1" @checked($chk('mail.notify_contact'))> Avisar quando chegar mensagem do Fale conosco</label>
             <div class="field"><label>E-mails da redação que recebem os avisos</label><input type="text" name="mail[notify_to]" value="{{ $v('mail.notify_to') }}" placeholder="redacao@..., editor@..."><small>Separe por vírgula. Em branco = e-mail da redação (aba Geral).</small></div>
             @break
+        @case('contato')
+            <div class="field"><label>Texto de abertura</label><input type="text" name="contact[intro]" value="{{ $v('contact.intro') }}" maxlength="500"></div>
+            <div class="row">
+                <div class="field"><label>Assuntos (um por linha)</label><textarea name="contact[subjects]" rows="5">{{ $v('contact.subjects') }}</textarea><small>Em branco = campo de assunto livre.</small></div>
+                <div>
+                    <div class="field"><label>Quem recebe o aviso (opcional)</label><input type="email" name="contact[recipient]" value="{{ $v('contact.recipient') }}"><small>Em branco = e-mails da redação (aba Domínio e e-mail).</small></div>
+                    <div class="field"><label>Mensagem depois do envio</label><input type="text" name="contact[success]" value="{{ $v('contact.success') }}"></div>
+                    <label class="check"><input type="checkbox" name="contact[show_phone]" value="1" @checked($chk('contact.show_phone'))> Mostrar o campo Telefone/WhatsApp</label>
+                </div>
+            </div>
+            <h2 style="margin-top:12px">Campos extras</h2>
+            <p class="help">Nome, e-mail, assunto e mensagem sempre aparecem. Acrescente outros (até 12): cidade, empresa, tipo de anúncio...</p>
+            @php($fields = array_values((array) setting('contact.fields', [])))
+            <div class="table-wrap" style="margin-top:8px"><table class="t">
+                <thead><tr><th>Rótulo</th><th>Tipo</th><th>Opções (para lista)</th><th>Obrigatório</th></tr></thead>
+                @for ($i = 0; $i < max(4, count($fields) + 2); $i++)
+                    <tr>
+                        <td><input type="text" name="fields[{{ $i }}][label]" value="{{ $fields[$i]['label'] ?? '' }}" maxlength="80"></td>
+                        <td><select name="fields[{{ $i }}][type]">@foreach (['text' => 'Texto', 'textarea' => 'Texto longo', 'email' => 'E-mail', 'tel' => 'Telefone', 'number' => 'Número', 'date' => 'Data', 'select' => 'Lista de opções', 'checkbox' => 'Caixa de marcar'] as $k => $l)<option value="{{ $k }}" @selected(($fields[$i]['type'] ?? 'text') === $k)>{{ $l }}</option>@endforeach</select></td>
+                        <td><input type="text" name="fields[{{ $i }}][options]" value="{{ $fields[$i]['options'] ?? '' }}" placeholder="opção 1; opção 2"></td>
+                        <td><input type="checkbox" name="fields[{{ $i }}][required]" value="1" @checked($fields[$i]['required'] ?? false)></td>
+                    </tr>
+                @endfor
+            </table></div>
+            <p class="help">Para apagar um campo, deixe o rótulo em branco.</p>
+            @break
+        @case('seo')
+            <div class="field"><label>Descrição do portal (Google)</label><textarea name="seo[description]" rows="2" maxlength="300">{{ $v('seo.description') }}</textarea></div>
+            <div class="field"><label>Palavras-chave</label><input type="text" name="seo[keywords]" value="{{ $v('seo.keywords') }}"></div>
+            <div class="row"><div class="field"><label>Google Search Console (código de verificação)</label><input type="text" name="seo[google_verification]" value="{{ $v('seo.google_verification') }}"><small>Só o código do content="...".</small></div><div class="field"><label>Bing Webmaster (verificação)</label><input type="text" name="seo[bing_verification]" value="{{ $v('seo.bing_verification') }}"></div></div>
+            <div class="field"><label>Nome da publicação no Google Notícias</label><input type="text" name="seo[news_publication]" value="{{ $v('seo.news_publication') }}"><small>Mapa do Google Notícias: {{ route('sitemap.news') }} · Mapa do site: {{ route('sitemap') }}</small></div>
+            <h2 style="margin-top:16px">Audiência</h2>
+            <div class="row-3" style="margin-top:10px"><div class="field"><label>Google Analytics 4</label><input type="text" name="analytics[ga4]" value="{{ $v('analytics.ga4') }}" placeholder="G-XXXXXXX"></div><div class="field"><label>Google Tag Manager</label><input type="text" name="analytics[gtm]" value="{{ $v('analytics.gtm') }}" placeholder="GTM-XXXX"></div><div class="field"><label>Meta Pixel (Facebook)</label><input type="text" name="analytics[meta_pixel]" value="{{ $v('analytics.meta_pixel') }}"></div></div>
+            <div class="row"><div class="field"><label>Google Ads (tag de conversão/remarketing)</label><input type="text" name="analytics[google_ads]" value="{{ $v('analytics.google_ads') }}" placeholder="AW-123456789"><small>Para campanhas do portal no Google Ads medirem visitas e assinaturas.</small></div></div>
+            <p class="help">Com a barra de cookies ligada (aba Privacidade), esses códigos só rodam depois que o leitor aceita.</p>
+            @break
+        @case('anuncios')
+            <label class="check"><input type="checkbox" name="ads[enabled]" value="1" @checked($chk('ads.enabled'))> Mostrar anúncios no site <small>Desligado, nenhum anúncio aparece (nem AdSense).</small></label>
+            <div class="row" style="margin-top:10px">
+                <div class="field"><label>ID de editor do Google AdSense</label><input type="text" name="ads[adsense_client]" value="{{ $v('ads.adsense_client') }}" placeholder="ca-pub-1234567890123456"><small>Em AdSense › Conta › Informações da conta.</small></div>
+                <div class="field"><label>Rótulo acima dos anúncios</label><input type="text" name="ads[label]" value="{{ $v('ads.label') }}" maxlength="40"><small>Ex.: Publicidade. Em branco = sem rótulo.</small></div>
+            </div>
+            <label class="check"><input type="checkbox" name="ads[adsense_auto]" value="1" @checked($chk('ads.adsense_auto'))> Usar anúncios automáticos do AdSense (Auto ads) <small>Carrega o script do AdSense em todas as páginas; o Google escolhe onde mostrar.</small></label>
+            <label class="check"><input type="checkbox" name="ads[require_consent]" value="1" @checked($chk('ads.require_consent'))> Só carregar redes de anúncio depois que o leitor aceitar os cookies (LGPD) <small>Banners próprios aparecem sempre.</small></label>
+            <label class="check"><input type="checkbox" name="ads[lazy]" value="1" @checked($chk('ads.lazy'))> Carregar banners só quando aparecerem na tela (mais rápido)</label>
+            <label class="check"><input type="checkbox" name="ads[hide_for_logged]" value="1" @checked($chk('ads.hide_for_logged'))> Esconder anúncios para quem está logado no painel</label>
+            <div class="row-3" style="margin-top:10px">
+                <div class="field"><label>Anúncio dentro do texto: depois do parágrafo</label><input type="number" name="ads[inside_paragraph]" min="1" max="30" value="{{ $v('ads.inside_paragraph') }}"></div>
+                <div class="field"><label>Repetir a cada (parágrafos)</label><input type="number" name="ads[inside_repeat]" min="0" max="30" value="{{ $v('ads.inside_repeat') }}"><small>0 = só uma vez.</small></div>
+                <div class="field"><label>Janela (popup) some depois de (horas)</label><input type="number" name="ads[popup_hours]" min="1" max="720" value="{{ $v('ads.popup_hours') }}"></div>
+            </div>
+            <div class="field"><label>Parágrafos específicos (ex.: 2, 5, 9)</label><input type="text" name="ads[inside_list]" value="{{ $v('ads.inside_list') }}" placeholder="2, 5, 9"><small>Se preencher, usa estes em vez do “depois do parágrafo”.</small></div>
+            <div class="field"><label>Conteúdo do ads.txt</label><textarea name="ads[txt]" rows="4">{{ $v('ads.txt') }}</textarea><small>Aparece em /ads.txt. Em branco = só a linha do AdSense se houver ID.</small></div>
+            @break
+        @case('conteudo')
+            <div class="row">
+                <div class="field"><label>Comentários</label><select name="comments[mode]">@foreach (['native' => 'Nativos do portal', 'off' => 'Desligados'] as $k => $l)<option value="{{ $k }}" @selected(setting('comments.mode') === $k)>{{ $l }}</option>@endforeach</select></div>
+                <div class="field"><label>Moderação</label><select name="comments[moderation]">@foreach (['always' => 'Sempre revisar', 'first' => 'Só o primeiro de cada e-mail'] as $k => $l)<option value="{{ $k }}" @selected(setting('comments.moderation') === $k)>{{ $l }}</option>@endforeach</select></div>
+            </div>
+            <div class="row-3">
+                <div class="field"><label>Mais lidas: quantos dias</label><input type="number" name="home[most_read_days]" min="1" max="60" value="{{ $v('home.most_read_days') }}"></div>
+                <div class="field"><label>Matérias relacionadas</label><input type="number" name="post[related_count]" min="0" max="12" value="{{ $v('post.related_count') }}"></div>
+            </div>
+            <label class="check"><input type="checkbox" name="home[breaking_enabled]" value="1" @checked($chk('home.breaking_enabled'))> Mostrar faixa “Urgente”</label>
+            <label class="check"><input type="checkbox" name="post[read_also]" value="1" @checked($chk('post.read_also'))> Bloco “Leia também” no texto</label>
+            <label class="check"><input type="checkbox" name="post[share_buttons]" value="1" @checked($chk('post.share_buttons'))> Botões de compartilhar</label>
+            <label class="check"><input type="checkbox" name="newsletter[enabled]" value="1" @checked($chk('newsletter.enabled'))> Newsletter</label>
+            <label class="check"><input type="checkbox" name="tips[enabled]" value="1" @checked($chk('tips.enabled'))> “Envie sua notícia”</label>
+            @break
+        @case('privacidade')
+            <label class="check"><input type="checkbox" name="privacy[cookie_banner]" value="1" @checked($chk('privacy.cookie_banner'))> Mostrar barra de cookies (LGPD)</label>
+            <div class="field"><label>Texto da barra</label><textarea name="privacy[cookie_text]" rows="2">{{ $v('privacy.cookie_text') }}</textarea></div>
+            <div class="row">
+                <div class="field"><label>Página da política de privacidade</label><select name="privacy[policy_page]"><option value="">—</option>@foreach ($pages as $p)<option value="{{ $p->slug }}" @selected(setting('privacy.policy_page') === $p->slug)>{{ $p->title }}</option>@endforeach</select></div>
+                <div class="field"><label>Posição da barra</label><select name="privacy[position]">@foreach (['bottom' => 'Embaixo', 'bottom-left' => 'Canto inferior esquerdo', 'center' => 'Centro'] as $k => $l)<option value="{{ $k }}" @selected(setting('privacy.position') === $k)>{{ $l }}</option>@endforeach</select></div>
+            </div>
+            <div class="row-3">
+                <div class="field"><label>Botão aceitar</label><input type="text" name="privacy[accept_label]" value="{{ $v('privacy.accept_label') }}"></div>
+                <div class="field"><label>Botão só necessários</label><input type="text" name="privacy[reject_label]" value="{{ $v('privacy.reject_label') }}"></div>
+                <div class="field"><label>Dias até pedir de novo</label><input type="number" name="privacy[consent_days]" min="1" max="730" value="{{ $v('privacy.consent_days') }}"></div>
+            </div>
+            <div class="field"><label>E-mail do encarregado de dados (DPO)</label><input type="email" name="privacy[dpo_email]" value="{{ $v('privacy.dpo_email') }}"></div>
+            @break
+        @case('codigos')
+            <div class="field"><label>Códigos no &lt;head&gt;</label><textarea name="scripts[head]" rows="6">{{ $v('scripts.head') }}</textarea></div>
+            <div class="field"><label>Códigos antes de &lt;/body&gt;</label><textarea name="scripts[body]" rows="6">{{ $v('scripts.body') }}</textarea></div>
+            <p class="help">Só para super admin. Use com cuidado (scripts de terceiros, pixels extras).</p>
+            @break
+    @endswitch
+    <button class="btn" type="submit" style="margin-top:8px">Salvar</button>
+</form>
+@if ($tab === 'dominio')
+    <form class="card inline-form" method="post" action="{{ route('admin.settings.test-mail') }}" style="max-width:980px">
+        @csrf
+        <div class="field"><label>Enviar e-mail de teste para</label><input type="email" name="to" value="{{ auth()->user()->email }}" required></div>
+        <button class="btn btn-ghost" type="submit">Enviar teste</button>
+        <small class="hint">Salve antes as configurações acima.</small>
+    </form>
+@endif
+@endsection
