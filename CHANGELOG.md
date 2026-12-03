@@ -2,6 +2,16 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.3.2 — dezembro de 2026
+
+**Atualização pelo terminal e detecção de versões**
+- Detecção corrigida: uma release antiga não esconde mais uma versão nova enviada à branch principal.
+- Versão e changelog lidos pelo endereço raw do GitHub, fora da cota de consultas da API (hospedagem
+  compartilhada deixava de conferir).
+- Conferência automática a cada 6 horas (antes, uma vez por dia).
+- Guia de atualização pelo terminal para VPS, cPanel, computador e Windows (Laragon), e para Termux (Android).
+- Tema Carajás (portal regional), com captura de tela e na proposta comercial.
+
 ## 1.3.1 — novembro de 2026
 
 **Certificado de segurança (https) com renovação automática**

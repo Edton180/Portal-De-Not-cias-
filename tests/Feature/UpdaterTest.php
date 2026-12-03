@@ -141,6 +141,21 @@ class UpdaterTest extends TestCase
         $this->assertSame('- Recurso novo da branch', $check['notes']);
     }
 
+    public function test_branch_version_is_read_from_the_api_when_the_raw_address_is_blocked(): void
+    {
+        Http::fake([
+            'api.github.com/repos/Edton180/Portal-De-Not-cias-' => Http::response(['private' => false, 'default_branch' => 'main']),
+            'api.github.com/repos/*/releases/latest' => Http::response(['message' => 'Not Found'], 404),
+            'api.github.com/repos/*/contents/config/portal.php*' => Http::response(['content' => base64_encode("<?php return ['version' => '9.9.9'];")]),
+            'api.github.com/repos/*/contents/CHANGELOG.md*' => Http::response(['content' => base64_encode("## 9.9.9\n\n- via api\n")]),
+            'api.github.com/repos/*/commits/main' => Http::response(['commit' => ['committer' => ['date' => now()->toIso8601String()]]]),
+        ]);
+        $check = app(UpdateService::class)->check(true);
+        $this->assertTrue($check['available']);
+        $this->assertSame('9.9.9', $check['latest']);
+        $this->assertSame('- via api', $check['notes']);
+    }
+
     public function test_newer_branch_code_is_detected_even_when_an_older_release_exists(): void
     {
         Http::fake([

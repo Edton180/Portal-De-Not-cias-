@@ -231,26 +231,33 @@ final class UpdateService
     }
 
     /**
-     * Conteúdo de um arquivo do repositório numa branch. Usa o endereço "raw" do GitHub, que não conta na
-     * cota da API (60 consultas por hora por IP, dividida entre os sites de uma hospedagem compartilhada).
-     * Repositório privado: o token também é enviado.
+     * Conteúdo de um arquivo do repositório numa branch. Tenta o endereço "raw" do GitHub, que não conta na
+     * cota da API (60 consultas por hora por IP); se ele não responder (rede que bloqueia o raw), usa a API
+     * "contents". Repositório privado: o token vai nos dois.
      */
     private function repoFile(string $path, string $ref): ?string
     {
-        $req = Http::timeout(20)->connectTimeout(10)->withHeaders([
-            'User-Agent' => 'PortalDeNoticias-Atualizador/'.$this->currentVersion(),
-        ]);
-        if ($token = $this->token()) {
-            $req = $req->withToken($token);
-        }
         $refPath = implode('/', array_map('rawurlencode', explode('/', $ref)));
+        $raw = $this->github(20, false);
         try {
-            $res = $req->get('https://raw.githubusercontent.com/'.$this->repository().'/'.$refPath.'/'.$path);
+            $res = $raw->get('https://raw.githubusercontent.com/'.$this->repository().'/'.$refPath.'/'.$path);
+            if ($res->successful()) {
+                return $res->body();
+            }
         } catch (ConnectionException) {
-            return null;
+            // sem acesso ao endereço raw: segue pela API
         }
 
-        return $res->successful() ? $res->body() : null;
+        $res = $this->github()->get($this->api('/contents/'.$path), ['ref' => $ref]);
+        if (! $res->successful()) {
+            return null;
+        }
+        $json = $res->json();
+        if (is_array($json) && isset($json['content'])) {
+            return base64_decode(str_replace(["\n", "\r"], '', (string) $json['content'])) ?: null;
+        }
+
+        return null;
     }
 
     private function api(string $path = ''): string
@@ -665,13 +672,13 @@ final class UpdateService
 
     // ------------------------------------------------------------------ internos
 
-    private function github(int $timeout = 20): PendingRequest
+    private function github(int $timeout = 20, bool $api = true): PendingRequest
     {
-        $req = Http::timeout($timeout)->connectTimeout(10)->withHeaders([
-            'Accept' => 'application/vnd.github+json',
-            'X-GitHub-Api-Version' => '2022-11-28',
+        $req = Http::timeout($timeout)->connectTimeout(10)->withHeaders(array_filter([
+            'Accept' => $api ? 'application/vnd.github+json' : null,
+            'X-GitHub-Api-Version' => $api ? '2022-11-28' : null,
             'User-Agent' => 'PortalDeNoticias-Atualizador/'.$this->currentVersion(),
-        ]);
+        ]));
 
         return ($t = $this->token()) ? $req->withToken($t) : $req;
     }
