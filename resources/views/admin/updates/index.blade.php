@@ -106,7 +106,7 @@
         <div class="field"><label>Branch</label><input type="text" name="branch" value="{{ setting('update.branch') }}" placeholder="vazio = a principal do repositório (main)"></div>
         <div class="field"><label>Token de acesso (só para repositório privado)</label><input type="password" name="token" autocomplete="off" placeholder="{{ $hasToken ? '•••••••• (guardado)' : 'github_pat_...' }}"><small>Repositório <b>público</b>: deixe vazio. Repositório <b>privado</b>: token somente leitura do GitHub (Configurações › Developer settings › Fine-grained tokens › acesso só a este repositório, permissão <i>Contents: Read-only</i>). Fica guardado criptografado.</small>
             @if ($hasToken)<label class="check" style="margin-top:6px"><input type="checkbox" name="remove_token" value="1"> remover o token</label>@endif</div>
-        <label class="check"><input type="checkbox" name="auto_check" value="1" @checked(setting('update.auto_check', true))> Conferir todo dia e avisar por e-mail quando sair versão nova</label>
+        <label class="check"><input type="checkbox" name="auto_check" value="1" @checked(setting('update.auto_check', true))> Conferir a cada 6 horas e avisar por e-mail quando sair versão nova</label>
         <button class="btn">Salvar</button>
     </form>
 

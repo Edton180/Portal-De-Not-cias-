@@ -329,4 +329,4 @@ Schedule::call(fn () => ServerMonitor::beat())->everyMinute()->name('portal-hear
 Schedule::command('portal:fontes')->everyFiveMinutes()->withoutOverlapping(30);
 Schedule::command('portal:backup-agendado')->hourlyAt(5)->withoutOverlapping(120);
 Schedule::command('portal:monitor')->hourly();
-Schedule::command('portal:verificar-atualizacao')->dailyAt('07:40');
+Schedule::command('portal:verificar-atualizacao')->everySixHours();
