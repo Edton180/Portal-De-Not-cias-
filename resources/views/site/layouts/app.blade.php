@@ -10,6 +10,7 @@
     $feed = app(\App\Services\NewsFeed::class);
     $ads = app(\App\Services\AdService::class);
     $consentNeeded = (bool) setting('privacy.cookie_banner', true);
+    $isPreview = $isPreview ?? false;
 @endphp
 <!doctype html>
 <html lang="pt-BR" class="{{ \App\Support\Theme::isDark() ? 'is-dark' : '' }}">
@@ -19,9 +20,16 @@
     <title>{{ $fullTitle }}</title>
     <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($description), 300) }}">
     @if (setting('seo.keywords'))<meta name="keywords" content="{{ setting('seo.keywords') }}">@endif
-    @hasSection('noindex')<meta name="robots" content="noindex,follow">@else<meta name="robots" content="index,follow,max-image-preview:large">@endif
-    <link rel="canonical" href="{{ $canonical }}">
+    @if ($isPreview)
+        <meta name="robots" content="noindex,nofollow">
+    @elseif (trim($__env->yieldContent('noindex')) !== '')
+        <meta name="robots" content="noindex,follow">
+    @else
+        <meta name="robots" content="index,follow,max-image-preview:large">
+    @endif
+    @if (! $isPreview)<link rel="canonical" href="{{ $canonical }}">@endif
     <meta name="theme-color" content="{{ $t['colors']['header_bg'] }}">
+    @if (! $isPreview)
     <meta property="og:site_name" content="{{ $siteName }}">
     <meta property="og:locale" content="pt_BR">
     <meta property="og:type" content="@yield('og_type', 'website')">
@@ -30,6 +38,7 @@
     <meta property="og:url" content="{{ $canonical }}">
     @if ($ogImage)<meta property="og:image" content="{{ $ogImage }}"><meta name="twitter:image" content="{{ $ogImage }}">@endif
     <meta name="twitter:card" content="summary_large_image">
+    @endif
     @yield('meta')
     @if (setting('seo.google_verification'))<meta name="google-site-verification" content="{{ setting('seo.google_verification') }}">@endif
     @if (setting('seo.bing_verification'))<meta name="msvalidate.01" content="{{ setting('seo.bing_verification') }}">@endif
@@ -41,17 +50,17 @@
     <style>{!! \App\Support\Theme::cssVariables() !!}</style>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ config('portal.version') }}">
     @if (setting('theme.custom_css'))<style>{!! str_ireplace('</style', '', (string) setting('theme.custom_css')) !!}</style>@endif
-    <script type="application/ld+json">{!! json_encode(array_filter([
+    @if (! $isPreview)<script type="application/ld+json">{!! json_encode(array_filter([
         '@context' => 'https://schema.org',
         '@type' => 'NewsMediaOrganization',
         'name' => $siteName,
         'url' => url('/'),
         'logo' => setting('site.logo') ? media_url(setting('site.logo'), 'original') : null,
         'sameAs' => array_values(array_filter([setting('social.facebook'), setting('social.instagram'), setting('social.x'), setting('social.youtube'), setting('social.tiktok')])),
-    ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-    @yield('jsonld')
-    @include('site.partials.analytics')
-    {!! setting('scripts.head') !!}
+    ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>@endif
+    @if (! $isPreview)@yield('jsonld')@endif
+    @if (! $isPreview)@include('site.partials.analytics')@endif
+    @if (! $isPreview){!! setting('scripts.head') !!}@endif
 </head>
 <body class="theme-{{ $t['key'] }} layout-{{ $t['layout'] }} header-{{ $t['header'] }} @yield('body_class')">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -197,7 +206,8 @@
 @endif
 
 <script src="{{ asset('js/site.js') }}?v={{ config('portal.version') }}" defer></script>
-{!! $ads->footerScripts() !!}
-{!! setting('scripts.body') !!}
+@if (! $isPreview){!! $ads->footerScripts() !!}@endif
+@if (! $isPreview){!! setting('scripts.body') !!}@endif
 </body>
 </html>
+
