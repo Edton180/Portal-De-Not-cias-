@@ -169,23 +169,27 @@ final class UpdateService
                 }
             }
 
-            // 3. sem release (ou origem "branch"): a versão do código da branch principal
-            if (! $out['asset'] && $this->channel() !== 'release') {
+            // 3. código da branch principal: é usado sem release, ou quando ele tem versão mais nova que a release
+            // publicada (a release antiga não pode esconder uma atualização já enviada à branch)
+            if ($this->channel() !== 'release') {
                 $config = $this->repoFile('config/portal.php', $branch);
-                if ($config === null || ! preg_match("/'version'\s*=>\s*'([^']+)'/", $config, $m)) {
+                $branchVersion = ($config !== null && preg_match("/'version'\s*=>\s*'([^']+)'/", $config, $m)) ? $m[1] : null;
+                if ($branchVersion === null && ($this->channel() === 'branch' || ! $out['asset'])) {
                     throw new RuntimeException('Não foi possível ler a versão em config/portal.php da branch '.$branch.'.');
                 }
-                $out['source'] = 'branch';
-                $out['branch'] = $branch;
-                $out['latest'] = $m[1];
-                $out['url'] = 'https://github.com/'.$this->repository().'/tree/'.$branch;
-                $out['asset'] = null;
-                $out['error'] = null;
-                if (($changelog = $this->repoFile('CHANGELOG.md', $branch)) !== null) {
-                    $out['notes'] = Str::limit($this->changelogSection($changelog, $m[1]), 8000);
+                if ($branchVersion !== null && (! $out['asset'] || version_compare($branchVersion, (string) $out['latest'], '>'))) {
+                    $out['source'] = 'branch';
+                    $out['branch'] = $branch;
+                    $out['latest'] = $branchVersion;
+                    $out['url'] = 'https://github.com/'.$this->repository().'/tree/'.$branch;
+                    $out['asset'] = null;
+                    $out['error'] = null;
+                    if (($changelog = $this->repoFile('CHANGELOG.md', $branch)) !== null) {
+                        $out['notes'] = Str::limit($this->changelogSection($changelog, $branchVersion), 8000);
+                    }
+                    $commit = $this->github()->get($this->api('/commits/'.rawurlencode($branch)));
+                    $out['published_at'] = $commit->successful() ? $commit->json('commit.committer.date') : null;
                 }
-                $commit = $this->github()->get($this->api('/commits/'.rawurlencode($branch)));
-                $out['published_at'] = $commit->successful() ? $commit->json('commit.committer.date') : null;
             }
             $out['available'] = $out['latest'] && ($out['asset'] || $out['source'] === 'branch') && version_compare((string) $out['latest'], $this->currentVersion(), '>');
         } catch (ConnectionException) {
@@ -226,19 +230,27 @@ final class UpdateService
         return $file;
     }
 
-    /** Conteúdo de um arquivo do repositório numa branch (API "contents", com ou sem token). */
+    /**
+     * Conteúdo de um arquivo do repositório numa branch. Usa o endereço "raw" do GitHub, que não conta na
+     * cota da API (60 consultas por hora por IP, dividida entre os sites de uma hospedagem compartilhada).
+     * Repositório privado: o token também é enviado.
+     */
     private function repoFile(string $path, string $ref): ?string
     {
-        $res = $this->github()->get($this->api('/contents/'.$path), ['ref' => $ref]);
-        if (! $res->successful()) {
+        $req = Http::timeout(20)->connectTimeout(10)->withHeaders([
+            'User-Agent' => 'PortalDeNoticias-Atualizador/'.$this->currentVersion(),
+        ]);
+        if ($token = $this->token()) {
+            $req = $req->withToken($token);
+        }
+        $refPath = implode('/', array_map('rawurlencode', explode('/', $ref)));
+        try {
+            $res = $req->get('https://raw.githubusercontent.com/'.$this->repository().'/'.$refPath.'/'.$path);
+        } catch (ConnectionException) {
             return null;
         }
-        $json = $res->json();
-        if (is_array($json) && isset($json['content'])) {
-            return base64_decode(str_replace(["\n", "\r"], '', (string) $json['content'])) ?: null;
-        }
 
-        return str_starts_with(ltrim($res->body()), '{') ? null : $res->body();
+        return $res->successful() ? $res->body() : null;
     }
 
     private function api(string $path = ''): string

@@ -130,8 +130,8 @@ class UpdaterTest extends TestCase
         Http::fake([
             'api.github.com/repos/Edton180/Portal-De-Not-cias-' => Http::response(['private' => false, 'default_branch' => 'main']),
             'api.github.com/repos/*/releases/latest' => Http::response(['message' => 'Not Found'], 404),
-            'api.github.com/repos/*/contents/config/portal.php*' => Http::response("<?php return ['version' => '9.9.9'];"),
-            'api.github.com/repos/*/contents/CHANGELOG.md*' => Http::response("# Novidades\n\n## 9.9.9 — dezembro\n\n- Recurso novo da branch\n\n## 1.0.0\n\n- antigo"),
+            'raw.githubusercontent.com/Edton180/Portal-De-Not-cias-/main/config/portal.php' => Http::response("<?php return ['version' => '9.9.9'];"),
+            'raw.githubusercontent.com/Edton180/Portal-De-Not-cias-/main/CHANGELOG.md' => Http::response("# Novidades\n\n## 9.9.9 — dezembro\n\n- Recurso novo da branch\n\n## 1.0.0\n\n- antigo"),
             'api.github.com/repos/*/commits/main' => Http::response(['commit' => ['committer' => ['date' => now()->toIso8601String()]]]),
         ]);
         $check = app(UpdateService::class)->check(true);
@@ -139,6 +139,23 @@ class UpdaterTest extends TestCase
         $this->assertSame('branch', $check['source']);
         $this->assertSame('main', $check['branch']);
         $this->assertSame('- Recurso novo da branch', $check['notes']);
+    }
+
+    public function test_newer_branch_code_is_detected_even_when_an_older_release_exists(): void
+    {
+        Http::fake([
+            'api.github.com/repos/Edton180/Portal-De-Not-cias-' => Http::response(['private' => false, 'default_branch' => 'main']),
+            'api.github.com/repos/*/releases/latest' => Http::response([
+                'tag_name' => 'v1.2.0', 'body' => 'antiga', 'assets' => [['id' => 7, 'name' => 'portal-de-noticias.zip', 'size' => 10]],
+            ]),
+            'raw.githubusercontent.com/Edton180/Portal-De-Not-cias-/main/config/portal.php' => Http::response("<?php return ['version' => '9.9.9'];"),
+            'raw.githubusercontent.com/Edton180/Portal-De-Not-cias-/main/CHANGELOG.md' => Http::response("# Novidades\n\n## 9.9.9\n\n- Nova na branch\n"),
+            'api.github.com/repos/*/commits/main' => Http::response(['commit' => ['committer' => ['date' => now()->toIso8601String()]]]),
+        ]);
+        $check = app(UpdateService::class)->check(true);
+        $this->assertTrue($check['available']);
+        $this->assertSame('9.9.9', $check['latest']);
+        $this->assertSame('branch', $check['source']);
     }
 
     public function test_private_repository_requires_and_sends_the_token(): void

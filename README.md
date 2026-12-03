@@ -263,7 +263,7 @@ Uma única linha no cron cuida de tudo:
 | a cada minuto | sinal de vida do agendador (o monitoramento avisa se o cron parar) |
 | a cada 5 minutos | tira da faixa "Urgente" as notícias cujo prazo acabou e busca matérias nas **fontes automáticas** cujo intervalo venceu |
 | de hora em hora | grava a leitura do servidor (disco, memória, carga, banco) e manda alerta por e-mail se houver problema; faz o **backup automático** no horário escolhido |
-| todo dia, 7h40 | confere se saiu versão nova do sistema e avisa por e-mail |
+| a cada 6 horas | confere se saiu versão nova do sistema (release ou branch principal) e avisa por e-mail |
 | semanal | apaga estatísticas diárias com mais de 400 dias e falhas antigas da fila |
 
 Comandos úteis:

@@ -46,7 +46,8 @@ Em **De onde vêm as atualizações**:
 - **Origem das versões** e **Branch**: veja abaixo.
 - **Token de acesso**: só para repositório **privado** (veja abaixo). Fica guardado criptografado. Também
   pode ir no `.env` (`UPDATE_TOKEN=`).
-- **Conferir todo dia**: verifica às 7h40 e manda e-mail aos endereços de aviso quando sai versão nova.
+- **Conferir a cada 6 horas**: o agendador do sistema (`schedule:run`, configurado na instalação) confere o GitHub
+  quatro vezes ao dia e manda e-mail aos endereços de aviso quando sai versão nova.
 
 ### Repositório público ou privado
 
@@ -62,7 +63,7 @@ Se o token vencer ou for apagado, o painel avisa ("token inválido, vencido ou s
 
 | Origem | Como funciona |
 |---|---|
-| **Automática** (padrão) | Usa a última **release** publicada; se o repositório não tiver release, usa o **código da branch principal**. |
+| **Automática** (padrão) | Usa a última **release** publicada. Se a branch principal tiver versão **mais nova** que a release (ou se não houver release), usa o **código da branch principal**. |
 | **Só releases** | Só versões publicadas como release, com o pacote `portal-de-noticias.zip` (já traz as bibliotecas). |
 | **Código da branch** | Cada envio ao GitHub em que o número da versão subiu vira atualização. |
 
@@ -103,10 +104,22 @@ Precisa de: extensão `zip` do PHP, uns 300 MB livres e permissão de escrita na
 1. Ajuste `'version'` em `config/portal.php` (ex.: `1.3.1`) e escreva as novidades em `CHANGELOG.md`
    (seção `## 1.3.1`).
 2. Faça o commit e envie para a branch principal (`git push`). **Pronto**: com a origem "Automática" ou
-   "Código da branch", os portais já veem a versão nova.
+   "Código da branch", os portais veem a versão nova na próxima conferência (ou em **Verificar agora**).
+   Lembre: se o número em `config/portal.php` não subir, o portal não tem como saber que houve mudança.
 3. Opcional (recomendado quando as bibliotecas mudam): publique uma release com o pacote pronto —
    `bash docs/ferramentas/publicar-versao.sh 1.3.1` gera o pacote com as bibliotecas e o manifesto, cria a
    tag e a release com as novidades. (O GitHub Actions também gera a release ao receber a tag `v1.3.1`,
    quando está ativo na conta.)
 
-Os portais conferem uma vez por dia (ou na hora, em **Verificar agora**).
+Os portais conferem a cada 6 horas (ou na hora, em **Verificar agora**).
+
+## Não apareceu atualização?
+
+Confira nesta ordem (em **Atualizações**, o botão **Verificar agora** mostra a mensagem exata do GitHub):
+
+1. **A versão subiu?** O número em `config/portal.php` da branch principal precisa ser maior que o instalado.
+2. **Repositório certo?** Em **Repositório**, vazio ou `Edton180/Portal-De-Not-cias-`.
+3. **Privado?** O painel mostra "privado" quando o token é aceito. Se ele vencer ou for apagado, aparece a mensagem de token inválido.
+4. **Limite do GitHub?** Sem token, o GitHub limita as consultas da API por IP. O painel lê a versão pelo endereço do código (fora dessa cota), mas, se a mensagem falar em limite, cadastre um token ou tente mais tarde.
+5. **Agendador ativo?** Sem o `schedule:run` no cron, a conferência automática não roda; o botão **Verificar agora** continua funcionando.
+
