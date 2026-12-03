@@ -9,13 +9,16 @@
 @endsection
 @section('actions')
     @if ($post->exists)
-        <a class="btn btn-ghost" href="{{ $post->url() }}" target="_blank" rel="noopener">{{ $post->isVisible() ? 'Ver no site ↗' : 'Pré-visualizar ↗' }}</a>
+        <a class="btn btn-ghost" href="{{ route('admin.posts.preview', $post) }}" target="_blank" rel="noopener" data-preview-link>{{ $post->isVisible() ? 'Ver no site ↗' : 'Pré-visualizar ↗' }}</a>
+        <button type="button" class="btn btn-ghost" data-live-preview data-url="{{ route('admin.posts.preview.live.existing', $post) }}">Pré-visualizar ao vivo</button>
         <button type="button" class="btn btn-ghost" data-copy="{{ route('post.short', $post->id) }}">Copiar link</button>
         <form method="post" action="{{ route('admin.posts.duplicate', $post) }}">@csrf<button class="btn btn-ghost" type="submit">Duplicar</button></form>
+    @else
+        <button type="button" class="btn btn-ghost" data-live-preview data-url="{{ route('admin.posts.preview.live') }}">Pré-visualizar ao vivo</button>
     @endif
 @endsection
 @section('content')
-<form method="post" action="{{ $post->exists ? route('admin.posts.update', $post) : route('admin.posts.store') }}" enctype="multipart/form-data">
+<form id="post-form" method="post" action="{{ $post->exists ? route('admin.posts.update', $post) : route('admin.posts.store') }}" enctype="multipart/form-data">
     @csrf
     @if ($post->exists) @method('PUT') @endif
     <div class="split">
@@ -96,6 +99,7 @@
                         <button class="btn" type="submit" name="action" value="review">Enviar para revisão</button>
                     @endif
                     <button class="btn btn-ghost" type="submit" name="action" value="draft">{{ $post->isVisible() ? 'Tirar do ar (rascunho)' : 'Salvar rascunho' }}</button>
+                    <button class="btn btn-ghost" type="submit" name="action" value="draft" data-save-preview>Salvar rascunho e pré-visualizar</button>
                     @if ($canPublish && $post->exists && $post->status->value !== 'archived')
                         <button class="btn btn-ghost" type="submit" name="action" value="archive">Arquivar</button>
                     @endif
@@ -187,4 +191,14 @@
     @endif
 @endif
 @include('admin.partials.media-modal')
+<div class="modal" data-live-preview-modal hidden>
+    <div class="modal-box" style="max-width:1100px;width:96vw">
+        <div class="modal-head"><strong>Pré-visualização ao vivo</strong><span class="muted small">Não salva nada — feche e continue escrevendo.</span><button type="button" class="modal-close" data-live-preview-close aria-label="Fechar">×</button></div>
+        <div class="modal-body">
+            <p class="muted small" data-live-preview-status>Digite para atualizar a prévia…</p>
+            <iframe data-live-preview-frame title="Pré-visualização da matéria" style="width:100%;height:70vh;border:1px solid var(--bd);border-radius:8px;background:#fff"></iframe>
+        </div>
+    </div>
+</div>
 @endsection
+
