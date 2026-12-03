@@ -281,6 +281,34 @@ return [
             ],
         ],
 
+        'carajas' => [
+            'name' => 'Carajás',
+            'description' => 'Portal regional denso: data e logo no topo, barra de editorias escura, faixa "Em alta" e destaque principal. Inspirado na estrutura de portais regionais de notícias.',
+            'layout' => 'classico',
+            'header' => 'central',
+            'font_heading' => 'condensed',
+            'font_body' => 'sans',
+            'radius' => '3px',
+            'colors' => [
+                'primary' => '#b3121b',
+                'primary_dark' => '#7d0c12',
+                'accent' => '#ffb700',
+                'bg' => '#ffffff',
+                'surface' => '#f3f3f3',
+                'text' => '#161616',
+                'muted' => '#5e5e5e',
+                'border' => '#dedede',
+                'header_bg' => '#ffffff',
+                'header_text' => '#161616',
+                'nav_bg' => '#1c1c1c',
+                'nav_text' => '#ffffff',
+                'footer_bg' => '#161616',
+                'footer_text' => '#c9c9c9',
+                'breaking_bg' => '#ffb700',
+                'breaking_text' => '#161616',
+            ],
+        ],
+
     ],
 
     // Rótulos das cores na tela de personalização.

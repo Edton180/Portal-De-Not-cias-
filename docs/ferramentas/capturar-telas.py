@@ -76,7 +76,7 @@ NOVAS = [
     ('painel/40-nova-fonte.png', '/painel/fontes/nova'),
     ('painel/41-testar-fonte.png', '/painel/fontes/1/testar'),
 ]
-TEMAS = ['aurora', 'gazeta', 'horizonte', 'noturno', 'amazonia', 'arena', 'essencial', 'tribuna']
+TEMAS = ['aurora', 'gazeta', 'horizonte', 'noturno', 'amazonia', 'arena', 'essencial', 'tribuna', 'carajas']
 
 
 def tema(chave):
