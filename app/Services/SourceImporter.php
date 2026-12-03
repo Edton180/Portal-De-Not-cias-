@@ -75,19 +75,21 @@ final class SourceImporter
         return ['items' => $items, 'sample' => $sample, 'error' => null];
     }
 
-    /** Executa a fonte: grava as matérias novas. @return array{created: int, skipped: int, errors: list<string>} */
+    /** Executa a fonte: grava as matérias novas. @return array{created: int, skipped: int, pending: int, errors: list<string>} */
     public function run(ImportSource $source, ?int $max = null): array
     {
         @set_time_limit(0);
         $max ??= $source->max_per_run;
         $created = 0;
         $skipped = 0;
+        $pending = 0;
         $errors = [];
         $this->importer->reset()->options($this->options($source));
         try {
             $items = $this->filter($source, $this->items($source, max(30, $max * 3)));
             // mais antigas primeiro, para a ordem do portal ficar igual à da fonte
             $new = array_values(array_filter($items, fn ($i) => ! Importer::alreadyImported($i['link'])));
+            $pending = max(0, count($new) - $max);
             $new = array_reverse(array_slice($new, 0, $max));
             foreach ($new as $item) {
                 try {
@@ -121,14 +123,14 @@ final class SourceImporter
             'total_imported' => $source->total_imported + $created,
         ])->save();
 
-        return ['created' => $created, 'skipped' => $skipped, 'errors' => $errors];
+        return ['created' => $created, 'skipped' => $skipped, 'pending' => $pending, 'errors' => $errors];
     }
 
     /**
      * Adicionador em massa: uma matéria por link.
      *
      * @param  list<string>  $urls
-     * @param  array<string, mixed>  $options  category_id, user_id, status, download_images, credit_source, keep_date, update_existing
+     * @param  array<string, mixed>  $options  category_id, user_id, status, download_images, credit_source, credit_name, keep_date, update_existing
      * @return list<array{url: string, ok: bool, message: string, post_id?: int}>
      */
     public function bulk(array $urls, array $options): array
@@ -136,34 +138,51 @@ final class SourceImporter
         @set_time_limit(0);
         $out = [];
         foreach ($urls as $url) {
-            $url = trim($url);
-            if (! preg_match('#^https?://#i', $url)) {
-                continue;
-            }
-            if (Importer::alreadyImported($url) && empty($options['update_existing'])) {
-                $out[] = ['url' => $url, 'ok' => false, 'message' => 'já estava no portal'];
-
-                continue;
-            }
-            try {
-                $a = $this->extractor->fromUrl($url);
-                $this->importer->reset()->options($options + ['source_name' => $options['credit_name'] ?? ($a['site_name'] ?? null)]);
-                $post = $this->importer->item([
-                    'title' => $a['title'], 'subtitle' => $a['subtitle'], 'body' => $a['body'], 'image' => $a['image'],
-                    'published_at' => $a['published_at'], 'modified_at' => $a['modified_at'], 'author' => '',
-                    'category' => ! empty($options['category_id']) ? null : ($a['category'] ? [$a['category'], Str::slug($a['category'])] : null),
-                    'tags' => $a['tags'], 'source_url' => $url,
-                ]);
-                $err = $this->importer->report()['errors'][0] ?? 'não gravada';
-                $out[] = $post
-                    ? ['url' => $url, 'ok' => true, 'message' => $a['title'], 'post_id' => $post->id]
-                    : ['url' => $url, 'ok' => false, 'message' => $err];
-            } catch (Throwable $e) {
-                $out[] = ['url' => $url, 'ok' => false, 'message' => Str::limit($e->getMessage(), 150)];
+            $row = $this->bulkOne((string) $url, $options);
+            if ($row !== null) {
+                $out[] = $row;
             }
         }
 
         return $out;
+    }
+
+    /**
+     * Um link do adicionador em massa. Devolve null se o texto não for um endereço http(s).
+     *
+     * Quando o link já foi trazido antes, o resultado traz o post_id da matéria existente (para abrir),
+     * e a matéria só é atualizada se "update_existing" estiver ligado.
+     *
+     * @param  array<string, mixed>  $options
+     * @return array{url: string, ok: bool, message: string, post_id?: int, existing?: bool}|null
+     */
+    public function bulkOne(string $url, array $options): ?array
+    {
+        $url = trim($url);
+        if (! preg_match('#^https?://#i', $url)) {
+            return null;
+        }
+        $existingId = Importer::existingPostId($url);
+        if ($existingId && empty($options['update_existing'])) {
+            return ['url' => $url, 'ok' => false, 'message' => 'já estava no portal', 'post_id' => $existingId, 'existing' => true];
+        }
+        try {
+            $a = $this->extractor->fromUrl($url);
+            $this->importer->reset()->options($options + ['source_name' => $options['credit_name'] ?? ($a['site_name'] ?? null)]);
+            $post = $this->importer->item([
+                'title' => $a['title'], 'subtitle' => $a['subtitle'], 'body' => $a['body'], 'image' => $a['image'],
+                'published_at' => $a['published_at'], 'modified_at' => $a['modified_at'], 'author' => '',
+                'category' => ! empty($options['category_id']) ? null : ($a['category'] ? [$a['category'], Str::slug($a['category'])] : null),
+                'tags' => $a['tags'], 'source_url' => $url,
+            ]);
+            $err = $this->importer->report()['errors'][0] ?? 'não gravada';
+
+            return $post
+                ? ['url' => $url, 'ok' => true, 'message' => $a['title'], 'post_id' => $post->id]
+                : ['url' => $url, 'ok' => false, 'message' => $err];
+        } catch (Throwable $e) {
+            return ['url' => $url, 'ok' => false, 'message' => Str::limit($e->getMessage(), 150)];
+        }
     }
 
     /** Roda todas as fontes ativas cujo intervalo venceu (chamado pelo agendador). @return array<string, int> */

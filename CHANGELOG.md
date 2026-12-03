@@ -2,6 +2,16 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.4.0 — dezembro de 2026
+
+**Importação, fontes automáticas e manual do sistema**
+- Adicionar em massa: cada link é processado separadamente, com barra de progresso e resultado por link.
+  Quem já foi trazido antes aparece como "já estava no portal", com link para a matéria existente.
+- Fontes automáticas: o botão **Buscar agora** trabalha em etapas de 5 matérias, sem estourar o tempo do navegador,
+  e mostra o andamento até terminar.
+- Importação de arquivo explica o que significa "puladas" (já existiam ou não têm título).
+- Novo **Manual do sistema** na barra lateral (Painel): explica cada tela, botão e configuração, com busca e opção de imprimir.
+
 ## 1.3.2 — dezembro de 2026
 
 **Atualização pelo terminal e detecção de versões**

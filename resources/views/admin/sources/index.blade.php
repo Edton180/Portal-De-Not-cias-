@@ -1,7 +1,40 @@
 @extends('admin.layouts.app')
 @section('title', 'Fontes automáticas')
 @section('subtitle', 'Sites de onde o portal traz matérias sozinho, de tempos em tempos: feed RSS/Atom, site em WordPress ou mapa do site. A mesma matéria nunca entra duas vezes.')
-@section('actions')<a class="btn" href="{{ route('admin.sources.create') }}">+ Nova fonte</a>@endsection
+@section('actions')<a class="btn" href="{{ route('admin.sources.create') }}">+ Nova fonte</a><script>
+(() => {
+    const token = document.querySelector('meta[name="csrf-token"]').content;
+    const MAX_ROUNDS = 40;
+    document.querySelectorAll('[data-step-run]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const out = btn.parentElement.querySelector('[data-step-status]');
+            const all = document.querySelectorAll('[data-step-run]');
+            all.forEach((b) => (b.disabled = true));
+            let total = 0;
+            let errors = [];
+            try {
+                for (let round = 1; round <= MAX_ROUNDS; round++) {
+                    out.textContent = `Buscando… ${total} nova(s) até agora`;
+                    const res = await fetch(btn.dataset.stepRun, { method: 'POST', headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' } });
+                    if (!res.ok) { throw new Error('O servidor respondeu com erro ' + res.status + '. Tente de novo em instantes.'); }
+                    const r = await res.json();
+                    total += r.created;
+                    errors = errors.concat(r.errors || []);
+                    // para quando não há mais nada a trazer ou quando uma etapa não trouxe nada
+                    if (r.pending <= 0 || r.created === 0) { break; }
+                }
+                out.textContent = total ? `${total} matéria(s) nova(s) trazida(s).` : 'Nenhuma matéria nova.';
+                if (errors.length) { out.textContent += ` ${errors.length} aviso(s): ${errors[0]}`; }
+                setTimeout(() => window.location.reload(), 1500);
+            } catch (e) {
+                out.textContent = e.message;
+                all.forEach((b) => (b.disabled = false));
+            }
+        });
+    });
+})();
+</script>
+@endsection
 @section('content')
 @if (session('import_errors'))
     <div class="alert warn"><strong>Avisos:</strong><ul>@foreach (session('import_errors') as $e)<li>{{ $e }}</li>@endforeach</ul></div>
@@ -23,7 +56,8 @@
             <td class="hide-sm small">{{ $s->last_run_at ? $s->last_run_at->timezone(config('app.timezone'))->format('d/m H:i') : 'nunca' }}<br><span class="muted">{{ \Illuminate\Support\Str::limit((string) $s->last_status, 70) }}</span></td>
             <td><a href="{{ route('admin.posts.index', ['fonte' => $s->id]) }}">{{ number_format(max($s->posts_count, $s->total_imported), 0, ',', '.') }}</a></td>
             <td class="actions nowrap">
-                <form method="post" action="{{ route('admin.sources.run', $s) }}" style="display:inline">@csrf<button class="btn btn-xs">Buscar agora</button></form>
+                <button type="button" class="btn btn-xs" data-step-run="{{ route('admin.sources.run.step', $s) }}" data-source="{{ $s->name }}">Buscar agora</button>
+                <span class="small muted" data-step-status></span>
                 <form method="post" action="{{ route('admin.sources.toggle', $s) }}" style="display:inline">@csrf<button class="btn btn-xs btn-ghost">{{ $s->is_active ? 'Pausar' : 'Ligar' }}</button></form>
             </td>
         </tr>
@@ -40,4 +74,37 @@
         <li><b>Mapa do site</b>: <code>/sitemap.xml</code> ou <code>/sitemap-news.xml</code>. Para sites sem feed; cada página é aberta e o texto é extraído.</li>
     </ul>
 </div>
+<script>
+(() => {
+    const token = document.querySelector('meta[name="csrf-token"]').content;
+    const MAX_ROUNDS = 40;
+    document.querySelectorAll('[data-step-run]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const out = btn.parentElement.querySelector('[data-step-status]');
+            const all = document.querySelectorAll('[data-step-run]');
+            all.forEach((b) => (b.disabled = true));
+            let total = 0;
+            let errors = [];
+            try {
+                for (let round = 1; round <= MAX_ROUNDS; round++) {
+                    out.textContent = `Buscando… ${total} nova(s) até agora`;
+                    const res = await fetch(btn.dataset.stepRun, { method: 'POST', headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' } });
+                    if (!res.ok) { throw new Error('O servidor respondeu com erro ' + res.status + '. Tente de novo em instantes.'); }
+                    const r = await res.json();
+                    total += r.created;
+                    errors = errors.concat(r.errors || []);
+                    // para quando não há mais nada a trazer ou quando uma etapa não trouxe nada
+                    if (r.pending <= 0 || r.created === 0) { break; }
+                }
+                out.textContent = total ? `${total} matéria(s) nova(s) trazida(s).` : 'Nenhuma matéria nova.';
+                if (errors.length) { out.textContent += ` ${errors.length} aviso(s): ${errors[0]}`; }
+                setTimeout(() => window.location.reload(), 1500);
+            } catch (e) {
+                out.textContent = e.message;
+                all.forEach((b) => (b.disabled = false));
+            }
+        });
+    });
+})();
+</script>
 @endsection

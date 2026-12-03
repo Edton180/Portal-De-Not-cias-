@@ -1,5 +1,8 @@
 # Manual do painel
 
+> **Novidade 1.4.0:** o manual completo, tela por tela, fica dentro do painel, no item **Manual do sistema** da barra lateral (Painel). Este arquivo é a versão resumida para leitura fora do sistema.
+
+
 Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
 
 Este manual percorre a barra lateral do painel, item por item, na ordem em que aparece. Cada item tem uma
