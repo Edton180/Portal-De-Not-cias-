@@ -399,6 +399,84 @@
     }
     window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   });
+
+  // ---------- pré-visualização ao vivo da matéria (Passo B) ----------
+  // Abre a matéria como ela ficará no site (mesma view, mesmo tema) e
+  // atualiza ~800 ms depois de parar de digitar, sem salvar nada.
+  var liveBtn = $('[data-live-preview]');
+  var liveModal = $('[data-live-preview-modal]');
+  var liveFrame = liveModal ? $('[data-live-preview-frame]', liveModal) : null;
+  var liveStatus = liveModal ? $('[data-live-preview-status]', liveModal) : null;
+  var postForm = document.getElementById('post-form');
+  var liveTimer = null;
+  var liveSeq = 0;
+  var liveUploading = false;
+  var collectPreview = function () {
+    var fd = new FormData(postForm);
+    fd.delete('_method'); // o formulário de edição envia PUT; a prévia é POST
+    var ta = $('textarea[data-editor]', postForm);
+    if (ta) fd.set('body', ta.value);
+    return fd;
+  };
+  var uploadCoverForPreview = function (file, done) {
+    if (!modal) { liveUploading = false; return; }
+    var fd = new FormData();
+    fd.append('files[]', file);
+    fetch(modal.getAttribute('data-url'), { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, body: fd })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'Não foi possível enviar a capa.'); return j; }); })
+      .then(done)
+      .catch(function (err) { liveUploading = false; if (liveStatus) liveStatus.textContent = err.message; flash(err.message, true); });
+  };
+  var doLivePreview = function () {
+    if (!postForm || !liveFrame || !liveBtn) return;
+    var coverInput = $('input[type=file][name=cover]', postForm);
+    var file = coverInput && coverInput.files && coverInput.files[0];
+    // capa escolhida no computador e ainda não enviada: sobe para a
+    // biblioteca primeiro, para aparecer na prévia com o caminho real
+    if (file && !liveUploading) {
+      liveUploading = true;
+      if (liveStatus) liveStatus.textContent = 'Enviando a capa para pré-visualizar…';
+      uploadCoverForPreview(file, function (m) {
+        liveUploading = false;
+        var hidden = $('input[name=cover_path]', postForm);
+        if (hidden) hidden.value = m.path;
+        var img = document.getElementById('cover-preview');
+        if (img) { img.src = m.url; img.classList.remove('hidden'); }
+        if (coverInput) coverInput.value = '';
+        doLivePreview();
+      });
+      return;
+    }
+    var seq = ++liveSeq;
+    if (liveStatus) liveStatus.textContent = 'Atualizando prévia…';
+    fetch(liveBtn.getAttribute('data-url'), { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, body: collectPreview(), credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw new Error('Não foi possível gerar a prévia (' + r.status + ').'); return r.text(); })
+      .then(function (html) { if (seq !== liveSeq) return; liveFrame.srcdoc = html; if (liveStatus) liveStatus.textContent = 'Prévia atualizada. Nada foi salvo.'; })
+      .catch(function (err) { if (liveStatus) liveStatus.textContent = err.message; });
+  };
+  var scheduleLivePreview = function () { clearTimeout(liveTimer); liveTimer = setTimeout(doLivePreview, 800); };
+  if (liveBtn && liveModal && postForm) {
+    liveBtn.addEventListener('click', function () { liveModal.hidden = false; doLivePreview(); });
+    $('[data-live-preview-close]', liveModal).addEventListener('click', function () { liveModal.hidden = true; });
+    liveModal.addEventListener('click', function (e) { if (e.target === liveModal) liveModal.hidden = true; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') liveModal.hidden = true; });
+    postForm.addEventListener('input', function () { if (!liveModal.hidden) scheduleLivePreview(); });
+    postForm.addEventListener('change', function () { if (!liveModal.hidden) scheduleLivePreview(); });
+  }
+
+  // ---------- salvar rascunho e pré-visualizar (Passo A) ----------
+  // O envio é normal (POST + redirect). Depois do redirect, se o salvamento
+  // deu certo (alerta de sucesso na página), a prévia salva abre em nova aba.
+  $$('[data-save-preview]').forEach(function (b) {
+    b.addEventListener('click', function () { try { sessionStorage.setItem('portal-preview-after-save', '1'); } catch (e) {} });
+  });
+  try {
+    if (sessionStorage.getItem('portal-preview-after-save') === '1') {
+      sessionStorage.removeItem('portal-preview-after-save');
+      var previewLink = document.querySelector('[data-preview-link]');
+      if (document.querySelector('.alert.ok') && previewLink) window.open(previewLink.getAttribute('href'), '_blank');
+    }
+  } catch (e) {}
 })();
 
 /* Portal de Notícias · Backups e monitoramento */
@@ -438,3 +516,4 @@
     }, 30000);
   }
 })();
+

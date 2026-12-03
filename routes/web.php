@@ -56,6 +56,11 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
         Route::post('noticias/{post}/duplicar', [Admin\PostController::class, 'duplicate'])->name('posts.duplicate');
         Route::post('noticias/{post}/revisoes/{revision}/restaurar', [Admin\PostController::class, 'restoreRevision'])->name('posts.revisions.restore');
         Route::post('noticias/{post}/ao-vivo', [Admin\LiveUpdateController::class, 'store'])->name('posts.live.store');
+        // Pré-visualização (Passos A e B): entrada própria do painel (redireciona
+        // para a página pública) e renderização ao vivo a partir do formulário.
+        Route::get('noticias/{post}/previa', [Admin\PostController::class, 'preview'])->name('posts.preview');
+        Route::post('noticias/preview', [Admin\PostController::class, 'renderPreview'])->name('posts.preview.live');
+        Route::post('noticias/{post}/preview', [Admin\PostController::class, 'renderPreview'])->name('posts.preview.live.existing');
         Route::delete('ao-vivo/{liveUpdate}', [Admin\LiveUpdateController::class, 'destroy'])->name('live.destroy');
         Route::post('ao-vivo/{liveUpdate}/fixar', [Admin\LiveUpdateController::class, 'pin'])->name('live.pin');
         Route::resource('noticias', Admin\PostController::class)->except('show')->parameters(['noticias' => 'post'])->names('posts');
@@ -246,3 +251,4 @@ Route::get('{category}', [Site\ListController::class, 'category'])->where('categ
 Route::get('{category}/{slug}', [Site\PostController::class, 'show'])->where(['category' => '[a-z0-9\-]+', 'slug' => '[a-z0-9\-]+'])->name('post.show');
 Route::get('{category}/{slug}/atualizacoes', [Site\PostController::class, 'liveUpdates'])->where(['category' => '[a-z0-9\-]+', 'slug' => '[a-z0-9\-]+'])->name('post.live');
 Route::post('{category}/{slug}/comentar', [Site\PostController::class, 'comment'])->middleware('throttle:comments')->where(['category' => '[a-z0-9\-]+', 'slug' => '[a-z0-9\-]+'])->name('post.comment');
+

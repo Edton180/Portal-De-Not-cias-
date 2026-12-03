@@ -20,15 +20,20 @@ use App\Models\Post;
 use App\Models\PostRevision;
 use App\Models\Tag;
 use App\Models\User;
+use App\Services\AdService;
+use App\Services\ContentRenderer;
 use App\Services\EmbedThumbnails;
 use App\Services\MediaService;
+use App\Services\NewsFeed;
 use App\Support\Embed;
 use App\Support\HtmlSanitizer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -120,6 +125,174 @@ class PostController extends Controller
         $this->authorize('update', $post);
 
         return $this->save($request, $post, $media);
+    }
+
+    /**
+     * Prévia salva (Passo A): entrada própria do painel, que só redireciona
+     * para a página pública da matéria. O acesso continua sendo decidido
+     * em Site\PostController@find() (logado + PostPolicy@update, senão 404).
+     */
+    public function preview(Post $post): RedirectResponse
+    {
+        $this->authorize('update', $post);
+
+        return redirect()->to($post->url());
+    }
+
+    /**
+     * Prévia ao vivo (Passo B): renderiza a matéria com os dados do formulário,
+     * sem salvar nada. Usa a mesma view do site (site.post) e o mesmo
+     * ContentRenderer da página pública, com anúncios desligados e sem contar
+     * leitura. Nunca grava no banco, não cria revisão nem log de atividade.
+     */
+    public function renderPreview(Request $request, ?Post $post = null, AdService $ads, ContentRenderer $renderer, NewsFeed $feed): Response
+    {
+        $user = $request->user();
+        if ($post) {
+            $this->authorize('update', $post);
+        } else {
+            abort_unless($user->hasPermission('posts.create'), 403);
+        }
+
+        $data = $this->previewData($request);
+        $preview = $this->buildPreviewPost($request, $post, $data);
+
+        $ads->disableForPage();
+
+        $html = view('site.post', [
+            'post' => $preview,
+            'body' => $renderer->render($preview, null),
+            'related' => collect(),
+            'comments' => collect(),
+            'liveUpdates' => collect(),
+            'mostRead' => $feed->mostRead(5),
+            'isPreview' => true,
+        ])->render();
+
+        return response($html)
+            ->header('X-Robots-Tag', 'noindex, nofollow')
+            ->header('Cache-Control', 'no-store, private');
+    }
+
+    /**
+     * Validação da prévia ao vivo: os mesmos limites do save(), mas sem
+     * exigir título, editoria ou ação — quem está digitando ainda não
+     * terminou de preencher. O corpo passa pela mesma sanitização.
+     */
+    private function previewData(Request $request): array
+    {
+        return $request->validate([
+            'type' => ['nullable', Rule::enum(PostType::class)],
+            'title' => ['nullable', 'string', 'max:220'],
+            'subtitle' => ['nullable', 'string', 'max:400'],
+            'kicker' => ['nullable', 'string', 'max:60'],
+            'slug' => ['nullable', 'string', 'max:200', 'regex:/^[a-z0-9\-]+$/'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+            'body' => ['nullable', 'string', 'max:2000000'],
+            'excerpt' => ['nullable', 'string', 'max:600'],
+            'tags' => ['nullable', 'string', 'max:500'],
+            'cover_path' => ['nullable', 'string', 'max:255'],
+            'remove_cover' => ['nullable', 'boolean'],
+            'cover_caption' => ['nullable', 'string', 'max:300'],
+            'cover_credit' => ['nullable', 'string', 'max:150'],
+            'video_url' => ['nullable', 'string', 'max:255'],
+            'video_link_out' => ['nullable', 'boolean'],
+            'location' => ['nullable', 'string', 'max:120'],
+            'source_name' => ['nullable', 'string', 'max:150'],
+            'source_url' => ['nullable', 'string', 'max:1000'],
+            'seo_title' => ['nullable', 'string', 'max:120'],
+            'seo_description' => ['nullable', 'string', 'max:300'],
+            'sponsor_name' => ['nullable', 'string', 'max:150'],
+            'published_at' => ['nullable', 'date'],
+            'breaking_hours' => ['nullable', 'integer', 'min:0', 'max:720'],
+            'user_id' => ['nullable', 'exists:users,id'],
+        ]);
+    }
+
+    /**
+     * Monta a matéria da prévia sem persistir: parte do rascunho salvo
+     * (quando existe) ou de uma matéria nova em branco, e aplica os dados
+     * do formulário com a mesma sanitização do save().
+     */
+    private function buildPreviewPost(Request $request, ?Post $post, array $data): Post
+    {
+        $user = $request->user();
+        $canPublish = $user->hasPermission('posts.publish');
+
+        $preview = $post ? $post->replicate() : new Post([
+            'type' => PostType::tryFrom((string) ($data['type'] ?? ''))?->value ?? ($user->role->value === 'columnist' ? 'opinion' : 'news'),
+            'status' => PostStatus::Draft->value,
+            'allow_comments' => true,
+            'user_id' => $user->id,
+        ]);
+        if ($post) {
+            $preview->id = $post->id; // só para montar links (voltar a editar); não é salvo
+        }
+
+        $body = app(EmbedThumbnails::class)->fill(HtmlSanitizer::clean($data['body'] ?? ''));
+        $preview->fill([
+            'type' => PostType::tryFrom((string) ($data['type'] ?? ''))?->value ?? $preview->type->value,
+            'title' => trim((string) ($data['title'] ?? $preview->title ?? '')),
+            'subtitle' => $data['subtitle'] ?? null,
+            'kicker' => $data['kicker'] ?? null,
+            'category_id' => $data['category_id'] ?? $preview->category_id,
+            'body' => $body,
+            'excerpt' => $data['excerpt'] ?? null,
+            'cover_caption' => $data['cover_caption'] ?? null,
+            'cover_credit' => $data['cover_credit'] ?? null,
+            'video_url' => ($data['video_url'] ?? null) && Embed::supports($data['video_url']) ? $data['video_url'] : null,
+            'video_link_out' => $request->boolean('video_link_out'),
+            'location' => $data['location'] ?? null,
+            'source_name' => $data['source_name'] ?? null,
+            'source_url' => $data['source_url'] ?? null,
+            'seo_title' => $data['seo_title'] ?? null,
+            'seo_description' => $data['seo_description'] ?? null,
+            'allow_comments' => $request->boolean('allow_comments', true),
+            'reading_time' => Post::readingTime($body),
+        ]);
+        $preview->slug = Post::uniqueSlug(($data['slug'] ?? null) ?: ($preview->title ?: 'notícia'), $post?->id);
+
+        // destaque, urgente, patrocínio, anúncios e autor: só quem publica decide
+        if ($canPublish) {
+            $preview->fill([
+                'is_headline' => $request->boolean('is_headline'),
+                'is_featured' => $request->boolean('is_featured'),
+                'is_breaking' => $request->boolean('is_breaking'),
+                'is_sponsored' => $request->boolean('is_sponsored'),
+                'sponsor_name' => $data['sponsor_name'] ?? null,
+                'hide_ads' => $request->boolean('hide_ads'),
+            ]);
+            $hours = (int) ($data['breaking_hours'] ?? 0);
+            $preview->breaking_until = $preview->is_breaking && $hours > 0 ? now()->addHours($hours) : null;
+            if (! empty($data['user_id'])) {
+                $preview->user_id = (int) $data['user_id'];
+            }
+        }
+
+        if ($request->boolean('remove_cover')) {
+            $preview->cover_path = null;
+        } elseif (! empty($data['cover_path']) && is_file(public_path('uploads/'.ltrim($data['cover_path'], '/'))) && ! str_contains($data['cover_path'], '..')) {
+            $preview->cover_path = ltrim($data['cover_path'], '/');
+        }
+        // matéria de vídeo sem foto de capa: usa a imagem do vídeo
+        if (! $preview->cover_path && $preview->video_url) {
+            $preview->cover_path = app(EmbedThumbnails::class)->thumbFor($preview->video_url);
+        }
+
+        if (! empty($data['published_at'])) {
+            $preview->published_at = Carbon::parse($data['published_at'], config('app.timezone'));
+        } elseif (! $preview->published_at) {
+            $preview->published_at = now();
+        }
+        $preview->show_updated = $request->boolean('show_updated', true);
+
+        $preview->setRelation('category', $preview->category_id ? Category::find($preview->category_id) : null);
+        $preview->setRelation('author', User::find($preview->user_id) ?? $user);
+        $preview->setRelation('tags', collect(array_filter(array_map('trim', explode(',', (string) ($data['tags'] ?? '')))))
+            ->map(fn (string $name) => new Tag(['name' => mb_substr($name, 0, 60), 'slug' => Str::slug($name)]))
+            ->values());
+
+        return $preview;
     }
 
     public function destroy(Request $request, Post $post): RedirectResponse
@@ -386,3 +559,4 @@ class PostController extends Controller
         }
     }
 }
+
