@@ -9,14 +9,17 @@
 @if (! $post->isVisible())@section('noindex', '1')@endif
 
 @section('meta')
-    <meta property="article:published_time" content="{{ $post->published_at?->toIso8601String() }}">
-    @if ($post->displayModifiedAt())<meta property="article:modified_time" content="{{ $post->displayModifiedAt()->toIso8601String() }}">@endif
-    @if ($post->author)<meta name="author" content="{{ $post->author->name }}">@endif
-    @if ($post->category)<meta property="article:section" content="{{ $post->category->name }}">@endif
-    @foreach ($post->tags as $tag)<meta property="article:tag" content="{{ $tag->name }}">@endforeach
+    @if (empty($isPreview ?? false))
+        <meta property="article:published_time" content="{{ $post->published_at?->toIso8601String() }}">
+        @if ($post->displayModifiedAt())<meta property="article:modified_time" content="{{ $post->displayModifiedAt()->toIso8601String() }}">@endif
+        @if ($post->author)<meta name="author" content="{{ $post->author->name }}">@endif
+        @if ($post->category)<meta property="article:section" content="{{ $post->category->name }}">@endif
+        @foreach ($post->tags as $tag)<meta property="article:tag" content="{{ $tag->name }}">@endforeach
+    @endif
 @endsection
 
 @section('jsonld')
+@if (empty($isPreview ?? false))
 @php
     $ld = array_filter([
         '@context' => 'https://schema.org',
@@ -52,15 +55,18 @@
     'contentUrl' => 'https://www.youtube.com/watch?v='.$post->youtubeId(),
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endif
+@endif
 @endsection
 
 @section('content')
 @php($adCtx = ['category_id' => $post->category_id, 'post_id' => $post->id])
 <div class="wrap with-side post-wrap" @if ($post->category?->color) style="--cat: {{ $post->category->color }}" @endif>
     <article class="post" data-reading-progress>
-        @unless ($post->isVisible())
+        @if (! empty($isPreview ?? false))
+            <div class="preview-bar">Prévia não salva: o que você está digitando ainda não foi publicado — nada aqui foi salvo, contado ou enviado ao Google.@if ($post->id) <a href="{{ route('admin.posts.edit', $post->id) }}">Voltar a editar</a>@endif</div>
+        @elseif (! $post->isVisible())
             <div class="preview-bar">Pré-visualização: esta notícia está como <strong>{{ $post->statusLabel() }}</strong> e só você (logado no painel) consegue vê-la. <a href="{{ route('admin.posts.edit', $post) }}">Editar</a></div>
-        @endunless
+        @endif
         <nav class="crumbs" aria-label="Você está em">
             <a href="{{ route('home') }}">Início</a>
             @if ($post->category?->parent)<span>›</span><a href="{{ $post->category->parent->url() }}">{{ $post->category->parent->name }}</a>@endif
@@ -89,7 +95,7 @@
                     <span>· @include('site.partials.icon', ['n' => 'clock', 'size' => 14]) {{ $post->reading_time }} min de leitura</span>
                 </div>
             </div>
-            @if (setting('post.share_buttons', true))@include('site.partials.share')@endif
+            @if (empty($isPreview ?? false) && setting('post.share_buttons', true))@include('site.partials.share')@endif
         </header>
 
         @if ($post->video_url && $post->video_link_out && in_array(\App\Support\Embed::provider($post->video_url), \App\Support\Embed::LINKABLE, true))
@@ -114,7 +120,7 @@
 
         <div class="post-body richtext">{!! $body !!}</div>
 
-        @if ($post->type->value === 'live')
+        @if (empty($isPreview ?? false) && $post->type->value === 'live')
             <section class="live" data-live data-endpoint="{{ route('post.live', [$post->category?->slug ?? 'noticias', $post->slug]) }}" data-last="{{ (int) $liveUpdates->max('id') }}">
                 <header class="live-head"><h2>Atualizações</h2><span class="live-note">A página se atualiza sozinha a cada 30 segundos.</span></header>
                 <div class="live-list" data-live-list>
@@ -131,7 +137,7 @@
             <div class="post-tags"><span>Assuntos:</span>@foreach ($post->tags as $tag)<a href="{{ $tag->url() }}">{{ $tag->name }}</a>@endforeach</div>
         @endif
 
-        @if (setting('post.share_buttons', true))@include('site.partials.share')@endif
+        @if (empty($isPreview ?? false) && setting('post.share_buttons', true))@include('site.partials.share')@endif
 
         @unless ($post->hide_ads)@ad('article_after', $adCtx)@endunless
 
@@ -153,7 +159,7 @@
             </section>
         @endif
 
-        @if ($post->allow_comments && setting('comments.mode') === 'native')
+        @if (empty($isPreview ?? false) && $post->allow_comments && setting('comments.mode') === 'native')
             @include('site.partials.comments')
         @endif
     </article>
@@ -161,3 +167,4 @@
     @include('site.partials.sidebar', ['mostRead' => $mostRead, 'context' => $adCtx])
 </div>
 @endsection
+
