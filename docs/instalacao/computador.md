@@ -80,3 +80,15 @@ Entre em <http://127.0.0.1:8000/entrar> com `admin@admin.com` / `admin12345`.
 | "could not find driver" | Falta `extension=pdo_sqlite` (ou `pdo_mysql`) no `php.ini`. |
 | Imagens não são reduzidas | Falta `extension=gd` no `php.ini`. |
 | Porta 8000 ocupada | `PORTA=9000 bash instalar.sh --local`. |
+
+## Atualizar para uma nova versão
+
+No Terminal, dentro da pasta do portal (no Windows, pelo Terminal do Laragon):
+
+```bash
+php artisan portal:atualizar --verificar   # só confere
+php artisan portal:atualizar               # mostra o que muda e pergunta antes de trocar
+```
+
+Ou pelo painel, em **Administração › Atualizações**. O guia completo está em [atualizacoes.md](../atualizacoes.md).
+

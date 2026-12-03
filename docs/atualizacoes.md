@@ -79,15 +79,41 @@ pronto da release — nada é alterado.
 Sem acesso ao GitHub (servidor sem internet ou bloqueado)? Use **Atualizar com um pacote**: envie o
 `portal-de-noticias.zip` da versão nova; ele passa pela mesma conferência.
 
-## Pela linha de comando
+## Atualizar pelo terminal (todos os tipos de instalação)
 
-```bash
-php artisan portal:atualizar --verificar                 # só confere
-php artisan portal:atualizar                             # baixa, mostra o que muda e pergunta
-php artisan portal:atualizar --sim                       # sem perguntas
-php artisan portal:atualizar --arquivo=portal-de-noticias.zip
-sudo bash instalar.sh --atualizar                        # VPS: atualiza e acerta as permissões
-```
+Pelo terminal, a atualização faz a mesma coisa que o painel: confere a versão, baixa só o que mudou, guarda
+backup do banco e dos arquivos antes de trocar e roda as migrações. Use a opção que bate com a sua instalação.
+
+| Instalação | Onde rodar | Comando para conferir | Comando para atualizar |
+|---|---|---|---|
+| **VPS (Ubuntu)** | Terminal da VPS, como root | `sudo -u www-data php /var/www/portal/artisan portal:atualizar --verificar` | `cd /root && sudo bash instalar.sh --atualizar` |
+| **Hospedagem cPanel** | Terminal do cPanel, na pasta do site | `cd ~/public_html && php artisan portal:atualizar --verificar` | `cd ~/public_html && php artisan portal:atualizar --sim` |
+| **Computador (Linux ou macOS)** | Terminal, na pasta do portal | `php artisan portal:atualizar --verificar` | `php artisan portal:atualizar` |
+| **Computador (Windows, Laragon)** | Terminal do Laragon, na pasta do portal | `php artisan portal:atualizar --verificar` | `php artisan portal:atualizar` |
+
+**O que cada opção faz**
+
+- `--verificar`: só confere se há versão nova (mostra a versão instalada, a publicada e as novidades). Não altera nada.
+- Sem opções: mostra o que vai mudar e pede confirmação.
+- `--sim`: atualiza sem perguntas (use no cron, no cPanel ou em scripts).
+- `--arquivo=caminho/portal-de-noticias.zip`: usa um pacote baixado à mão, para quando o servidor não
+  acessa o GitHub. Ex.: `php artisan portal:atualizar --arquivo=/home/CONTA/portal-de-noticias.zip --sim`.
+
+**VPS:** o `instalar.sh --atualizar` baixa o código novo (ou usa o atualizador do sistema), acerta as
+permissões e liga a renovação do certificado se ela faltar. Se o repositório for privado e o instalador
+pedir o token, cole o token de acesso (`github_pat_...`). Não rode `php artisan portal:atualizar` como root
+direto, porque os arquivos de cache ficariam com dono errado (o `instalar.sh` ajusta isso no fim). A conferência
+acima roda como `www-data`, sem alterar nada.
+
+**cPanel:** se o `php` do Terminal for antigo, use o caminho completo, por exemplo
+`/opt/cpanel/ea-php83/root/usr/bin/php artisan portal:atualizar --sim`. Se a hospedagem bloquear o acesso
+ao GitHub, envie o ZIP da versão nova pelo Gerenciador de Arquivos e rode com `--arquivo=`.
+
+**Repositório privado:** o comando usa o token cadastrado no painel (em **Atualizações**, bloco **Origem das versões**) ou o
+`UPDATE_TOKEN=` do `.env`.
+
+**Desfazer:** a volta para a versão anterior é feita pelo painel (aba **Histórico** em **Atualizações**, botão
+**Desfazer**). O terminal não tem comando de desfazer.
 
 ## Requisitos por tipo de instalação
 
