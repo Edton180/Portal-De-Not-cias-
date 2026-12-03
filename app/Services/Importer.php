@@ -235,6 +235,17 @@ final class Importer
         return $sourceUrl !== '' && Post::withTrashed()->where('source_url', self::normalizeUrl($sourceUrl))->exists();
     }
 
+    /** Matéria já trazida por este link (inclusive na lixeira), para abrir a existente. */
+    public static function existingPostId(string $sourceUrl): ?int
+    {
+        if ($sourceUrl === '') {
+            return null;
+        }
+        $id = Post::withTrashed()->where('source_url', self::normalizeUrl($sourceUrl))->value('id');
+
+        return $id ? (int) $id : null;
+    }
+
     public static function normalizeUrl(string $url): string
     {
         $url = trim($url);

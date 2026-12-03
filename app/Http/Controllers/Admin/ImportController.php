@@ -61,7 +61,9 @@ class ImportController extends Controller
         };
         ActivityLog::record('import', "Importou matérias ({$data['source']}): {$report['created']} novas, {$report['updated']} atualizadas, {$report['skipped']} puladas");
 
-        return back()->with('success', "Importação concluída: {$report['created']} matéria(s) nova(s), {$report['updated']} atualizada(s), {$report['skipped']} pulada(s), {$report['images']} imagem(ns) baixada(s).")
+        $explain = $report['skipped'] ? ' Puladas = matérias que já estavam no portal (mesmo endereço ou mesmo nome de arquivo) ou sem título. Marque "Atualizar as que já existem" para sobrescrevê-las.' : '';
+
+        return back()->with('success', "Importação concluída: {$report['created']} matéria(s) nova(s), {$report['updated']} atualizada(s), {$report['skipped']} pulada(s), {$report['images']} imagem(ns) baixada(s).".$explain)
             ->with('import_errors', array_slice($report['errors'], 0, 50));
     }
 }

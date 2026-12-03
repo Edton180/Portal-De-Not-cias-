@@ -45,6 +45,7 @@ Route::post('sair', [LoginController::class, 'logout'])->middleware('auth')->nam
 |--------------------------------------------------------------------------
 */
 Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(function () {
+        Route::get('manual', [Admin\ManualController::class, 'index'])->name('manual.index');
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('perfil', [Admin\ProfileController::class, 'edit'])->name('profile.edit');
@@ -84,9 +85,11 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
         Route::delete('fontes/{source}', [Admin\SourceController::class, 'destroy'])->name('sources.destroy');
         Route::get('fontes/{source}/testar', [Admin\SourceController::class, 'test'])->name('sources.test');
         Route::post('fontes/{source}/buscar', [Admin\SourceController::class, 'run'])->middleware('throttle:20,1')->name('sources.run');
+        Route::post('fontes/{source}/buscar-passo', [Admin\SourceController::class, 'runStep'])->middleware('throttle:120,1')->name('sources.run.step');
         Route::post('fontes/{source}/ligar', [Admin\SourceController::class, 'toggle'])->name('sources.toggle');
         Route::get('adicionar-em-massa', [Admin\BulkImportController::class, 'index'])->name('bulk.index');
         Route::post('adicionar-em-massa', [Admin\BulkImportController::class, 'store'])->middleware('throttle:10,1')->name('bulk.store');
+        Route::post('adicionar-em-massa/um', [Admin\BulkImportController::class, 'one'])->middleware('throttle:120,1')->name('bulk.one');
     });
 
     Route::middleware('can.do:categories.manage')->group(function () {

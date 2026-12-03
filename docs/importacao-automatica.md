@@ -44,7 +44,7 @@ ficar — sem gravar nada.
 
 ![Testar fonte](screenshots/painel/41-testar-fonte.png)
 
-**Buscar agora** roda a fonte na hora. A coluna **Trazidas** leva à lista das matérias daquela fonte.
+**Buscar agora** roda a fonte na hora, em etapas de 5 matérias com o andamento na tela. A coluna **Trazidas** leva à lista das matérias daquela fonte.
 
 ## Adicionar em massa
 

@@ -19,6 +19,7 @@ use App\Models\User;
 use App\Services\SourceImporter;
 use App\Support\ServerMonitor;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -85,6 +86,26 @@ class SourceController extends Controller
         $msg = $r['created'] ? "{$r['created']} matéria(s) nova(s) trazida(s) de {$source->name}." : "Nenhuma matéria nova em {$source->name}.";
 
         return back()->with('success', $msg)->with('import_errors', array_slice($r['errors'], 0, 20));
+    }
+
+    /**
+     * "Buscar agora" em etapas: traz no máximo 5 matérias por pedido. O navegador repete o pedido até acabar
+     * (pending = 0) ou até uma etapa não trazer nada, sem estourar o tempo máximo do servidor.
+     */
+    public function runStep(ImportSource $source, SourceImporter $importer): JsonResponse
+    {
+        $r = $importer->run($source, min(5, $source->max_per_run));
+        if ($r['created'] > 0) {
+            ActivityLog::record('import', "Buscou na fonte {$source->name}: {$r['created']} nova(s)");
+        }
+
+        return response()->json([
+            'created' => $r['created'],
+            'skipped' => $r['skipped'],
+            'pending' => $r['pending'],
+            'errors' => array_slice($r['errors'], 0, 10),
+            'status' => (string) $source->fresh()->last_status,
+        ]);
     }
 
     public function toggle(ImportSource $source): RedirectResponse

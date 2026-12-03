@@ -9,6 +9,7 @@
     $nav = [
         ['Painel', null, [
             ['admin.dashboard', 'Visão geral', 'dashboard', true, 0],
+            ['admin.manual.index', 'Manual do sistema', 'page', true, 0],
         ]],
         ['Conteúdo', null, [
             ['admin.posts.index', 'Notícias', 'posts', $can('posts.create', 'posts.edit_all'), $review],
