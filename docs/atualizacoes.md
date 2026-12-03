@@ -90,6 +90,7 @@ backup do banco e dos arquivos antes de trocar e roda as migrações. Use a opç
 | **Hospedagem cPanel** | Terminal do cPanel, na pasta do site | `cd ~/public_html && php artisan portal:atualizar --verificar` | `cd ~/public_html && php artisan portal:atualizar --sim` |
 | **Computador (Linux ou macOS)** | Terminal, na pasta do portal | `php artisan portal:atualizar --verificar` | `php artisan portal:atualizar` |
 | **Computador (Windows, Laragon)** | Terminal do Laragon, na pasta do portal | `php artisan portal:atualizar --verificar` | `php artisan portal:atualizar` |
+| **Android (Termux)** | Termux, na pasta do portal (ex.: `~/portal`), **sem `sudo`** | `php artisan portal:atualizar --verificar` | `php artisan portal:atualizar` |
 
 **O que cada opção faz**
 
@@ -98,6 +99,14 @@ backup do banco e dos arquivos antes de trocar e roda as migrações. Use a opç
 - `--sim`: atualiza sem perguntas (use no cron, no cPanel ou em scripts).
 - `--arquivo=caminho/portal-de-noticias.zip`: usa um pacote baixado à mão, para quando o servidor não
   acessa o GitHub. Ex.: `php artisan portal:atualizar --arquivo=/home/CONTA/portal-de-noticias.zip --sim`.
+
+**Antes de tudo:** os comandos têm que rodar **dentro da pasta do portal**, a que tem o arquivo `artisan`.
+Se aparecer `Could not open input file: artisan`, você está em outra pasta: rode `cd` até a pasta do portal
+(no Termux, geralmente `cd ~/portal`) e tente de novo.
+
+**Termux (Android):** não existe `sudo` nem cron no Termux. Rode os comandos sem `sudo`. A conferência
+automática a cada 6 horas não roda sozinha ali; use `--verificar` quando quiser, ou abra **Atualizações** no
+painel (ele confere ao abrir e no botão **Verificar agora**).
 
 **VPS:** o `instalar.sh --atualizar` baixa o código novo (ou usa o atualizador do sistema), acerta as
 permissões e liga a renovação do certificado se ela faltar. Se o repositório for privado e o instalador
@@ -147,5 +156,5 @@ Confira nesta ordem (em **Atualizações**, o botão **Verificar agora** mostra 
 2. **Repositório certo?** Em **Repositório**, vazio ou `Edton180/Portal-De-Not-cias-`.
 3. **Privado?** O painel mostra "privado" quando o token é aceito. Se ele vencer ou for apagado, aparece a mensagem de token inválido.
 4. **Limite do GitHub?** Sem token, o GitHub limita as consultas da API por IP. O painel lê a versão pelo endereço do código (fora dessa cota), mas, se a mensagem falar em limite, cadastre um token ou tente mais tarde.
-5. **Agendador ativo?** Sem o `schedule:run` no cron, a conferência automática não roda; o botão **Verificar agora** continua funcionando.
+5. **Agendador ativo?** Sem o `schedule:run` no cron (VPS, cPanel ou computador), a conferência automática não roda. No Termux não há cron; o painel confere ao abrir e no botão **Verificar agora**.
 

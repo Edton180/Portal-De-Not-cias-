@@ -92,3 +92,15 @@ php artisan portal:atualizar               # mostra o que muda e pergunta antes 
 
 Ou pelo painel, em **Administração › Atualizações**. O guia completo está em [atualizacoes.md](../atualizacoes.md).
 
+### Android (Termux)
+
+No Termux não há `sudo` nem cron. Entre na pasta do portal (no caso de quem instalou em `~/portal`) e rode:
+
+```bash
+cd ~/portal
+php artisan portal:atualizar --verificar   # só confere
+php artisan portal:atualizar               # mostra o que muda e pergunta antes de trocar
+```
+
+Se aparecer `Could not open input file: artisan`, a pasta está errada: o comando precisa rodar onde está o arquivo `artisan`.
+
