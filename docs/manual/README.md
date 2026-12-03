@@ -59,6 +59,9 @@ O painel fica em `https://seu-portal/painel`; o login, em `https://seu-portal/en
 - **Ações em lote** (marque as caixinhas): publicar, marcar/tirar das manchetes, tirar do "Urgente",
   arquivar, voltar para rascunho, lixeira, restaurar e excluir para sempre.
 - **Ver / Prévia** e **Copiar link** (o link curto `/n/123`, ótimo para WhatsApp).
+- **Prévia salva:** **Ver / Prévia** abre a matéria como ela está salva no banco. Rascunho, em revisão
+  e agendada só abrem para quem pode editar aquela matéria; para qualquer outra pessoa, dá 404. O link
+  curto `/n/123` continua sem funcionar para rascunho — use o endereço completo da matéria.
 
 **Quem vê:** quem escreve (próprias) e editores (todas).
 
@@ -119,7 +122,22 @@ O painel fica em `https://seu-portal/painel`; o login, em `https://seu-portal/en
 **Embaixo:** SEO (título e descrição para o Google, resumo, fonte, endereço) e **Versões anteriores** (as 30
 últimas gravações, com **Restaurar**).
 
-**Botões do topo:** Ver no site / Pré-visualizar, **Copiar link** e **Duplicar**.
+**Botões do topo:** Ver no site / Pré-visualizar, **Pré-visualizar ao vivo**, **Copiar link** e **Duplicar**.
+
+**Pré-visualização da matéria**
+
+- **Pré-visualizar ao vivo:** abre a matéria como ela ficará no site — mesmo tema, mesmo texto, capa,
+  vídeo e editoria — e atualiza sozinha enquanto você digita (cerca de 1 segundo depois de parar).
+  Nada é salvo: fechar a prévia e continuar escrevendo não cria versão nem muda a matéria. A capa
+  escolhida no computador é enviada primeiro para a biblioteca, para aparecer na prévia.
+- **Salvar rascunho e pré-visualizar:** salva o rascunho e abre a prévia da matéria salva em outra aba.
+  É a prévia "oficial": a matéria já está no banco, com o endereço dela.
+- **Ver no site / Pré-visualizar:** abre a matéria salva no site, em outra aba. Rascunho, em revisão e
+  agendada só abrem para quem está logado e pode editar aquela matéria; para o resto do mundo, dá 404
+  e a página não entra no Google.
+- O link curto `/n/123` (botão **Copiar link**) só funciona depois de publicada; para rascunho, ele dá
+  404. Na prévia ao vivo, anúncios e contagem de leituras ficam desligados, e comentários e botões de
+  compartilhar ficam escondidos.
 
 ### Cobertura ao vivo
 
@@ -452,3 +470,4 @@ php artisan tinker --execute="App\Models\User::create(['name'=>'Edton Braz','slu
 php -S 127.0.0.1:8000 -t public server.php &
 python3 docs/ferramentas/capturar-telas.py
 ```
+
