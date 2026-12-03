@@ -183,6 +183,7 @@ No celular:
 | ![Horizonte](docs/screenshots/temas/horizonte.png) | ![Noturno](docs/screenshots/temas/noturno.png) |
 | ![Amazônia](docs/screenshots/temas/amazonia.png) | ![Arena](docs/screenshots/temas/arena.png) |
 | ![Essencial](docs/screenshots/temas/essencial.png) | ![Tribuna](docs/screenshots/temas/tribuna.png) |
+| ![Carajás](docs/screenshots/temas/carajas.png) | |
 
 **Painel**
 
