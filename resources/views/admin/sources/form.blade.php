@@ -45,7 +45,7 @@
 <form class="card" method="post" action="{{ $source->exists ? route('admin.sources.update', $source) : route('admin.sources.store') }}">
     @csrf @if ($source->exists) @method('put') @endif
     <div class="row">
-        <div class="field"><label>Nome da fonte</label><input type="text" name="name" value="{{ old('name', $source->name) }}" required maxlength="120" placeholder="Ex.: Agência Pará"></div>
+        <div class="field"><label>Nome da fonte</label><input type="text" name="name" value="{{ old('name', $source->name) }}" required maxlength="120" placeholder="Ex.: Agência de notícias do estado"></div>
         <div class="field"><label>Tipo</label><select name="type">@foreach (\App\Models\ImportSource::TYPES as $k => $l)<option value="{{ $k }}" @selected(old('type', $source->type) === $k)>{{ $l }}</option>@endforeach</select></div>
     </div>
     <div class="field"><label>Endereço</label><input type="url" name="url" value="{{ old('url', $source->url) }}" required placeholder="https://site.com.br/feed"><small>Feed: endereço do RSS. WordPress: endereço do site. Mapa do site: endereço do sitemap.xml.</small></div>
@@ -60,7 +60,7 @@
         <div class="field"><label>Nome no crédito</label><input type="text" name="credit_name" value="{{ old('credit_name', $source->credit_name) }}" maxlength="150" placeholder="vazio = nome da fonte"></div>
     </div>
     <div class="row">
-        <div class="field"><label>Só trazer se tiver as palavras</label><input type="text" name="include_words" value="{{ old('include_words', $source->include_words) }}" placeholder="Ex.: Tucuruí, Marabá, Pará"><small>Separe por vírgula. Vazio = todas.</small></div>
+        <div class="field"><label>Só trazer se tiver as palavras</label><input type="text" name="include_words" value="{{ old('include_words', $source->include_words) }}" placeholder="Ex.: nome da cidade, região, estado"><small>Separe por vírgula. Vazio = todas.</small></div>
         <div class="field"><label>Nunca trazer se tiver</label><input type="text" name="exclude_words" value="{{ old('exclude_words', $source->exclude_words) }}" placeholder="Ex.: patrocinado, horóscopo"></div>
     </div>
     <div class="field"><label>Remover da página (avançado)</label><input type="text" name="remove_selectors" value="{{ old('remove_selectors', $source->remove_selectors) }}" placeholder=".leia-tambem, #newsletter, aside"><small>Partes do site de origem que não devem entrar no texto: <code>.classe</code>, <code>#id</code> ou nome da tag, separados por vírgula.</small></div>

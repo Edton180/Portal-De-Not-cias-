@@ -49,7 +49,7 @@
                 <div class="field"><label>Descrição para o Google e redes sociais</label><textarea name="seo_description" rows="2" maxlength="300" data-count="160">{{ old('seo_description', $post->seo_description) }}</textarea></div>
                 <div class="field"><label>Resumo para listas e newsletter</label><textarea name="excerpt" rows="2" maxlength="600">{{ old('excerpt', $post->excerpt) }}</textarea></div>
                 <div class="row">
-                    <div class="field"><label>Fonte (nome)</label><input type="text" name="source_name" value="{{ old('source_name', $post->source_name) }}" placeholder="Ex.: Agência Pará"></div>
+                    <div class="field"><label>Fonte (nome)</label><input type="text" name="source_name" value="{{ old('source_name', $post->source_name) }}" placeholder="Ex.: Agência de notícias do estado"></div>
                     <div class="field"><label>Fonte (link)</label><input type="url" name="source_url" value="{{ old('source_url', $post->source_url) }}"></div>
                 </div>
                 <div class="field"><label>Endereço da notícia</label><input type="text" name="slug" value="{{ old('slug', $post->slug) }}" data-slug-from="#title" pattern="[a-z0-9\-]+"><small>Deixe em branco para gerar pelo título. Mudar o endereço de uma notícia publicada não quebra links antigos pelo link curto.</small></div>
@@ -118,8 +118,8 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="field"><label>Tags</label><input type="text" name="tags" value="{{ old('tags', $post->exists ? $post->tags->pluck('name')->implode(', ') : '') }}" placeholder="eleições, Tucuruí, saúde"><small>Separe por vírgula. Tags novas são criadas sozinhas.</small></div>
-                <div class="field"><label>Local</label><input type="text" name="location" value="{{ old('location', $post->location) }}" placeholder="Ex.: Tucuruí (PA)"></div>
+                <div class="field"><label>Tags</label><input type="text" name="tags" value="{{ old('tags', $post->exists ? $post->tags->pluck('name')->implode(', ') : '') }}" placeholder="eleições, cidade, saúde"><small>Separe por vírgula. Tags novas são criadas sozinhas.</small></div>
+                <div class="field"><label>Local</label><input type="text" name="location" value="{{ old('location', $post->location) }}" placeholder="Ex.: Centro, Cidade (UF)"></div>
             </div>
 
             <div class="card">
