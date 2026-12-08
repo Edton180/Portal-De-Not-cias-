@@ -285,8 +285,8 @@ h1,h2,h3,h4{font-family:var(--f-heading);line-height:1.2;margin:0}
 .sponsored-box{background:var(--c-surface);border-left:4px solid var(--c-accent);padding:10px 14px;font-size:14px}
 .byline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--c-border);padding-top:14px;font-size:14px}
 .byline-author{display:flex;align-items:center;gap:10px}
-.byline-author img{border-radius:50%;width:40px;height:40px;object-fit:cover}
-.byline-author .avatar{width:40px;height:40px}
+.byline-author img{border-radius:50%;width:36px;height:36px;object-fit:cover;flex:none}
+.byline-author .avatar{width:36px;height:36px;flex:none}
 .byline-author span{display:flex;flex-direction:column}
 .byline-author em{font-style:normal;color:var(--c-muted);font-size:13px}
 .byline-dates{color:var(--c-muted);font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -303,9 +303,21 @@ h1,h2,h3,h4{font-family:var(--f-heading);line-height:1.2;margin:0}
 .photo-frame img{position:relative;width:auto;max-width:100%;max-height:min(82vh,860px)}
 .post-cover figcaption,.richtext figcaption{font-size:13px;color:var(--c-muted);padding-top:6px}
 .credit{opacity:.85}
-.credit-sobre{position:absolute;bottom:10px;max-width:calc(100% - 20px);padding:4px 9px;border-radius:4px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;line-height:1.35;z-index:1}
-.credit-sobre.credit-left{left:10px}
-.credit-sobre.credit-right{right:10px;text-align:right}
+/* etiqueta de crédito sobre a foto (capa e fotos do texto) */
+.foto-etq{position:relative;display:block}
+.foto-etq img{display:block;width:100%}
+.etq{position:absolute;z-index:2;max-width:calc(100% - 20px);padding:4px 9px;border-radius:4px;background:var(--etiq-bg,#000);color:var(--etiq-txt,#fff);font-size:12px;line-height:1.35;pointer-events:none}
+.etq-tl{top:10px;left:10px}
+.etq-tc{top:10px;left:50%;transform:translateX(-50%)}
+.etq-tr{top:10px;right:10px}
+.etq-ml{top:50%;left:10px;transform:translateY(-50%)}
+.etq-c{top:50%;left:50%;transform:translate(-50%,-50%)}
+.etq-mr{top:50%;right:10px;transform:translateY(-50%)}
+.etq-bl{bottom:10px;left:10px}
+.etq-bc{bottom:10px;left:50%;transform:translateX(-50%)}
+.etq-br{bottom:10px;right:10px}
+.etq-band{left:0;right:0;bottom:0;max-width:none;border-radius:0;padding:8px 14px;font-size:14px;opacity:.92}
+.brand-lateral{max-height:44px;width:auto;margin-left:8px}
 .marca-foto{position:absolute;z-index:2;height:auto;max-width:40%;pointer-events:none}
 .marca-foto.marca-top-left{top:10px;left:10px}
 .marca-foto.marca-top-right{top:10px;right:10px}

@@ -18,6 +18,7 @@
     @endif
 @endsection
 @section('content')
+<datalist id="creditos-prontos">@foreach (\App\Support\CreditTag::presets() as $c)<option value="{{ $c }}">@endforeach</datalist>
 <form id="post-form" method="post" action="{{ $post->exists ? route('admin.posts.update', $post) : route('admin.posts.store') }}" enctype="multipart/form-data">
     @csrf
     @if ($post->exists) @method('PUT') @endif
@@ -32,7 +33,7 @@
                 </div>
                 <div class="field"><label for="title">Título</label><input id="title" class="input-title" type="text" name="title" value="{{ old('title', $post->title) }}" required maxlength="220" data-count="110" placeholder="Título da notícia"></div>
                 <div class="field"><label>Linha fina <small style="display:inline">(subtítulo)</small></label><textarea name="subtitle" rows="2" maxlength="400" data-count="200" placeholder="Resumo que aparece abaixo do título">{{ old('subtitle', $post->subtitle) }}</textarea></div>
-                <div class="field"><label>Texto</label><textarea name="body" data-editor placeholder="Escreva a notícia. Use T2 para intertítulos.">{{ old('body', $post->body) }}</textarea></div>
+                <div class="field"><label>Texto</label><textarea name="body" data-editor data-credit-presets='@json(\App\Support\CreditTag::presets())' data-credit-positions='@json(\Illuminate\Support\Arr::except(\App\Support\CreditTag::POSITIONS, ["below"]))' placeholder="Escreva a notícia. Use T2 para intertítulos. Clique numa foto para pôr ou editar o crédito.">{{ old('body', $post->body) }}</textarea></div>
             </div>
 
             @if ($post->exists && $post->type->value === 'live')
@@ -134,11 +135,11 @@
                     <small class="hint">Qualquer foto serve: deitada, em pé ou quadrada, de qualquer tamanho e formato (JPG, PNG, WebP, HEIC do iPhone...). Ela aparece inteira, sem cortes, e é otimizada sozinha.</small>
                 </div>
                 <div class="field" style="margin-top:10px"><label>Legenda</label><input type="text" name="cover_caption" maxlength="300" value="{{ old('cover_caption', $post->cover_caption) }}"></div>
-                <div class="field"><label>Crédito da foto</label><input type="text" name="cover_credit" maxlength="150" value="{{ old('cover_credit', $post->cover_credit) }}" placeholder="Ex.: João Silva / Portal"><small>Escreva do jeito que quiser, por exemplo: "Foto: Agência Brasil" ou "Divulgação".</small></div>
+                <div class="field"><label>Crédito da foto</label><input type="text" name="cover_credit" maxlength="150" list="creditos-prontos" value="{{ old('cover_credit', $post->cover_credit) }}" placeholder="Ex.: João Silva / Portal"><small>Escreva do jeito que quiser, por exemplo: "Foto: Agência Brasil" ou "Divulgação".</small></div>
                 <div class="field"><label>Onde aparece o crédito</label>
-                    <label class="check" style="margin:0"><input type="radio" name="cover_credit_position" value="below" @checked(old('cover_credit_position', $post->cover_credit_position ?? 'below') === 'below')> Embaixo da foto</label>
-                    <label class="check" style="margin:0"><input type="radio" name="cover_credit_position" value="left" @checked(old('cover_credit_position', $post->cover_credit_position) === 'left')> Sobre a foto, canto esquerdo</label>
-                    <label class="check" style="margin:0"><input type="radio" name="cover_credit_position" value="right" @checked(old('cover_credit_position', $post->cover_credit_position) === 'right')> Sobre a foto, canto direito</label>
+                    @php($pos = (string) old('cover_credit_position', $post->cover_credit_position ? \App\Support\CreditTag::normalize($post->cover_credit_position) : ''))
+                    <select name="cover_credit_position"><option value="" @selected($pos === '')>Padrão do site ({{ \App\Support\CreditTag::POSITIONS[\App\Support\CreditTag::default()] }})</option>@foreach (\App\Support\CreditTag::POSITIONS as $code => $rotulo)<option value="{{ $code }}" @selected($pos === $code)>{{ $rotulo }}</option>@endforeach</select>
+                    <small>O crédito aparece numa etiqueta em cima da foto. A cor da etiqueta e da letra e a posição padrão ficam em Configurações › Logo e ícone.</small>
                 </div>
                 <div class="field"><label>Vídeo principal (no lugar da capa)</label><input type="url" name="video_url" value="{{ old('video_url', $post->video_url) }}" placeholder="Link do YouTube, TikTok, Instagram, Facebook..."><small>Sem foto de capa, a imagem do vídeo vira a capa (YouTube, TikTok e Vimeo).</small></div>
                 <div class="field"><label>Ao clicar no vídeo</label>

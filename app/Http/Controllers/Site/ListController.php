@@ -14,10 +14,12 @@ namespace App\Http\Controllers\Site;
 use App\Enums\PostType;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
 use App\Services\NewsFeed;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -41,9 +43,16 @@ class ListController extends Controller
         return (int) config('portal.per_page', 18);
     }
 
-    public function category(string $category, NewsFeed $feed): View
+    public function category(string $category, NewsFeed $feed): View|RedirectResponse
     {
-        $cat = Category::active()->where('slug', $category)->with(['children', 'parent'])->firstOrFail();
+        $cat = Category::active()->where('slug', $category)->with(['children', 'parent'])->first();
+        if (! $cat) {
+            // links do site antigo no formato site.com.br/nome-da-materia levam à matéria (301)
+            $post = Post::published()->where('slug', $category)->first();
+            abort_unless($post, 404);
+
+            return redirect()->to($post->url(), 301);
+        }
         $ids = $cat->children->pluck('id')->push($cat->id);
 
         return $this->render($cat->name, $feed->base()->whereIn('category_id', $ids)->paginate($this->perPage()), [

@@ -36,9 +36,10 @@ class NewsroomTest extends TestCase
         ], $extra);
     }
 
-    public function test_reporter_cannot_publish_only_send_to_review(): void
+    public function test_columnist_cannot_publish_only_send_to_review(): void
     {
-        $reporter = $this->user(Role::Reporter);
+        // colunista continua mandando para revisão (o repórter publica: veja AcessosTest)
+        $reporter = $this->user(Role::Columnist);
         $this->actingAs($reporter)->post('/painel/noticias', $this->payload(['is_headline' => 1]))->assertRedirect();
         $post = Post::first();
         $this->assertSame(PostStatus::Review, $post->status);
@@ -67,9 +68,9 @@ class NewsroomTest extends TestCase
         $this->assertFalse($post->isVisible());
     }
 
-    public function test_reporter_cannot_edit_others_or_published(): void
+    public function test_columnist_cannot_edit_others_or_published(): void
     {
-        $reporter = $this->user(Role::Reporter);
+        $reporter = $this->user(Role::Columnist);
         $other = $this->makePost(['status' => 'draft', 'user_id' => $this->user(Role::Reporter)->id]);
         $own = $this->makePost(['user_id' => $reporter->id]);
         $this->actingAs($reporter)->get('/painel/noticias/'.$other->id.'/edit')->assertForbidden();

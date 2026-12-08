@@ -198,7 +198,12 @@ class AdController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'advertiser_id' => ['nullable', 'exists:advertisers,id'],
             'position' => ['required', Rule::in(array_keys(config('ads.positions')))],
-            'type' => ['required', Rule::in(array_keys(config('ads.types')))],
+            'type' => ['required', Rule::in(array_keys(config('ads.types'))), function (string $attr, mixed $value, \Closure $fail) use ($request): void {
+                // Código HTML roda em todas as páginas: só o super admin cadastra.
+                if ($value === 'html' && ! $request->user()->hasPermission('system.manage')) {
+                    $fail('Só o super administrador cadastra anúncio com código HTML.');
+                }
+            }],
             'image' => [Rule::requiredIf(fn () => $request->input('type') === 'image' && ! $ad->image_path), 'nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
             'image_mobile' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
             'video' => [Rule::requiredIf(fn () => $request->input('type') === 'video' && ! $ad->video_path), 'nullable', 'file', MediaService::VIDEO_RULE, 'max:'.((int) config('portal.video_max_mb') * 1024)],

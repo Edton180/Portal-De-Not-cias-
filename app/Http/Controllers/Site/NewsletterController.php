@@ -37,6 +37,10 @@ class NewsletterController extends Controller
         $sub = NewsletterSubscriber::firstOrNew(['email' => mb_strtolower($data['email'])]);
         $sub->name = $data['name'] ?? $sub->name;
         $sub->token = $sub->token ?: Str::random(48);
+        if ($sub->unsubscribed_at !== null) {
+            // Quem cancelou precisa confirmar de novo: ninguém reinscreve outra pessoa sem ela saber.
+            $sub->confirmed_at = null;
+        }
         $sub->unsubscribed_at = null;
         $sub->save();
 

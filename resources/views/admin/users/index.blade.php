@@ -18,11 +18,22 @@
 </table></div>
 <div class="card" style="margin-top:18px">
     <h2>O que cada perfil pode fazer</h2>
-    <div class="table-wrap" style="margin-top:10px"><table class="t">
-        <thead><tr><th>Permissão</th>@foreach (\App\Enums\Role::cases() as $r)<th>{{ \Illuminate\Support\Str::before($r->label(), ' (') }}</th>@endforeach</tr></thead>
-        @foreach (\App\Enums\Role::catalog() as $perm => $label)
-            <tr><td>{{ $label }}</td>@foreach (\App\Enums\Role::cases() as $r)<td>{!! $r->can($perm) ? '<span style="color:var(--ok)">✔</span>' : '<span class="muted">—</span>' !!}</td>@endforeach</tr>
-        @endforeach
-    </table></div>
+    @php($editavel = auth()->user()->isSuperAdmin())
+    @if ($editavel)<p class="help">Marque o que cada perfil pode fazer e clique em <b>Salvar acessos</b>. Para uma pessoa específica, use "Acessos desta pessoa" no cadastro dela.</p>@endif
+    <form method="post" action="{{ route('admin.users.roles') }}">
+        @csrf @method('PUT')
+        <div class="table-wrap" style="margin-top:10px"><table class="t">
+            <thead><tr><th>Permissão</th>@foreach (\App\Enums\Role::cases() as $r)<th>{{ \Illuminate\Support\Str::before($r->label(), ' (') }}</th>@endforeach</tr></thead>
+            @foreach (\App\Enums\Role::catalog() as $perm => $label)
+                <tr><td>{{ $label }}</td>@foreach (\App\Enums\Role::cases() as $r)
+                    <td>@if ($editavel && $r !== \App\Enums\Role::SuperAdmin && $perm !== 'system.manage')<input type="checkbox" name="roles[{{ $r->value }}][]" value="{{ $perm }}" aria-label="{{ $label }}: {{ $r->label() }}" @checked($r->can($perm))>@else{!! $r->can($perm) ? '<span style="color:var(--ok)">✔</span>' : '<span class="muted">—</span>' !!}@endif</td>
+                @endforeach</tr>
+            @endforeach
+        </table></div>
+        @if ($editavel)
+            <div style="display:flex;gap:10px;margin-top:12px"><button class="btn" type="submit">Salvar acessos</button>
+            <button class="btn btn-ghost" type="submit" name="restore" value="1" data-confirm-click="Voltar todos os perfis aos acessos de fábrica?">Restaurar padrão</button></div>
+        @endif
+    </form>
 </div>
 @endsection

@@ -219,7 +219,7 @@ final class UpdateService
     /** Código da branch (zip gerado pelo GitHub; repositório privado precisa do token). */
     public function downloadBranch(string $branch, string $version): string
     {
-        @set_time_limit(0);
+        sem_limite_de_tempo(0);
         $file = $this->directory().'/portal-'.preg_replace('/[^0-9A-Za-z.\-]/', '', $version).'-codigo.zip';
         $res = $this->github(600)->sink($file)->get($this->api('/zipball/'.rawurlencode($branch)));
         if (! $res->successful() || ! is_file($file) || filesize($file) < 1024) {
@@ -289,7 +289,7 @@ final class UpdateService
     /** Baixa o pacote da versão publicada e devolve o caminho do .zip. */
     public function download(array $asset, string $version): string
     {
-        @set_time_limit(0);
+        sem_limite_de_tempo(0);
         $file = $this->directory().'/portal-'.preg_replace('/[^0-9A-Za-z.\-]/', '', $version).'.zip';
         $res = $this->github(600)->withHeaders(['Accept' => 'application/octet-stream'])
             ->sink($file)
@@ -444,9 +444,9 @@ final class UpdateService
         if (! $lock->get()) {
             throw new RuntimeException('Já existe uma atualização em andamento.');
         }
-        @set_time_limit(0);
+        sem_limite_de_tempo(0);
         @ignore_user_abort(true);
-        @ini_set('memory_limit', '1024M');
+        aumentar_memoria('1024M');
         $from = $this->currentVersion();
         $to = (string) $plan['version'];
         $stamp = now()->format('Y-m-d_His');
@@ -472,6 +472,7 @@ final class UpdateService
             $log('Colocando o site em manutenção...');
             try {
                 Artisan::call('down', ['--retry' => 60, '--refresh' => 30]);
+                // Se o processo morrer aqui (limite da hospedagem), o agendador tira o site da manutenção depois de 30 min.
                 $wentDown = true;
             } catch (Throwable) {
             }

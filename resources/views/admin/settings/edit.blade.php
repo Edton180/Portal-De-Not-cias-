@@ -27,6 +27,34 @@
             @endforeach
             <p class="help">Sem logo, o nome do portal aparece escrito com a fonte do tema.</p>
             <div class="card" style="margin-top:18px;padding:14px">
+                <h3 style="margin:0 0 6px">Cabeçalho do site</h3>
+                <p class="help">Escolha o que aparece no topo: o logo, o nome do site, ou os dois. Você também pode colocar um segundo logo (logo corrido) ao lado do principal.</p>
+                <div class="row" style="align-items:center">
+                    <div class="field"><label>O que mostrar</label>
+                        <select name="cabecalho_modo">
+                            @foreach (['auto' => 'Automático (logo, ou nome se não houver logo)', 'logo_nome' => 'Logo e nome do site', 'nome' => 'Só o nome do site (fonte do tema)'] as $modo => $rotulo)
+                                <option value="{{ $modo }}" @selected(old('cabecalho_modo', setting('site.cabecalho_modo')) === $modo)>{{ $rotulo }}</option>
+                            @endforeach
+                        </select></div>
+                    <div class="field"><label>Logo ao lado (logo corrido, opcional)</label><input type="file" name="logo_lateral" accept="image/*">
+                        @if (setting('site.logo_lateral'))<label class="check" style="margin-top:6px"><input type="checkbox" name="remove_logo_lateral" value="1"> remover</label><img src="{{ media_url(setting('site.logo_lateral'), 'original') }}" alt="" style="max-height:40px;margin-top:6px">@endif</div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:18px;padding:14px">
+                <h3 style="margin:0 0 6px">Etiqueta de crédito nas fotos</h3>
+                <p class="help">A etiqueta aparece em cima da foto (capa e fotos do texto) com o crédito ou direitos autorais. O texto é escrito em cada matéria.</p>
+                <div class="row" style="align-items:center">
+                    <div class="field"><label>Cor do fundo</label><input type="color" name="etiqueta_fundo" value="{{ old('etiqueta_fundo', setting('site.etiqueta_fundo')) }}"></div>
+                    <div class="field"><label>Cor do texto</label><input type="color" name="etiqueta_texto" value="{{ old('etiqueta_texto', setting('site.etiqueta_texto')) }}"></div>
+                    <div class="field"><label>Posição padrão da etiqueta</label><select name="etiqueta_posicao">@foreach (\App\Support\CreditTag::POSITIONS as $code => $rotulo)<option value="{{ $code }}" @selected(old('etiqueta_posicao', setting('site.etiqueta_posicao')) === $code)>{{ $rotulo }}</option>@endforeach</select></div>
+                </div>
+                <div style="margin-top:10px"><span style="display:inline-block;padding:4px 9px;border-radius:4px;background:{{ setting('site.etiqueta_fundo') }};color:{{ setting('site.etiqueta_texto') }};font-size:12px">Reprodução</span> <small class="muted">exemplo com as cores salvas</small></div>
+                <p class="help">Vale para a capa e para as fotos do texto. Em cada matéria dá para escolher outra posição para a capa.</p>
+                <div class="field" style="margin-top:10px"><label>Créditos prontos (um por linha)</label>
+                    <textarea name="creditos_prontos" rows="5" placeholder="Reprodução&#10;Divulgação&#10;Foto: Arquivo pessoal">{{ old('creditos_prontos', implode("\n", \App\Support\CreditTag::presets())) }}</textarea>
+                    <small>Aparecem como sugestão ao digitar o crédito da capa e das fotos do texto. Crie, edite ou apague à vontade; o crédito de cada foto continua podendo ser qualquer texto.</small></div>
+            </div>
+            <div class="card" style="margin-top:18px;padding:14px">
                 <h3 style="margin:0 0 6px">Marca d'água na foto da matéria</h3>
                 <p class="help">Logo colocado por cima da foto de capa, em um dos cantos. Use PNG com fundo transparente. O crédito da foto pode ficar no canto oposto.</p>
                 <div class="row" style="align-items:center">

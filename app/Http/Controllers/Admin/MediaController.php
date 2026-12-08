@@ -78,15 +78,24 @@ class MediaController extends Controller
 
     public function update(Request $request, Media $media): RedirectResponse
     {
+        $this->authorizeOwner($request, $media);
         $media->update($request->validate(['alt' => ['nullable', 'string', 'max:255'], 'credit' => ['nullable', 'string', 'max:150']]));
 
         return back()->with('success', 'Imagem atualizada.');
     }
 
-    public function destroy(Media $media, MediaService $service): RedirectResponse
+    public function destroy(Request $request, Media $media, MediaService $service): RedirectResponse
     {
+        $this->authorizeOwner($request, $media);
         $service->delete($media);
 
         return back()->with('success', 'Imagem excluída.');
+    }
+
+    /** Quem não edita todas as notícias só altera ou apaga os arquivos que enviou. */
+    private function authorizeOwner(Request $request, Media $media): void
+    {
+        $user = $request->user();
+        abort_unless($user->hasPermission('posts.edit_all') || (int) $media->user_id === (int) $user->id, 403, 'Você só pode alterar arquivos que você enviou.');
     }
 }

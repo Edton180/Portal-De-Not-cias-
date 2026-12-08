@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Post;
+use App\Support\CreditTag;
 use App\Support\Embed;
 use DOMDocument;
 use DOMElement;
@@ -59,6 +60,40 @@ final class ContentRenderer
                 : Embed::render($url);
             $replacements[$marker] = '<figure class="embed">'.$html.$caption.'</figure>';
             $figure->parentNode?->replaceChild($doc->createTextNode($marker), $figure);
+        }
+
+        // fotos com crédito: a etiqueta fica sobre a imagem (a legenda continua embaixo)
+        $defaultPos = CreditTag::default();
+        foreach (iterator_to_array($doc->getElementsByTagName('figure')) as $figure) {
+            /** @var DOMElement $figure */
+            $credit = trim($figure->getAttribute('data-credito'));
+            $img = $figure->getElementsByTagName('img')->item(0);
+            if ($credit === '' || ! $img instanceof DOMElement) {
+                continue;
+            }
+            $pos = CreditTag::normalize($figure->getAttribute('data-credito-pos') ?: $defaultPos, $defaultPos);
+            $figure->removeAttribute('data-credito');
+            $figure->removeAttribute('data-credito-pos');
+            if ($pos === 'below') {
+                $fc = $figure->getElementsByTagName('figcaption')->item(0);
+                if (! $fc) {
+                    $fc = $doc->createElement('figcaption');
+                    $figure->appendChild($fc);
+                }
+                $span = $doc->createElement('span', ' — '.$credit);
+                $span->setAttribute('class', 'credit');
+                $fc->appendChild($span);
+
+                continue;
+            }
+            $wrap = $doc->createElement('span');
+            $wrap->setAttribute('class', 'foto-etq');
+            $img->parentNode?->replaceChild($wrap, $img);
+            $wrap->appendChild($img);
+            $tag = $doc->createElement('span');
+            $tag->setAttribute('class', 'etq etq-'.$pos);
+            $tag->appendChild($doc->createTextNode($credit));
+            $wrap->appendChild($tag);
         }
 
         $adEvery = (int) setting('ads.inside_repeat', 0);

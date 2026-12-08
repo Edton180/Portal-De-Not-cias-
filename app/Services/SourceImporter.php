@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\ImportSource;
+use App\Support\UrlGuard;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -78,7 +79,7 @@ final class SourceImporter
     /** Executa a fonte: grava as matérias novas. @return array{created: int, skipped: int, pending: int, errors: list<string>} */
     public function run(ImportSource $source, ?int $max = null): array
     {
-        @set_time_limit(0);
+        sem_limite_de_tempo(0);
         $max ??= $source->max_per_run;
         $created = 0;
         $skipped = 0;
@@ -135,7 +136,7 @@ final class SourceImporter
      */
     public function bulk(array $urls, array $options): array
     {
-        @set_time_limit(0);
+        sem_limite_de_tempo(0);
         $out = [];
         foreach ($urls as $url) {
             $row = $this->bulkOne((string) $url, $options);
@@ -276,7 +277,7 @@ final class SourceImporter
 
     private function get(string $url): string
     {
-        $res = Http::timeout(25)->connectTimeout(10)->withHeaders(['User-Agent' => ArticleExtractor::USER_AGENT, 'Accept' => '*/*'])->get($url);
+        $res = UrlGuard::http($url, 25)->withHeaders(['User-Agent' => ArticleExtractor::USER_AGENT, 'Accept' => '*/*'])->get($url);
         if (! $res->successful()) {
             throw new RuntimeException('O endereço respondeu com erro '.$res->status().'.');
         }

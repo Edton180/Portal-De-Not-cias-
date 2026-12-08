@@ -2,6 +2,27 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.5.0 — dezembro de 2026
+
+**Primeiro cliente: migração do Portal HS, segurança e hospedagem compartilhada**
+- Crédito da foto de capa embaixo ou sobre a foto; etiqueta de crédito (cores configuráveis) em cima das fotos da capa e do texto.
+- Marca d'água do logo sobre a foto, cabeçalho com logo, nome do site ou os dois, e logo corrido ao lado.
+- `php artisan portal:importar-portalhs`: migra o sistema antigo do Portal HS (notícias com blocos, fotos, legendas,
+  vídeos, banners, equipe e logos). Links antigos `.php` redirecionam para as páginas novas.
+- Importar matérias › **Backup do banco de dados (.sql)**: WordPress (qualquer prefixo) e Portal HS, em etapas com
+  barra de progresso; .sql, .zip ou .gz, ou caminho do arquivo no servidor. Autores viram usuários.
+- Acessos: o super admin escolhe o que cada perfil pode fazer e, se quiser, os acessos de cada pessoa. Repórter
+  publica e edita as próprias matérias. Foto do usuário no cadastro e na assinatura da matéria.
+- Etiqueta de crédito sempre sobre a foto, em 9 posições ou faixa larga, com posição padrão nas configurações.
+- Menu do painel retrátil no computador e no celular.
+- Corrige: scripts do Adicionar em massa, Buscar agora e busca do manual eram bloqueados pela segurança do painel.
+- Funciona em hospedagem que desativa funções do PHP (set_time_limit, disk_free_space...).
+- Correções de segurança: anúncio HTML só para super admin, links de e-mail fixos no endereço do site, backup
+  (baixar, enviar, restaurar) só para super admin, CSS próprio sem fechar a tag, mídia só do próprio autor,
+  importadores sem acesso à rede interna.
+- Correções: posts agendados do WordPress, backup de matérias entre portais, prévia para repórter, newsletter
+  após cancelamento, site preso em manutenção depois de atualização interrompida.
+
 ## 1.4.0 — dezembro de 2026
 
 **Importação, fontes automáticas e manual do sistema**

@@ -29,7 +29,7 @@ final class HtmlSanitizer
         'a' => ['href', 'title', 'target', 'rel'],
         'ul' => [], 'ol' => [], 'li' => [],
         'blockquote' => ['class'], 'cite' => [], 'q' => [],
-        'figure' => ['class', 'data-embed-url', 'data-embed-mode', 'data-embed-format', 'data-embed-thumb'], 'figcaption' => [],
+        'figure' => ['class', 'data-embed-url', 'data-embed-mode', 'data-embed-format', 'data-embed-thumb', 'data-credito', 'data-credito-pos'], 'figcaption' => [],
         'video' => ['src', 'poster', 'width', 'height'],
         'img' => ['src', 'alt', 'title', 'width', 'height'],
         'hr' => [], 'pre' => [], 'code' => [],
@@ -184,6 +184,13 @@ final class HtmlSanitizer
             }
             if ($name === 'data-embed-thumb' && ! self::safeUrl($value, true) && ! preg_match('#^[A-Za-z0-9_\-/]+\.(jpe?g|png|webp|gif)$#i', $value)) {
                 $el->removeAttribute($attr->name);
+            }
+            if ($name === 'data-credito-pos' && ! isset(CreditTag::POSITIONS[$value])) {
+                $el->removeAttribute($attr->name);
+            }
+            if ($name === 'data-credito') {
+                $texto = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', strip_tags($value)) ?? '');
+                $texto === '' ? $el->removeAttribute($attr->name) : $el->setAttribute($attr->name, mb_substr($texto, 0, 150));
             }
             if ($tag === 'video' && in_array($name, ['src', 'poster'], true) && ! self::localUpload($value)) {
                 $el->removeAttribute($attr->name);

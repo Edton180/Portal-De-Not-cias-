@@ -15,7 +15,7 @@ use App\Enums\PostStatus;
 use App\Models\Post;
 use App\Models\User;
 
-/** Repórteres e colunistas só mexem nas próprias notícias e só enquanto não foram publicadas. */
+/** Quem não edita tudo só mexe nas próprias notícias (depois de publicadas, só se também pode publicar). */
 class PostPolicy
 {
     public function update(User $user, Post $post): bool
@@ -24,9 +24,10 @@ class PostPolicy
             return true;
         }
 
+        // a própria matéria: enquanto não sai; e depois de publicada, se a pessoa pode publicar
         return $user->hasPermission('posts.create')
             && $post->user_id === $user->id
-            && in_array($post->status, [PostStatus::Draft, PostStatus::Review], true);
+            && (in_array($post->status, [PostStatus::Draft, PostStatus::Review], true) || $user->hasPermission('posts.publish'));
     }
 
     public function delete(User $user, Post $post): bool

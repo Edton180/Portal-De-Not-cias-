@@ -50,8 +50,10 @@
                     </td>
                     <td class="nowrap">{{ $M::bytes($b['size']) }}</td>
                     <td class="actions"><div class="bk-actions">
+                        @if (auth()->user()->hasPermission('system.manage'))
                         <a class="btn btn-ghost btn-xs" href="{{ route('admin.backups.download', $b['file']) }}">Baixar</a>
                         <button type="button" class="btn btn-warn btn-xs" data-restore="{{ route('admin.backups.restore', $b['file']) }}" data-type="{{ $b['type'] }}" data-label="{{ $b['label'] }} de {{ $b['created_at']->format('d/m/Y H:i') }}">Restaurar</button>
+                        @endif
                         <form method="post" action="{{ route('admin.backups.destroy', $b['file']) }}" style="display:inline" data-confirm="Apagar este backup para sempre?">@csrf @method('delete')<button class="btn btn-danger btn-xs">Apagar</button></form></div>
                     </td>
                 </tr>
@@ -87,6 +89,7 @@
         <p class="help">Os mais antigos são apagados sozinhos. Backups manuais nunca são apagados automaticamente.</p>
     </form>
 
+    @if (auth()->user()->hasPermission('system.manage'))
     <form class="card" method="post" action="{{ route('admin.backups.upload') }}" enctype="multipart/form-data">
         @csrf
         <h2>Enviar um backup</h2>
@@ -94,6 +97,7 @@
         <div class="field" style="margin-top:10px"><input type="file" name="file" accept=".zip" required><small>Limite de envio deste servidor: {{ $maxUpload }}. Arquivo maior? Envie por FTP/Gerenciador de arquivos para <code>{{ str_replace(base_path().DIRECTORY_SEPARATOR, '', $dir) }}</code> — ele aparece na lista.</small></div>
         <button class="btn btn-ghost">Enviar</button>
     </form>
+    @endif
 
     <div class="card">
         <h2>Pela linha de comando</h2>
