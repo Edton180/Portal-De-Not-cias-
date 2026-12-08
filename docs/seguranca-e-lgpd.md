@@ -33,6 +33,14 @@ Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os 
 - O site público libera scripts externos porque redes de anúncio, YouTube e redes sociais precisam deles, mas
   impede que o portal seja aberto dentro de outro site e força https nos recursos.
 - `.env`, `storage` e `vendor` bloqueados pelo `.htaccess` da raiz; senha do e-mail criptografada no banco.
+- `Strict-Transport-Security` (HSTS) quando o acesso é por https, `object-src 'none'`, `Cross-Origin-Opener-Policy`
+  e páginas do painel e do login sem cache no navegador (`no-store`).
+- A pasta `public/` bloqueia arquivos ocultos (`.env`, `.git`...) e sobras como `.sql`, `.bak`, `.log` e `.ini`.
+- **Atrás de proxy** (Cloudflare, Nginx, LiteSpeed): o portal confia no aviso de https do proxy, mas **não** no
+  IP informado por ele, para ninguém burlar o limite de tentativas de login falsificando o cabeçalho. Se você tem
+  um proxy próprio e quer o IP real do visitante, defina `TRUSTED_PROXIES=*` (ou a lista de IPs) no `.env`.
+- Envio de arquivos grandes pelo painel só para o super administrador, só `.sql`, `.zip` e `.gz`, com nome
+  limpo, gravados fora da pasta pública.
 
 **Recomendações**
 - Use https e ligue **Forçar https** (Configurações › Domínio e e-mail).

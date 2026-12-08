@@ -1,3 +1,17 @@
+# Segurança: nada de arquivos ocultos (.env, .git...) nem de sobras de backup, banco ou log dentro da pasta pública.
+<FilesMatch "^\.(?!well-known)|\.(sql|bak|old|orig|swp|log|ini|sh|env|ya?ml)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+</IfModule>
+
 <IfModule mod_rewrite.c>
     Options -Indexes
     <IfModule mod_negotiation.c>

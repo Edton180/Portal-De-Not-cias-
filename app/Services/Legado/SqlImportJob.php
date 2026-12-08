@@ -53,11 +53,15 @@ class SqlImportJob
                 throw new RuntimeException('O arquivo .zip está corrompido.');
             }
             $entry = null;
+            $maior = -1;
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $name = (string) $zip->getNameIndex($i);
                 if (Str::endsWith(Str::lower($name), '.sql') && ! str_contains($name, '__MACOSX')) {
-                    $entry = $name;
-                    break;
+                    $tam = (int) ($zip->statIndex($i)['size'] ?? 0);
+                    if ($tam > $maior) {
+                        $entry = $name;
+                        $maior = $tam;
+                    }
                 }
             }
             if ($entry === null) {

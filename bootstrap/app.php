@@ -19,6 +19,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
 // Primeira execução sem .env: cria a partir do .env.example com uma APP_KEY nova, para o instalador abrir.
 (static function (): void {
@@ -38,6 +39,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Atrás de Cloudflare, Nginx, LiteSpeed ou balanceador o servidor enxerga http mesmo com https no navegador.
+        // Por padrão só se confia no aviso de protocolo/porta (não dá para falsificar o IP e burlar limites de tentativa).
+        // Se houver proxy próprio e você quiser o IP real do visitante: TRUSTED_PROXIES=* (ou a lista de IPs) no .env.
+        $proxies = trim((string) env('TRUSTED_PROXIES', ''));
+        $middleware->trustProxies(
+            at: $proxies === '' ? '*' : ($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies))),
+            headers: $proxies === '' ? SymfonyRequest::HEADER_X_FORWARDED_PROTO | SymfonyRequest::HEADER_X_FORWARDED_PORT : SymfonyRequest::HEADER_X_FORWARDED_FOR | SymfonyRequest::HEADER_X_FORWARDED_HOST | SymfonyRequest::HEADER_X_FORWARDED_PORT | SymfonyRequest::HEADER_X_FORWARDED_PROTO,
+        );
         $middleware->web(append: [
             CanonicalDomain::class,
             CheckInstallation::class,

@@ -23,6 +23,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 
 /** Importar matérias antigas (migração de outro site), mantendo as datas originais. */
 class ImportController extends Controller
@@ -126,9 +127,10 @@ class ImportController extends Controller
         } catch (\RuntimeException $e) {
             return back()->withInput()->withErrors(['sql_file' => $e->getMessage()]);
         }
+        $this->limparEnvio($source);
         ActivityLog::record('import', 'Enviou um backup do banco para importar ('.$name.')');
 
-        return redirect()->route('admin.import.sql.show', $job->id);
+        return redirect()->route('admin.import.sql.show', ['job' => $job->id] + ($request->boolean('auto') ? ['auto' => 1] : []));
     }
 
     public function sqlShow(string $job): View
@@ -164,9 +166,24 @@ class ImportController extends Controller
 
     public function sqlDestroy(string $job): RedirectResponse
     {
-        abort_unless(SqlImportJob::find($job), 404);
+        $found = SqlImportJob::find($job);
+        abort_unless($found, 404);
+        $this->limparEnvio((string) ($found->data()['options']['pasta'] ?? ''));
         SqlImportJob::remove($job);
 
         return redirect()->route('admin.import.index')->with('success', 'Arquivo da importação apagado do servidor. As matérias já importadas continuam no portal.');
+    }
+
+    /** Apaga do servidor o arquivo enviado pelo painel (storage/app/importacoes/envios/<id>/) quando já não é preciso. */
+    private function limparEnvio(string $path): void
+    {
+        $base = realpath(ImportUploadController::dir());
+        $real = $path !== '' ? realpath($path) : false;
+        if ($base && $real && str_starts_with($real, $base.DIRECTORY_SEPARATOR)) {
+            $id = explode(DIRECTORY_SEPARATOR, substr($real, strlen($base) + 1))[0];
+            if (preg_match('/^[0-9a-f]{16}$/', $id)) {
+                File::deleteDirectory(ImportUploadController::dir($id));
+            }
+        }
     }
 }

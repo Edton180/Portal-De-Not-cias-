@@ -98,4 +98,22 @@ class ImportarBackupSqlTest extends TestCase
             ->post(route('admin.import.sql.upload'), ['sql_path' => base_path('tests/fixtures/wordpress.sql'), 'status' => 'published'])
             ->assertSessionHasErrors('sql_path');
     }
+
+    public function test_one_click_import_from_a_site_zip_that_has_the_sql_inside(): void
+    {
+        $zip = tempnam(sys_get_temp_dir(), 'z').'.zip';
+        $z = new ZipArchive;
+        $z->open($zip, ZipArchive::CREATE);
+        $z->addFromString('public_html/pequeno.sql', '-- vazio');
+        $z->addFile(base_path('tests/fixtures/legado-portalhs.sql'), 'public_html/portal_hs.sql');
+        $z->close();
+
+        $admin = $this->user(Role::SuperAdmin);
+        $res = $this->actingAs($admin)->post(route('admin.import.sql.upload'), ['sql_path' => $zip, 'old_folder' => $zip, 'auto' => '1', 'status' => 'published', 'download_images' => 1]);
+        $res->assertRedirect();
+        $this->assertStringContainsString('auto=1', (string) $res->headers->get('Location'));
+        $id = basename((string) parse_url((string) $res->headers->get('Location'), PHP_URL_PATH));
+        $this->assertSame(5, SqlImportJob::find($id)->data()['total'], 'escolhe o maior .sql do zip');
+        $this->actingAs($admin)->get((string) $res->headers->get('Location'))->assertOk()->assertSee('matéria(s) no backup');
+    }
 }
