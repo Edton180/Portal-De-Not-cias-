@@ -276,7 +276,7 @@ final class SourceImporter
 
     private function get(string $url): string
     {
-        $res = Http::timeout(25)->connectTimeout(10)->withHeaders(['User-Agent' => ArticleExtractor::USER_AGENT, 'Accept' => '*/*'])->get($url);
+        $res = \App\Support\UrlGuard::http($url, 25)->withHeaders(['User-Agent' => ArticleExtractor::USER_AGENT, 'Accept' => '*/*'])->get($url);
         if (! $res->successful()) {
             throw new RuntimeException('O endereço respondeu com erro '.$res->status().'.');
         }

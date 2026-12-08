@@ -57,7 +57,7 @@ final class BackupService
     private const SKIP_TABLES = ['migrations', 'sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'password_reset_tokens'];
 
     /** Extensões aceitas ao devolver arquivos para public/uploads. */
-    private const SAFE_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'svg', 'ico', 'pdf', 'mp4', 'webm', 'mp3', 'txt'];
+    private const SAFE_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'ico', 'pdf', 'mp4', 'webm', 'mp3'];
 
     public function directory(): string
     {
@@ -389,7 +389,7 @@ final class BackupService
             ->chunk(200, function ($posts) use ($fh, &$n, &$files) {
                 foreach ($posts as $p) {
                     $row = $p->getAttributes();
-                    unset($row['id'], $row['category_id'], $row['user_id'], $row['import_source_id']);
+                    unset($row['id'], $row['category_id'], $row['user_id'], $row['import_source_id'], $row['editor_id']);
                     $row['_category'] = $p->category ? ['name' => $p->category->name, 'slug' => $p->category->slug] : null;
                     $row['_tags'] = $p->tags->pluck('name')->all();
                     $row['_author'] = $p->author ? ['name' => $p->author->name, 'email' => $p->author->email] : null;
@@ -478,7 +478,7 @@ final class BackupService
                 $author = $row['_author'] ?? null;
                 $userId = $author ? (User::where('email', $author['email'])->value('id') ?? User::where('name', $author['name'])->value('id') ?? $fallbackUser) : $fallbackUser;
                 $data = array_intersect_key($row, $cols);
-                unset($data['id']);
+                unset($data['id'], $data['editor_id']);
                 $data['category_id'] = $categoryId;
                 $data['user_id'] = $userId;
                 $existing = DB::table('posts')->where('slug', $row['slug'])->first();

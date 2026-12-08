@@ -187,9 +187,12 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
         Route::get('backups', [Admin\BackupController::class, 'index'])->name('backups.index');
         Route::post('backups', [Admin\BackupController::class, 'store'])->middleware('throttle:10,1')->name('backups.store');
         Route::post('backups/agendamento', [Admin\BackupController::class, 'schedule'])->name('backups.schedule');
-        Route::post('backups/enviar', [Admin\BackupController::class, 'upload'])->name('backups.upload');
-        Route::get('backups/{file}/baixar', [Admin\BackupController::class, 'download'])->where('file', '[A-Za-z0-9._\-]+')->name('backups.download');
-        Route::post('backups/{file}/restaurar', [Admin\BackupController::class, 'restore'])->where('file', '[A-Za-z0-9._\-]+')->middleware('throttle:5,1')->name('backups.restore');
+        // Baixar (leva a chave do sistema e as senhas criptografadas), enviar e restaurar: só o super admin.
+        Route::middleware('can.do:system.manage')->group(function () {
+            Route::post('backups/enviar', [Admin\BackupController::class, 'upload'])->name('backups.upload');
+            Route::get('backups/{file}/baixar', [Admin\BackupController::class, 'download'])->where('file', '[A-Za-z0-9._\-]+')->name('backups.download');
+            Route::post('backups/{file}/restaurar', [Admin\BackupController::class, 'restore'])->where('file', '[A-Za-z0-9._\-]+')->middleware('throttle:5,1')->name('backups.restore');
+        });
         Route::delete('backups/{file}', [Admin\BackupController::class, 'destroy'])->where('file', '[A-Za-z0-9._\-]+')->name('backups.destroy');
     });
 

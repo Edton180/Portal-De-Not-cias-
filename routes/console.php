@@ -330,3 +330,12 @@ Schedule::command('portal:fontes')->everyFiveMinutes()->withoutOverlapping(30);
 Schedule::command('portal:backup-agendado')->hourlyAt(5)->withoutOverlapping(120);
 Schedule::command('portal:monitor')->hourly();
 Schedule::command('portal:verificar-atualizacao')->everySixHours();
+
+// Atualização interrompida (limite de tempo ou memória da hospedagem) pode deixar o site preso em manutenção.
+// Depois de 30 minutos parado, o agendador tira o site da manutenção sozinho.
+Schedule::call(function (): void {
+    $down = storage_path('framework/down');
+    if (is_file($down) && filemtime($down) < time() - 1800) {
+        Artisan::call('up');
+    }
+})->everyFiveMinutes()->evenInMaintenanceMode()->name('portal-sair-da-manutencao-presa');

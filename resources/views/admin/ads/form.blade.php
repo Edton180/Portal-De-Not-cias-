@@ -16,7 +16,7 @@
                         <select name="position">@foreach (config('ads.positions') as $k => $p)<option value="{{ $k }}" @selected(old('position', $ad->position) === $k)>{{ $p['label'] }}</option>@endforeach</select>
                         <small>Tamanhos sugeridos: @foreach (config('ads.positions') as $k => $p)<span data-show-when="position:{{ $k }}">{{ $p['sizes'] }}</span>@endforeach</small>
                     </div>
-                    <div class="field"><label>Tipo</label><select name="type">@foreach (config('ads.types') as $k => $l)<option value="{{ $k }}" @selected(old('type', $ad->type) === $k)>{{ $l }}</option>@endforeach</select></div>
+                    <div class="field"><label>Tipo</label><select name="type">@foreach (config('ads.types') as $k => $l)@if ($k !== 'html' || auth()->user()->hasPermission('system.manage') || $ad->type === 'html')<option value="{{ $k }}" @selected(old('type', $ad->type) === $k)>{{ $l }}</option>@endif @endforeach</select></div>
                 </div>
             </div>
 
@@ -70,7 +70,7 @@
 
             <div class="card" data-show-when="type:html">
                 <h2>Código da rede de anúncios</h2>
-                <p class="help">Cole o código exatamente como a rede entregou (Taboola, Outbrain, MGID, Prebid, Amazon, Mercado Livre afiliados, banner em HTML...). Ele roda no site sem alterações.</p>
+                <p class="help">Cole o código exatamente como a rede entregou (Taboola, Outbrain, MGID, Prebid, Amazon, Mercado Livre afiliados, banner em HTML...). Ele roda no site sem alterações. Só o super administrador cadastra este tipo, porque o código roda em todas as páginas.</p>
                 <div class="field" style="margin-top:10px"><textarea class="code" name="html" rows="10">{{ old('html', $ad->html) }}</textarea></div>
             </div>
         </div>

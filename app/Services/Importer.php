@@ -105,6 +105,7 @@ final class Importer
                 'image' => $thumb,
                 'author' => (string) $item->children($dcNs)->creator,
                 'draft' => (string) $wp->status !== 'publish' && (string) $wp->status !== 'future',
+                'scheduled' => (string) $wp->status === 'future',
             ]);
         }
 
@@ -172,7 +173,7 @@ final class Importer
     public function rss(string $url): array
     {
         try {
-            $body = Http::timeout(20)->withHeaders(['User-Agent' => 'PortalDeNoticias-Importador/1.0'])->get($url)->throw()->body();
+            $body = \App\Support\UrlGuard::http($url)->withHeaders(['User-Agent' => 'PortalDeNoticias-Importador/1.0'])->get($url)->throw()->body();
             $xml = @simplexml_load_string($body, SimpleXMLElement::class, LIBXML_NONET | LIBXML_NOCDATA);
         } catch (Throwable $e) {
             $this->report['errors'][] = 'Não foi possível ler o feed: '.Str::limit($e->getMessage(), 150);
@@ -290,7 +291,7 @@ final class Importer
             $post = $existing ?? new Post(['slug' => $slug]);
 
             $published = ($this->options['keep_date'] ?? true) ? ($this->date($d['published_at'] ?? null) ?? now()) : now();
-            if ($published->isFuture() && ($this->options['status'] ?? 'published') === 'published' && empty($d['draft'])) {
+            if ($published->isFuture() && empty($d['scheduled']) && ($this->options['status'] ?? 'published') === 'published' && empty($d['draft'])) {
                 $published = now();
             }
             $modified = $this->date($d['modified_at'] ?? null);
@@ -395,7 +396,7 @@ final class Importer
             return $url;
         }
         try {
-            $res = Http::timeout(20)->withHeaders(['User-Agent' => 'PortalDeNoticias-Importador/1.0'])->get($url);
+            $res = \App\Support\UrlGuard::http($url)->withHeaders(['User-Agent' => 'PortalDeNoticias-Importador/1.0'])->get($url);
             if (! $res->successful() || strlen($res->body()) > 15 * 1024 * 1024) {
                 return $url;
             }

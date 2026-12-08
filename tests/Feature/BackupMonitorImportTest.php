@@ -116,9 +116,13 @@ class BackupMonitorImportTest extends TestCase
 
         $this->actingAs($owner)->post('/painel/backups', ['type' => 'banco'])->assertSessionHas('success');
         $file = app(BackupService::class)->list()[0]['file'];
-        $this->actingAs($owner)->get('/painel/backups/'.$file.'/baixar')->assertOk()->assertHeader('content-type', 'application/zip');
-        $this->actingAs($owner)->post('/painel/backups/'.$file.'/restaurar', ['password' => 'errada'])->assertSessionHas('error');
-        $this->actingAs($owner)->get('/painel/backups/..%2F.env/baixar')->assertNotFound();
+        // Baixar, enviar e restaurar: só o super admin (o backup leva a chave do sistema e as senhas).
+        $this->actingAs($owner)->get('/painel/backups/'.$file.'/baixar')->assertForbidden();
+        $this->actingAs($owner)->post('/painel/backups/'.$file.'/restaurar', ['password' => 'errada'])->assertForbidden();
+        $super = $this->user(Role::SuperAdmin);
+        $this->actingAs($super)->get('/painel/backups/'.$file.'/baixar')->assertOk()->assertHeader('content-type', 'application/zip');
+        $this->actingAs($super)->post('/painel/backups/'.$file.'/restaurar', ['password' => 'errada'])->assertSessionHas('error');
+        $this->actingAs($super)->get('/painel/backups/..%2F.env/baixar')->assertNotFound();
 
         $this->actingAs($owner)->post('/painel/backups/agendamento', ['auto' => 'daily', 'auto_type' => 'banco', 'hour' => 2, 'keep' => 5])->assertSessionHas('success');
         $this->assertSame('daily', setting('backup.auto'));

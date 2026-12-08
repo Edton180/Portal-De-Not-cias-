@@ -145,9 +145,14 @@ class PostController extends Controller
      * ContentRenderer da página pública, com anúncios desligados e sem contar
      * leitura. Nunca grava no banco, não cria revisão nem log de atividade.
      */
-    public function renderPreview(Request $request, ?Post $post = null, AdService $ads, ContentRenderer $renderer, NewsFeed $feed): Response
+    public function renderPreview(Request $request, AdService $ads, ContentRenderer $renderer, NewsFeed $feed): Response
     {
         $user = $request->user();
+        // A rota de matéria nova não tem {post}: não deixar o container injetar um Post vazio.
+        $post = $request->route('post');
+        if ($post !== null && ! $post instanceof Post) {
+            $post = Post::findOrFail($post);
+        }
         if ($post) {
             $this->authorize('update', $post);
         } else {
@@ -563,4 +568,3 @@ class PostController extends Controller
         }
     }
 }
-

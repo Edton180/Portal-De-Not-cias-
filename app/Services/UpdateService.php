@@ -472,6 +472,7 @@ final class UpdateService
             $log('Colocando o site em manutenção...');
             try {
                 Artisan::call('down', ['--retry' => 60, '--refresh' => 30]);
+                // Se o processo morrer aqui (limite da hospedagem), o agendador tira o site da manutenção depois de 30 min.
                 $wentDown = true;
             } catch (Throwable) {
             }

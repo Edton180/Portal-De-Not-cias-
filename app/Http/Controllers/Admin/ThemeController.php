@@ -62,7 +62,7 @@ class ThemeController extends Controller
             'font_heading' => ['required', Rule::in(array_keys(config('themes.fonts')))],
             'font_body' => ['required', Rule::in(array_keys(config('themes.fonts')))],
             'radius' => ['required', 'integer', 'min:0', 'max:24'],
-            'custom_css' => ['nullable', 'string', 'max:50000'],
+            'custom_css' => ['nullable', 'string', 'max:50000', 'not_regex:/<\/?\s*(style|script)/i'],
         ];
         foreach (array_keys(config('themes.color_labels')) as $c) {
             $rules["colors.$c"] = ['required', 'regex:/^#[0-9a-fA-F]{6}$/'];

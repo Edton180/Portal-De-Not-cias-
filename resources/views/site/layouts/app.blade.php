@@ -50,7 +50,7 @@
     <style>{!! \App\Support\Theme::cssVariables() !!}</style>
     <style>:root{--etiq-bg:{{ setting('site.etiqueta_fundo', '#000000') }};--etiq-txt:{{ setting('site.etiqueta_texto', '#ffffff') }}}</style>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ config('portal.version') }}">
-    @if (setting('theme.custom_css'))<style>{!! str_ireplace('</style', '', (string) setting('theme.custom_css')) !!}</style>@endif
+    @if (setting('theme.custom_css'))<style>{!! str_replace('<', '\\3C ', (string) setting('theme.custom_css')) !!}</style>@endif
     @if (! $isPreview)<script type="application/ld+json">{!! json_encode(array_filter([
         '@context' => 'https://schema.org',
         '@type' => 'NewsMediaOrganization',
