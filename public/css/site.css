@@ -303,6 +303,14 @@ h1,h2,h3,h4{font-family:var(--f-heading);line-height:1.2;margin:0}
 .photo-frame img{position:relative;width:auto;max-width:100%;max-height:min(82vh,860px)}
 .post-cover figcaption,.richtext figcaption{font-size:13px;color:var(--c-muted);padding-top:6px}
 .credit{opacity:.85}
+.credit-sobre{position:absolute;bottom:10px;max-width:calc(100% - 20px);padding:4px 9px;border-radius:4px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;line-height:1.35;z-index:1}
+.credit-sobre.credit-left{left:10px}
+.credit-sobre.credit-right{right:10px;text-align:right}
+.marca-foto{position:absolute;z-index:2;height:auto;max-width:40%;pointer-events:none}
+.marca-foto.marca-top-left{top:10px;left:10px}
+.marca-foto.marca-top-right{top:10px;right:10px}
+.marca-foto.marca-bottom-left{bottom:10px;left:10px}
+.marca-foto.marca-bottom-right{bottom:10px;right:10px}
 .richtext{font-size:19px;line-height:1.7;overflow-wrap:break-word}
 .richtext p{margin:0 0 1.1em}
 .richtext h2{font-size:26px;margin:1.4em 0 .6em}

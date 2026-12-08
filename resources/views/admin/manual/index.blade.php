@@ -155,7 +155,7 @@
 <tr><td>Atualizado em</td><td>Escolha: registrar a atualização agora, manter a data de atualização atual ou usar uma data específica. Assim o leitor vê "atualizado em" quando a matéria muda.</td></tr>
 <tr><td>Autor, Editoria, Tags, Local</td><td>Quem assina, em qual editoria aparece, palavras-chave e a cidade do fato.</td></tr>
 <tr><td>Imagem de capa</td><td>Foto principal. Use <b>Enviar imagem</b> para subir do computador ou <b>Escolher da biblioteca</b> para usar uma foto já enviada. Aceita qualquer formato de foto e qualquer tamanho.</td></tr>
-<tr><td>Legenda e Crédito da foto</td><td>Texto abaixo da foto e quem fez a imagem.</td></tr>
+<tr><td>Legenda e Crédito da foto</td><td>Legenda é o texto abaixo da foto. Crédito é quem fez ou de onde veio a imagem, em texto livre. Em <b>Onde aparece o crédito</b>, escolha: embaixo da foto, ou sobre a foto no canto esquerdo ou direito.</td></tr>
 <tr><td>Vídeo principal</td><td>Pode substituir a capa por um vídeo (arquivo, YouTube, Instagram, TikTok, etc.). Em <b>Ao clicar no vídeo</b>, escolha se o leitor assiste no site ou é levado à rede social.</td></tr>
 <tr><td>Destaque</td><td>Deixa a notícia em destaque por um número de horas.</td></tr>
 <tr><td>Patrocinador</td><td>Marca a matéria como conteúdo patrocinado.</td></tr>
