@@ -25,6 +25,7 @@ use App\Services\ContentRenderer;
 use App\Services\EmbedThumbnails;
 use App\Services\MediaService;
 use App\Services\NewsFeed;
+use App\Support\CreditTag;
 use App\Support\Embed;
 use App\Support\HtmlSanitizer;
 use Illuminate\Contracts\View\View;
@@ -200,7 +201,7 @@ class PostController extends Controller
             'remove_cover' => ['nullable', 'boolean'],
             'cover_caption' => ['nullable', 'string', 'max:300'],
             'cover_credit' => ['nullable', 'string', 'max:150'],
-            'cover_credit_position' => ['nullable', 'in:'.implode(',', array_keys(\App\Support\CreditTag::POSITIONS)).',left,right'],
+            'cover_credit_position' => ['nullable', 'in:'.implode(',', array_keys(CreditTag::POSITIONS)).',left,right'],
             'video_url' => ['nullable', 'string', 'max:255'],
             'video_link_out' => ['nullable', 'boolean'],
             'location' => ['nullable', 'string', 'max:120'],
@@ -246,7 +247,7 @@ class PostController extends Controller
             'excerpt' => $data['excerpt'] ?? null,
             'cover_caption' => $data['cover_caption'] ?? null,
             'cover_credit' => $data['cover_credit'] ?? null,
-            'cover_credit_position' => ! empty($data['cover_credit_position']) ? \App\Support\CreditTag::normalize($data['cover_credit_position'], \App\Support\CreditTag::default()) : null,
+            'cover_credit_position' => ! empty($data['cover_credit_position']) ? CreditTag::normalize($data['cover_credit_position'], CreditTag::default()) : null,
             'video_url' => ($data['video_url'] ?? null) && Embed::supports($data['video_url']) ? $data['video_url'] : null,
             'video_link_out' => $request->boolean('video_link_out'),
             'location' => $data['location'] ?? null,
@@ -402,7 +403,7 @@ class PostController extends Controller
             'remove_cover' => ['nullable', 'boolean'],
             'cover_caption' => ['nullable', 'string', 'max:300'],
             'cover_credit' => ['nullable', 'string', 'max:150'],
-            'cover_credit_position' => ['nullable', 'in:'.implode(',', array_keys(\App\Support\CreditTag::POSITIONS)).',left,right'],
+            'cover_credit_position' => ['nullable', 'in:'.implode(',', array_keys(CreditTag::POSITIONS)).',left,right'],
             'video_url' => ['nullable', 'url', 'max:255'],
             'video_link_out' => ['nullable', 'boolean'],
             'location' => ['nullable', 'string', 'max:120'],
@@ -446,7 +447,7 @@ class PostController extends Controller
             'excerpt' => $data['excerpt'] ?? null,
             'cover_caption' => $data['cover_caption'] ?? null,
             'cover_credit' => $data['cover_credit'] ?? null,
-            'cover_credit_position' => ! empty($data['cover_credit_position']) ? \App\Support\CreditTag::normalize($data['cover_credit_position'], \App\Support\CreditTag::default()) : null,
+            'cover_credit_position' => ! empty($data['cover_credit_position']) ? CreditTag::normalize($data['cover_credit_position'], CreditTag::default()) : null,
             'video_url' => $data['video_url'] ?? null,
             'video_link_out' => $request->boolean('video_link_out'),
             'location' => $data['location'] ?? null,

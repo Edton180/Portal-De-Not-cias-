@@ -294,10 +294,11 @@
         var range = saveRange();
         openPicker(function (m) {
           restoreRange(range);
-          var cap = window.prompt('Legenda da imagem (opcional):', m.credit ? 'Foto: ' + m.credit : '') || '';
-          var etiq = window.prompt('Texto da etiqueta em cima da foto (crédito ou direitos, ex.: "Reprodução" ou "Foto: Globo"). Deixe vazio para não mostrar:', m.credit || '') || '';
-          var html = '<figure' + (etiq ? ' data-credito="' + etiq.replace(/"/g, '&quot;').replace(/</g, '&lt;') + '"' : '') + '><img src="' + m.url + '" alt="' + (m.alt || '').replace(/"/g, '&quot;') + '">' + (cap ? '<figcaption>' + cap.replace(/</g, '&lt;') + '</figcaption>' : '') + '</figure><p><br></p>';
+          var cap = window.prompt('Legenda da imagem (opcional, aparece embaixo da foto):', '') || '';
+          var html = '<figure data-novo="1"' + (m.credit ? ' data-credito="' + String(m.credit).replace(/"/g, '&quot;').replace(/</g, '&lt;') + '"' : '') + '><img src="' + m.url + '" alt="' + (m.alt || '').replace(/"/g, '&quot;') + '">' + (cap ? '<figcaption>' + cap.replace(/</g, '&lt;') + '</figcaption>' : '') + '</figure><p><br></p>';
           exec('insertHTML', html);
+          var nova = area.querySelector('figure[data-novo]');
+          if (nova) { nova.removeAttribute('data-novo'); editarCredito(nova); }
         });
       }],
       ['🎬 Vídeo', 'Vídeo do computador (MP4, WebM ou MOV) tocando aqui no site', function () {
@@ -388,6 +389,46 @@
     };
     area.addEventListener('input', sync);
     ta.addEventListener('input', function () { if (wrap.classList.contains('source')) area.innerHTML = ta.value; });
+
+    // Crédito (etiqueta em cima da foto): clicar numa foto do texto abre a janela para criar, editar ou tirar
+    var posicoes = {}; var prontos = [];
+    try { posicoes = JSON.parse(ta.getAttribute('data-credit-positions') || '{}'); prontos = JSON.parse(ta.getAttribute('data-credit-presets') || '[]'); } catch (e) {}
+    var editarCredito = function (fig) {
+      var box = document.createElement('div'); box.className = 'modal'; box.setAttribute('role', 'dialog');
+      var lista = 'creditos-prontos-' + Date.now();
+      box.innerHTML = '<div class="modal-box" style="width:min(520px,100%)"><div class="modal-head"><strong>Crédito da foto</strong><button type="button" class="modal-close" data-x aria-label="Fechar">×</button></div>'
+        + '<div class="modal-body"><div class="field"><label>Texto do crédito (aparece numa etiqueta em cima da foto)</label><input type="text" maxlength="150" data-texto list="' + lista + '" placeholder="Ex.: Reprodução, Divulgação, Foto: Globo"><datalist id="' + lista + '"></datalist><small>Escreva o que quiser ou escolha um crédito pronto.</small></div>'
+        + '<div class="field"><label>Posição</label><select data-pos><option value="">Padrão do site</option></select></div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-ok>Salvar crédito</button><button type="button" class="btn btn-ghost" data-tirar>Tirar crédito</button><button type="button" class="btn btn-ghost" data-x>Cancelar</button></div></div></div>';
+      var dl = box.querySelector('datalist'); prontos.forEach(function (t) { var o = document.createElement('option'); o.value = t; dl.appendChild(o); });
+      var sel = box.querySelector('[data-pos]'); Object.keys(posicoes).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = posicoes[k]; sel.appendChild(o); });
+      var inp = box.querySelector('[data-texto]');
+      inp.value = fig.getAttribute('data-credito') || ''; sel.value = fig.getAttribute('data-credito-pos') || '';
+      var fechar = function () { box.remove(); area.focus(); sync(); };
+      box.querySelectorAll('[data-x]').forEach(function (b) { b.addEventListener('click', fechar); });
+      box.addEventListener('click', function (e) { if (e.target === box) fechar(); });
+      box.querySelector('[data-tirar]').addEventListener('click', function () { fig.removeAttribute('data-credito'); fig.removeAttribute('data-credito-pos'); fechar(); });
+      var salvar = function () {
+        var t = inp.value.trim();
+        if (t) { fig.setAttribute('data-credito', t); } else { fig.removeAttribute('data-credito'); }
+        if (t && sel.value) { fig.setAttribute('data-credito-pos', sel.value); } else { fig.removeAttribute('data-credito-pos'); }
+        fechar();
+      };
+      box.querySelector('[data-ok]').addEventListener('click', salvar);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); salvar(); } if (e.key === 'Escape') fechar(); });
+      document.body.appendChild(box); inp.focus(); inp.select();
+    };
+    area.addEventListener('click', function (e) {
+      var img = e.target && e.target.tagName === 'IMG' ? e.target : null;
+      if (!img) return;
+      var fig = img.closest('figure');
+      if (!fig || !area.contains(fig)) {
+        fig = document.createElement('figure'); img.parentNode.insertBefore(fig, img); fig.appendChild(img);
+      }
+      if (fig.classList.contains('embed') || fig.classList.contains('video-file')) return;
+      e.preventDefault();
+      editarCredito(fig);
+    });
     // colar como texto limpo (mantém parágrafos)
     area.addEventListener('paste', function (e) {
       var html = (e.clipboardData || window.clipboardData).getData('text/html');
@@ -404,7 +445,9 @@
       upload(e.dataTransfer.files[0], function (m) {
         exec('insertHTML', m.type === 'video'
           ? '<figure class="video-file"><video src="' + m.url + '"' + (m.poster ? ' poster="' + m.poster + '"' : '') + ' controls playsinline preload="metadata"></video></figure><p><br></p>'
-          : '<figure' + (m.credit ? ' data-credito="' + String(m.credit).replace(/"/g, '&quot;').replace(/</g, '&lt;') + '"' : '') + '><img src="' + m.url + '" alt=""></figure><p><br></p>');
+          : '<figure data-novo="1"' + (m.credit ? ' data-credito="' + String(m.credit).replace(/"/g, '&quot;').replace(/</g, '&lt;') + '"' : '') + '><img src="' + m.url + '" alt=""></figure><p><br></p>');
+        var nova = area.querySelector('figure[data-novo]');
+        if (nova) { nova.removeAttribute('data-novo'); editarCredito(nova); }
       });
     });
     var form = ta.closest('form');

@@ -29,6 +29,18 @@ class CreditTag
         'tr' => 'Sobre a foto: em cima, à direita',
     ];
 
+    /**
+     * Créditos prontos (Configurações › Logo e ícone), um por linha: aparecem como sugestão ao digitar.
+     *
+     * @return list<string>
+     */
+    public static function presets(): array
+    {
+        $text = (string) setting('site.creditos_prontos', "Reprodução\nDivulgação\nFoto: Arquivo pessoal\nImagem: Redes sociais\nFoto: Agência Pará\nFoto: Agência Brasil");
+
+        return array_values(array_unique(array_filter(array_map(fn ($l) => mb_substr(trim($l), 0, 150), preg_split('/\r?\n/', $text) ?: []))));
+    }
+
     /** Converte valores antigos ("left", "right") e desconhecidos. */
     public static function normalize(?string $code, string $default = 'below'): string
     {

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Support\CreditTag;
 use App\Support\Settings;
 use Database\Seeders\DemoSeeder;
 use Tests\TestCase;
@@ -80,5 +81,31 @@ class CoverCreditTest extends TestCase
         $post = $this->makePost(['cover_path' => 'demo/capa.jpg']);
 
         $this->assertStringNotContainsString('marca-foto', $this->get($post->url())->assertOk()->getContent());
+    }
+
+    public function test_credit_presets_are_created_and_offered_in_the_post_form(): void
+    {
+        $this->seed(DemoSeeder::class);
+        $this->actingAs($this->user(Role::SuperAdmin))
+            ->put('/painel/configuracoes/marca', ['creditos_prontos' => "Reprodução\nFoto: Portal HS\n\n<b>Imagem: TV</b>"])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(['Reprodução', 'Foto: Portal HS', 'Imagem: TV'], CreditTag::presets());
+
+        $this->actingAs($this->user(Role::Editor))->get('/painel/noticias/create')->assertOk()
+            ->assertSee('<option value="Foto: Portal HS">', false)
+            ->assertSee('data-credit-presets=', false);
+    }
+
+    public function test_body_photo_credit_saved_from_the_editor_keeps_its_position(): void
+    {
+        $this->seed(DemoSeeder::class);
+        $post = $this->makePost();
+        $this->actingAs($this->user(Role::Editor))->put(route('admin.posts.update', $post), [
+            'title' => $post->title, 'category_id' => $post->category_id, 'type' => 'news', 'action' => 'publish',
+            'body' => '<p>Texto</p><figure data-credito="Foto: Portal HS" data-credito-pos="br"><img src="/uploads/x.jpg" alt=""></figure>',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertStringContainsString('data-credito-pos="br"', $post->fresh()->body);
+        $this->assertStringContainsString('<span class="etq etq-br">Foto: Portal HS</span>', $this->get($post->fresh()->url())->getContent());
     }
 }

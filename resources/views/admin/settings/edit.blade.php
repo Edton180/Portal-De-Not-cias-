@@ -50,6 +50,9 @@
                 </div>
                 <div style="margin-top:10px"><span style="display:inline-block;padding:4px 9px;border-radius:4px;background:{{ setting('site.etiqueta_fundo') }};color:{{ setting('site.etiqueta_texto') }};font-size:12px">Reprodução</span> <small class="muted">exemplo com as cores salvas</small></div>
                 <p class="help">Vale para a capa e para as fotos do texto. Em cada matéria dá para escolher outra posição para a capa.</p>
+                <div class="field" style="margin-top:10px"><label>Créditos prontos (um por linha)</label>
+                    <textarea name="creditos_prontos" rows="5" placeholder="Reprodução&#10;Divulgação&#10;Foto: Arquivo pessoal">{{ old('creditos_prontos', implode("\n", \App\Support\CreditTag::presets())) }}</textarea>
+                    <small>Aparecem como sugestão ao digitar o crédito da capa e das fotos do texto. Crie, edite ou apague à vontade; o crédito de cada foto continua podendo ser qualquer texto.</small></div>
             </div>
             <div class="card" style="margin-top:18px;padding:14px">
                 <h3 style="margin:0 0 6px">Marca d'água na foto da matéria</h3>

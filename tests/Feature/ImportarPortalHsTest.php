@@ -30,9 +30,9 @@ class ImportarPortalHsTest extends TestCase
         parent::setUp();
         $this->user(Role::SuperAdmin);
         $this->pasta = sys_get_temp_dir().'/hs-antigo-'.uniqid();
-        File::makeDirectory($this->pasta.'/editor/midia/banner', 0755, true);
+        File::makeDirectory($this->pasta.'/editor/midia/banner/noticias', 0755, true);
         File::makeDirectory($this->pasta.'/img', 0755, true);
-        foreach (['editor/midia/10_midia_pcipal_img_1.webp', 'editor/midia/10_midia_2_img_1.webp', 'editor/midia/banner/hs_top_1.webp', 'img/hs-site.png', 'img/hs-logo.png'] as $f) {
+        foreach (['editor/midia/10_midia_pcipal_img_1.webp', 'editor/midia/10_midia_2_img_1.webp', 'editor/midia/banner/hs_top_1.webp', 'editor/midia/banner/A_1.webp', 'editor/midia/banner/noticias/10_banner_img_1.webp', 'img/hs-site.png', 'img/hs-logo.png'] as $f) {
             $im = imagecreatetruecolor(300, 200);
             str_ends_with($f, '.png') ? imagepng($im, $this->pasta.'/'.$f) : imagewebp($im, $this->pasta.'/'.$f);
         }
@@ -65,6 +65,7 @@ class ImportarPortalHsTest extends TestCase
         $this->assertNull($post->cover_credit_position, 'usa a posição padrão do site');
         $this->assertSame('band', setting('site.etiqueta_posicao'), 'faixa embaixo, como o site antigo');
         $this->assertStringContainsString('Primeiro bloco', $post->body);
+        $this->assertStringContainsString('alt="Publicidade"', $post->body, 'banner próprio da matéria vem junto');
         $this->assertStringContainsString('data-credito="Foto: Prefeitura"', $post->body);
         $this->assertStringContainsString("aspas 'simples' e barra \\ invertida", $post->body);
         $this->assertStringContainsString('data-embed-url="https://www.youtube.com/watch?v=blnfpEB6TOg"', $post->body);
@@ -96,7 +97,12 @@ class ImportarPortalHsTest extends TestCase
         $ad = Ad::where('name', 'Portal HS antigo – HS_TOP_1')->firstOrFail();
         $this->assertSame('header_top', $ad->position);
         $this->assertSame('https://exemplo.com/anunciante', $ad->link_url);
-        $this->assertSame(1, Ad::count(), 'banner sem imagem ou de grupo desconhecido não entra');
+        $this->assertFalse($ad->is_active, 'HS_TOP só aparecia na página HS Comunicação: entra desligado');
+        $a = Ad::where('name', 'Portal HS antigo – A_1')->firstOrFail();
+        $this->assertTrue($a->is_active, 'arquivo "A_1.webp" com letra maiúscula, como no site antigo');
+        $this->assertSame('home_after_headline', $a->position);
+        $this->assertSame('image', $a->type);
+        $this->assertSame(2, Ad::count(), 'banner sem imagem ou de grupo desconhecido não entra');
         $this->assertNotNull(setting('site.logo'));
         $this->assertTrue(Category::where('name', 'Música')->exists());
     }
@@ -143,6 +149,6 @@ class ImportarPortalHsTest extends TestCase
         $this->importar();
 
         $this->assertSame($total, Post::count());
-        $this->assertSame(1, Ad::count());
+        $this->assertSame(2, Ad::count());
     }
 }

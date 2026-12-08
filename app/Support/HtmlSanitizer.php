@@ -185,7 +185,7 @@ final class HtmlSanitizer
             if ($name === 'data-embed-thumb' && ! self::safeUrl($value, true) && ! preg_match('#^[A-Za-z0-9_\-/]+\.(jpe?g|png|webp|gif)$#i', $value)) {
                 $el->removeAttribute($attr->name);
             }
-            if ($name === 'data-credito-pos' && ! isset(\App\Support\CreditTag::POSITIONS[$value])) {
+            if ($name === 'data-credito-pos' && ! isset(CreditTag::POSITIONS[$value])) {
                 $el->removeAttribute($attr->name);
             }
             if ($name === 'data-credito') {

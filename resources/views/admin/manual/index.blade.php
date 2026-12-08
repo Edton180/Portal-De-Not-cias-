@@ -158,7 +158,7 @@
 <tr><td>Autor, Editoria, Tags, Local</td><td>Quem assina, em qual editoria aparece, palavras-chave e a cidade do fato.</td></tr>
 <tr><td>Imagem de capa</td><td>Foto principal. Use <b>Enviar imagem</b> para subir do computador ou <b>Escolher da biblioteca</b> para usar uma foto já enviada. Aceita qualquer formato de foto e qualquer tamanho.</td></tr>
 <tr><td>Onde aparece o crédito</td><td>A etiqueta (tarja) fica <b>em cima da foto</b>. Escolha a posição: embaixo, em cima ou no meio, à esquerda, no centro ou à direita, ou a faixa na largura toda (como o "reprodução" do Portal HS). "Padrão do site" usa a posição de Configurações › Logo e ícone.</td></tr>
-<tr><td>Etiqueta na foto do texto</td><td>Ao inserir uma imagem no texto (botão 🖼 Imagem), o sistema pergunta o texto da etiqueta em cima da foto (ex.: "Reprodução" ou "Foto: Globo"). Deixe vazio para não mostrar.</td></tr>
+<tr><td>Crédito na foto do texto</td><td>Ao inserir uma foto no texto, abre a janela <b>Crédito da foto</b>: escreva o texto (ex.: "Reprodução" ou "Foto: Globo") ou escolha um crédito pronto, e a posição. Para <b>editar ou tirar depois</b>, clique na foto dentro do texto. No editor, cada foto mostra o crédito atual num selo.</td></tr>
 <tr><td>Legenda e Crédito da foto</td><td>Legenda é o texto abaixo da foto. Crédito é quem fez ou de onde veio a imagem, em texto livre. Em <b>Onde aparece o crédito</b>, escolha: embaixo da foto, ou sobre a foto no canto superior esquerdo ou direito. Esse texto aparece numa etiqueta, com a cor configurada em Configurações › Logo e ícone.</td></tr>
 <tr><td>Vídeo principal</td><td>Pode substituir a capa por um vídeo (arquivo, YouTube, Instagram, TikTok, etc.). Em <b>Ao clicar no vídeo</b>, escolha se o leitor assiste no site ou é levado à rede social.</td></tr>
 <tr><td>Destaque</td><td>Deixa a notícia em destaque por um número de horas.</td></tr>
@@ -550,6 +550,7 @@
     <li><b>Etiqueta de crédito nas fotos</b>: cor do fundo e cor do texto da etiqueta que aparece em cima das fotos da capa e do texto.</li>
     <li><b>Marca d'água na foto</b>: logo sobre a foto da capa, em um dos cantos, com tamanho ajustável.</li>
     <li><b>Posição padrão da etiqueta</b>: onde a tarja de crédito fica nas fotos (capa e texto).</li>
+    <li><b>Créditos prontos</b>: lista de créditos usados sempre (um por linha). Aparecem como sugestão ao digitar o crédito; crie, edite ou apague quando quiser.</li>
     <li><b>Logo</b> e <b>Logo do rodapé</b>.</li>
     <li><b>Favicon</b>: o ícone da aba do navegador (png, jpg ou webp, até 1 MB).</li>
     <li><b>Imagem de compartilhamento</b>: a imagem que aparece quando alguém compartilha o site no WhatsApp ou nas redes.</li>

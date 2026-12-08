@@ -105,7 +105,8 @@ O site antigo do Portal HS é um sistema em PHP próprio: as notícias estão no
 | Região (Tucuruí, Breu Branco...) | Campo "Local" e uma tag com o nome da cidade |
 | Notícias desativadas | Matérias arquivadas (fora do site, mas guardadas) |
 | Matérias de teste desativadas ("Teste", "Lorem ipsum"...) | Não entram |
-| Banners (A_1 a N_5, DESTAQUE, HS_TOP, HS_BOTTOM) com link | Anúncios de imagem, já com o link de cada anunciante |
+| Banners (A_1 a N_5, DESTAQUE, HS_TOP, HS_BOTTOM) com link, em webp, gif, jpg, png ou mp4 | Anúncios de imagem ou de vídeo, já com o link de cada anunciante. F, K, L, HS_TOP e HS_BOTTOM não apareciam nas páginas de notícias: entram desligados |
+| Banner de dentro da matéria (`banner/noticias/{id}_banner_img_N`) | Imagem com o link do anunciante, no mesmo trecho do texto |
 | `img/hs-site.png` e `img/hs-logo.png` | Logo do site e ícone |
 | Usuários administradores | Contas de Editor com a mesma senha |
 | Leitores cadastrados | Não são migrados (dados pessoais ficam de fora, LGPD) |
@@ -207,7 +208,9 @@ duplica nada, mas gasta recursos à toa.
 
 1. Crie o cron permanente do portal (passo 6 de [Instalar no cPanel / hPanel](instalacao/cpanel.md)).
 2. **Publicidade › Anúncios**: os banners entram com o nome `Portal HS antigo – A_1` etc. Confira a posição de
-   cada grupo e ajuste se precisar. Em **Posições e carrossel**, ligue o carrossel nas posições com vários
+   cada grupo e ajuste se precisar. Posições usadas (tiradas das páginas do site antigo): DESTAQUE → topo;
+   A → depois da manchete; B e E → entre seções; C e G → lateral (topo); D e M → lateral fixa; H → antes do
+   rodapé; I e J → dentro das listas; N → depois da matéria. Em **Posições e carrossel**, ligue o carrossel nas posições com vários
    banners.
 3. **Organização do site › Menus e abas**: monte o menu (por exemplo Notícias, Tucuruí, Região, Vídeos).
 4. **Configurações › Logo e ícone**: confira o logo, escolha o que mostrar no cabeçalho e as cores da etiqueta

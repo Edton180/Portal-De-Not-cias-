@@ -16,6 +16,7 @@ use App\Mail\SimpleMail;
 use App\Models\ActivityLog;
 use App\Models\Page;
 use App\Services\MediaService;
+use App\Support\CreditTag;
 use App\Support\Settings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -265,7 +266,8 @@ class SettingController extends Controller
             'cabecalho_modo' => ['nullable', 'in:auto,logo_nome,nome'],
             'etiqueta_fundo' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'etiqueta_texto' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'etiqueta_posicao' => ['nullable', 'in:'.implode(',', array_keys(\App\Support\CreditTag::POSITIONS))],
+            'etiqueta_posicao' => ['nullable', 'in:'.implode(',', array_keys(CreditTag::POSITIONS))],
+            'creditos_prontos' => ['nullable', 'string', 'max:5000'],
         ]);
         $out = [];
         if ($request->has('cabecalho_modo')) {
@@ -274,8 +276,11 @@ class SettingController extends Controller
         if ($request->has('etiqueta_fundo')) {
             $out['site.etiqueta_fundo'] = $request->input('etiqueta_fundo', '#000000');
         }
+        if ($request->has('creditos_prontos')) {
+            $out['site.creditos_prontos'] = trim(strip_tags((string) $request->input('creditos_prontos')));
+        }
         if ($request->has('etiqueta_posicao')) {
-            $out['site.etiqueta_posicao'] = \App\Support\CreditTag::normalize($request->input('etiqueta_posicao'), 'bl');
+            $out['site.etiqueta_posicao'] = CreditTag::normalize($request->input('etiqueta_posicao'), 'bl');
         }
         if ($request->has('etiqueta_texto')) {
             $out['site.etiqueta_texto'] = $request->input('etiqueta_texto', '#ffffff');

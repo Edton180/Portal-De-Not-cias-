@@ -41,26 +41,35 @@ use Throwable;
  */
 class PortalHsImporter
 {
-    /** Onde cada grupo de banners do site antigo entra neste portal (ajustável depois em Anúncios). */
+    /**
+     * Onde cada grupo de banners do site antigo entra neste portal, tirado das páginas antigas
+     * (index.php, noticia-cuerpo-noticia.php, noticias/regiao/video-cuerpo.php). Ajustável depois em Anúncios.
+     */
     public const BANNER_POSITIONS = [
-        'HS_TOP' => 'header_top',
-        'DESTAQUE' => 'home_carousel',
-        'A' => 'home_after_headline',
-        'B' => 'home_between_sections',
-        'C' => 'sidebar_top',
-        'D' => 'sidebar_sticky',
-        'E' => 'article_before',
-        'F' => 'article_after',
-        'G' => 'article_inside',
-        'H' => 'list_top',
-        'I' => 'article_carousel',
-        'J' => 'home_between_sections',
-        'K' => 'list_inside',
-        'L' => 'sidebar_top',
-        'M' => 'home_between_sections',
-        'N' => 'sidebar_sticky',
-        'HS_BOTTOM' => 'footer_top',
+        'DESTAQUE' => 'header_top',          // "Banner Superior": topo de todas as páginas
+        'A' => 'home_after_headline',        // bloco depois das primeiras notícias
+        'B' => 'home_between_sections',      // ao lado do A, no mesmo bloco
+        'C' => 'sidebar_top',                // lateral das listas e da matéria
+        'D' => 'sidebar_sticky',             // lateral da página inicial e das regiões
+        'E' => 'home_between_sections',      // "Banner Intermedio", largura toda
+        'G' => 'sidebar_top',                // lateral da página inicial (HS Comunicação)
+        'H' => 'footer_top',                 // "Banner 2 final", antes do rodapé
+        'I' => 'list_inside',                // listas: bloco 3
+        'J' => 'list_inside',                // listas: bloco 3
+        'M' => 'sidebar_sticky',             // matéria: "2º banner lateral"
+        'N' => 'article_after',              // matéria: banner depois do texto
+        'F' => 'home_between_sections',      // não aparece em nenhuma página: entra desligado
+        'K' => 'home_between_sections',      // idem
+        'L' => 'home_between_sections',      // idem
+        'HS_TOP' => 'header_top',            // página HS Comunicação (não existe aqui): entra desligado
+        'HS_BOTTOM' => 'footer_top',         // idem
     ];
+
+    /** Grupos que o site antigo não mostrava nas páginas de notícias: entram desligados. */
+    private const BANNERS_OFF = ['F', 'K', 'L', 'HS_TOP', 'HS_BOTTOM'];
+
+    /** Formatos que o site antigo aceitava nos banners (mp4 = banner em vídeo). */
+    private const BANNER_EXT = ['webp', 'gif', 'jpg', 'jpeg', 'png', 'mp4'];
 
     /** Palavras-chave que o site antigo usava como "sem chapéu". */
     private const NO_KICKER = ['PORTAL HS', 'PORTALHS', 'HS', ''];
@@ -366,6 +375,15 @@ class PortalHsImporter
             if ($body === '') {
                 $html .= $this->rewriteImages((string) ($row['texto_'.$i] ?? ''), $title);
             }
+            // banner próprio da matéria (editor/midia/banner/noticias/{id}_banner_img_{i}.webp), com o link do bloco
+            $link = trim((string) ($row['link_banner_'.$i] ?? ''));
+            if (! $noPhotos && ! $this->youtube($link)) {
+                $banner = $this->store('editor/midia/banner/noticias/'.$row['id'].'_banner_img_'.$i.'.webp', 'Publicidade', null, 'anuncios', true);
+                if ($banner) {
+                    $img = '<img src="'.e(media_url($banner, 'large')).'" alt="Publicidade">';
+                    $html .= '<figure>'.(preg_match('#^https?://#i', $link) ? '<a href="'.e($link).'" target="_blank" rel="sponsored noopener">'.$img.'</a>' : $img).'</figure>';
+                }
+            }
             foreach (['youtube_'.$i, 'link_banner_'.$i] as $field) {
                 $value = trim((string) ($row[$field] ?? ''));
                 if ($value !== '' && ($yt = $this->youtube($value))) {
@@ -466,28 +484,35 @@ class PortalHsImporter
             if (Ad::where('name', $adName)->exists()) {
                 continue;
             }
-            $image = null;
-            foreach (['webp', 'jpg', 'jpeg', 'png', 'gif'] as $ext) {
-                $image = $this->store('editor/midia/banner/'.strtolower($name).'.'.$ext, $adName, null, 'anuncios');
-                if ($image) {
-                    break;
+            // o site antigo grava "A_1.webp" (letra maiúscula) e "destaque_1.webp" (minúscula): no Linux faz diferença
+            $original = trim((string) $row['nombre']);
+            $names = array_values(array_unique([$original, strtolower($original), strtoupper($original), $m[1] === $original ? $original : strtolower($m[1]).'_'.$m[2]]));
+            $file = null;
+            foreach ($names as $n) {
+                foreach (self::BANNER_EXT as $ext) {
+                    $path = $this->store('editor/midia/banner/'.$n.'.'.$ext, $adName, null, 'anuncios', true);
+                    if ($path) {
+                        $file = [$path, $ext];
+                        break 2;
+                    }
                 }
             }
-            if (! $image) {
+            if (! $file) {
                 continue;
             }
             $link = trim((string) $row['link']);
             Ad::create([
                 'name' => $adName,
                 'position' => self::BANNER_POSITIONS[$m[1]],
-                'type' => 'image',
-                'image_path' => $image,
+                'type' => $file[1] === 'mp4' ? 'video' : 'image',
+                'image_path' => $file[1] === 'mp4' ? null : $file[0],
+                'video_path' => $file[1] === 'mp4' ? $file[0] : null,
                 'alt' => 'Publicidade',
                 'link_url' => preg_match('#^https?://#i', $link) ? $link : null,
                 'new_tab' => true,
                 'device' => 'all',
                 'weight' => 1,
-                'is_active' => true,
+                'is_active' => ! in_array($m[1], self::BANNERS_OFF, true),
             ]);
             $this->report['banners']++;
         }
@@ -555,7 +580,7 @@ class PortalHsImporter
     }
 
     /** Copia uma foto do site antigo para a biblioteca do portal. Devolve o caminho em uploads/. */
-    private function store(string $relative, string $alt, ?string $credit, string $folder = ''): ?string
+    private function store(string $relative, string $alt, ?string $credit, string $folder = '', bool $quiet = false): ?string
     {
         $relative = str_replace('\\', '/', ltrim($relative, '/'));
         if ($relative === '' || str_contains($relative, '..')) {
@@ -568,14 +593,14 @@ class PortalHsImporter
             if ($local === '' || ! is_file($local)) {
                 $base = rtrim((string) ($this->options['url'] ?? ''), '/');
                 if ($base === '') {
-                    $this->report['fotos_faltando']++;
+                    $quiet || $this->report['fotos_faltando']++;
 
                     return null;
                 }
                 $url = $base.'/'.implode('/', array_map('rawurlencode', explode('/', $relative)));
                 $res = UrlGuard::http($url, 30)->get($url);
                 if (! $res->successful() || strlen($res->body()) < 100) {
-                    $this->report['fotos_faltando']++;
+                    $quiet || $this->report['fotos_faltando']++;
 
                     return null;
                 }
@@ -583,12 +608,15 @@ class PortalHsImporter
                 file_put_contents($tmp, $res->body());
                 $local = $tmp;
             }
-            $media = $this->media->store(new UploadedFile($local, basename($relative), null, null, true), null, Str::limit($alt, 250, ''), $credit, $folder);
+            $upload = new UploadedFile($local, basename($relative), null, null, true);
+            $media = Str::lower(pathinfo($relative, PATHINFO_EXTENSION)) === 'mp4'
+                ? $this->media->storeVideo($upload, null, Str::limit($alt, 250, ''), $credit, $folder ?: 'videos')
+                : $this->media->store($upload, null, Str::limit($alt, 250, ''), $credit, $folder);
             $this->report['fotos']++;
 
             return $media->path;
         } catch (Throwable $e) {
-            $this->report['fotos_faltando']++;
+            $quiet || $this->report['fotos_faltando']++;
 
             return null;
         } finally {

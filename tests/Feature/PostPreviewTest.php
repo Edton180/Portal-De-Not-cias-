@@ -16,7 +16,6 @@ use App\Enums\Role;
 use App\Models\Category;
 use App\Models\Post;
 use App\Models\PostRevision;
-use App\Models\User;
 use Tests\TestCase;
 
 class PostPreviewTest extends TestCase
