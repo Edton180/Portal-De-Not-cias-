@@ -30,13 +30,21 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+        if ($request->isSecure()) {
+            // Depois da primeira visita por https, o navegador não aceita mais abrir o site por http por 1 ano.
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
+        }
 
         if ($request->is('painel') || $request->is('painel/*') || $request->is('install') || $request->is('install/*') || $request->is('entrar')) {
             $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
-            $response->headers->set('Content-Security-Policy', "default-src 'self'; img-src 'self' data: https: http:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self' https:; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'self'");
+            // páginas do painel e do login nunca ficam guardadas no navegador nem em proxies
+            $response->headers->set('Cache-Control', 'no-store, private');
+            $response->headers->set('Content-Security-Policy', "default-src 'self'; object-src 'none'; img-src 'self' data: https: http:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self' https:; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'self'");
         } else {
             $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
-            $response->headers->set('Content-Security-Policy', "frame-ancestors 'self'; base-uri 'self'; upgrade-insecure-requests");
+            $response->headers->set('Content-Security-Policy', "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests");
         }
 
         return $response;

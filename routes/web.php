@@ -74,6 +74,13 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
         Route::delete('midia/{media}', [Admin\MediaController::class, 'destroy'])->name('media.destroy');
     });
 
+    Route::middleware('can.do:system.manage')->prefix('importar/envio')->name('import.upload.')->group(function () {
+        Route::post('iniciar', [Admin\ImportUploadController::class, 'start'])->middleware('throttle:30,1')->name('start');
+        Route::post('{id}', [Admin\ImportUploadController::class, 'chunk'])->where('id', '[0-9a-f]{16}')->middleware('throttle:1500,1')->name('chunk');
+        Route::post('{id}/concluir', [Admin\ImportUploadController::class, 'finish'])->where('id', '[0-9a-f]{16}')->middleware('throttle:30,1')->name('finish');
+        Route::delete('{id}', [Admin\ImportUploadController::class, 'discard'])->where('id', '[0-9a-f]{16}')->name('discard');
+    });
+
     Route::middleware('can.do:posts.edit_all')->group(function () {
         Route::get('importar', [Admin\ImportController::class, 'index'])->name('import.index');
         Route::post('importar', [Admin\ImportController::class, 'store'])->name('import.store');

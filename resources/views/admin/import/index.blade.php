@@ -50,10 +50,28 @@
     <div class="field"><label>Arquivo do backup</label><input type="file" name="sql_file" accept=".sql,.zip,.gz">
         <small>.sql, ou compactado em .zip ou .gz (bem menor: compacte antes de enviar). Limite de envio do servidor: {{ $maxUpload }}.</small></div>
     @if (auth()->user()->hasPermission('system.manage'))
+        <div class="card" style="background:var(--bg,#f6f7f9);margin:10px 0">
+            <h3 style="margin-top:0">Enviar arquivos grandes por aqui (recomendado)</h3>
+            <p class="help">Escolha o arquivo e espere a barra chegar a 100%. O envio é feito em partes, funciona em qualquer hospedagem e, se a internet cair, é só escolher o <b>mesmo arquivo</b> de novo que ele continua de onde parou. Deixe esta página aberta.</p>
+            <div class="field envio" data-envio data-target="sql_path" data-start="{{ route('admin.import.upload.start') }}" data-base="{{ url('painel/importar/envio') }}">
+                <label>1) Backup do banco (.sql, .zip ou .gz)</label>
+                <input type="file" accept=".sql,.zip,.gz" data-envio-file>
+                <progress value="0" max="100" style="width:100%;display:none" data-envio-bar></progress>
+                <small data-envio-status>Nenhum arquivo enviado ainda.</small>
+            </div>
+            <div class="field envio" data-envio data-target="old_folder" data-start="{{ route('admin.import.upload.start') }}" data-base="{{ url('painel/importar/envio') }}">
+                <label>2) Arquivos do site antigo (o .zip do public_html, com as fotos)</label>
+                <input type="file" accept=".zip" data-envio-file>
+                <progress value="0" max="100" style="width:100%;display:none" data-envio-bar></progress>
+                <small data-envio-status>Opcional. Sem ele, o sistema tenta baixar as fotos do endereço do site antigo.</small>
+            </div>
+        </div>
+    @endif
+    @if (auth()->user()->hasPermission('system.manage'))
         <div class="row">
-            <div class="field"><label>Ou: caminho do arquivo já no servidor</label><input type="text" name="sql_path" value="{{ old('sql_path') }}" placeholder="/home/usuario/domains/site.com.br/banco-antigo.sql">
+            <div class="field"><label>Caminho do banco no servidor (preenchido sozinho após o envio)</label><input type="text" name="sql_path" value="{{ old('sql_path') }}" placeholder="/home/usuario/domains/site.com.br/banco-antigo.sql">
                 <small>Para backups grandes: envie pelo Gerenciador de Arquivos da hospedagem e cole o caminho aqui.</small>@error('sql_path')<small class="error">{{ $message }}</small>@enderror</div>
-            <div class="field"><label>Arquivos do site antigo no servidor (fotos): pasta ou .zip</label><input type="text" name="old_folder" value="{{ old('old_folder') }}" placeholder="/home/usuario/site-antigo.zip ou /home/usuario/public_html_antigo">
+            <div class="field"><label>Pasta ou .zip do site antigo no servidor (preenchido sozinho após o envio)</label><input type="text" name="old_folder" value="{{ old('old_folder') }}" placeholder="/home/usuario/site-antigo.zip ou /home/usuario/public_html_antigo">
                 <small>O .zip que a hospedagem gerou (não precisa extrair) ou a pasta do site antigo. O sistema acha sozinho onde estão as fotos, mesmo dentro de <code>public_html/</code> (Portal HS: <code>editor/midia</code>; WordPress: <code>wp-content</code>).</small>@error('old_folder')<small class="error">{{ $message }}</small>@enderror</div>
         </div>
     @endif

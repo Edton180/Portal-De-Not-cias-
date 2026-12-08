@@ -37,6 +37,7 @@ class ManualAndImportTest extends TestCase
             ->assertSee('Trocar o site antigo por este portal', false)
             ->assertSee('banco de dados novo', false)
             ->assertSee('Voltar atrás', false)
+            ->assertSee('Enviar arquivos grandes por aqui', false)
             ->assertSee('Limite de consultas do GitHub', false);
     }
 

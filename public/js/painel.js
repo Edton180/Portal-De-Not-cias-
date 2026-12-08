@@ -730,3 +730,67 @@
   });
 })();
 
+
+/* Envio de arquivos grandes em partes (Importar matérias > Backup do banco). */
+(function () {
+  var boxes = document.querySelectorAll('[data-envio]');
+  if (!boxes.length) return;
+  var meta = document.querySelector('meta[name="csrf-token"]');
+  var token = meta ? meta.content : '';
+  var hdr = { 'X-CSRF-TOKEN': token, Accept: 'application/json' };
+  var fmt = function (b) { return b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : (b / 1048576).toFixed(1) + ' MB'; };
+  var wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+  boxes.forEach(function (box) {
+    var input = box.querySelector('[data-envio-file]');
+    var bar = box.querySelector('[data-envio-bar]');
+    var status = box.querySelector('[data-envio-status]');
+    var target = document.querySelector('[name="' + box.dataset.target + '"]');
+    input.addEventListener('change', async function () {
+      var file = input.files[0];
+      if (!file) return;
+      input.disabled = true;
+      bar.style.display = 'block';
+      try {
+        var fd = new FormData();
+        fd.append('name', file.name);
+        fd.append('size', file.size);
+        var res = await fetch(box.dataset.start, { method: 'POST', headers: hdr, body: fd, credentials: 'same-origin' });
+        var info = await res.json();
+        if (!res.ok) throw new Error(info.message || ('erro ' + res.status));
+        var offset = info.offset, falhas = 0;
+        while (offset < file.size) {
+          var part = file.slice(offset, offset + info.chunk);
+          var f = new FormData();
+          f.append('offset', offset);
+          f.append('chunk', part, 'parte');
+          try {
+            var r = await fetch(box.dataset.base + '/' + info.id, { method: 'POST', headers: hdr, body: f, credentials: 'same-origin' });
+            if (r.status === 419) throw new Error('A sessão expirou. Recarregue a página e escolha o arquivo de novo.');
+            var j = await r.json().catch(function () { return {}; });
+            if (r.status === 409 && typeof j.offset === 'number') { offset = j.offset; continue; }
+            if (!r.ok) throw new Error(j.message || ('erro ' + r.status));
+            offset = j.offset;
+            falhas = 0;
+          } catch (e) {
+            if (/sessão/.test(e.message) || ++falhas >= 8) throw e;
+            status.textContent = 'Sem resposta, tentando de novo (' + falhas + ')...';
+            await wait(3000 * falhas);
+            continue;
+          }
+          bar.value = Math.floor(offset / file.size * 100);
+          status.textContent = 'Enviando ' + file.name + ': ' + fmt(offset) + ' de ' + fmt(file.size) + ' (' + bar.value + '%)';
+        }
+        var done = await fetch(box.dataset.base + '/' + info.id + '/concluir', { method: 'POST', headers: hdr, credentials: 'same-origin' });
+        var d = await done.json();
+        if (!done.ok) throw new Error(d.message || ('erro ' + done.status));
+        bar.value = 100;
+        if (target) target.value = d.path;
+        status.textContent = 'Pronto: ' + d.name + ' (' + fmt(d.size) + ') está no servidor.';
+      } catch (e) {
+        status.textContent = 'Parou: ' + e.message + ' Escolha o mesmo arquivo para continuar.';
+      }
+      input.disabled = false;
+      input.value = '';
+    });
+  });
+})();

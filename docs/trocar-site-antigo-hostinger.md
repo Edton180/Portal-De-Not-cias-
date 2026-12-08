@@ -17,6 +17,36 @@ com outros nomes de menu (veja o [guia do cPanel](instalacao/cpanel.md)).
 Troque `portalhs.com` pelo domínio do seu cliente e `USUARIO` pelo seu usuário da hospedagem (o hPanel mostra
 em **Acessar: FTP · SSH · IP**; é algo como `u` seguido de números).
 
+## Respostas rápidas (leia primeiro)
+
+**Se eu só fizer o backup da Hostinger e restaurar, o site novo aparece?**
+Não. O backup da Hostinger é uma **rede de segurança**: ele guarda uma foto do site antigo (arquivos e banco) e
+devolve o site antigo do jeito que estava. Ele não transforma o site antigo em portal novo. Quem faz a
+transformação (matérias, fotos, banners, equipe, créditos) é a **importação do próprio painel**, na fase 4.
+Pelo que a tela de Backups da Hostinger informa, o backup **não inclui arquivos `.sql` soltos na pasta do
+site, cache e plugins de backup**, e arquivos e banco são restaurados em separado. Por isso, além dele, você
+exporta o banco por conta própria (fase 1).
+
+**As fotos e as matérias passam pelo painel, sem eu copiar arquivos?**
+Sim. Em **Conteúdo › Importar matérias › Backup do banco de dados** o painel lê o `.sql` e as fotos do site
+antigo e monta tudo no padrão novo. Você escolhe **um** destes dois caminhos (a fase 4 explica):
+
+| Caminho | Quando usar | O que você faz |
+|---|---|---|
+| **A. Pelo servidor** (o mais simples) | O site antigo e o portal novo estão **na mesma hospedagem** (o caso do Portal HS) | Nada para enviar: você só informa a pasta do site antigo. Os 4 GB de fotos não viajam pela internet. |
+| **B. Enviar pelo painel** | O site antigo está em **outra** hospedagem, ou você tem só os arquivos no computador/Drive | No painel, escolha o `.sql` e o `.zip` do site. O envio é **por partes e retomável**, aceita arquivos de vários GB e funciona em qualquer hospedagem. |
+
+**E o Google Drive?**
+Use o Drive como **cópia de segurança**. O painel não lê o Drive direto. Se precisar do caminho B, baixe os
+arquivos do Drive para o aparelho e escolha-os no painel. Subir 4 GB é demorado: com o site antigo na mesma
+hospedagem, o caminho A evita isso.
+
+**Quanto tempo o site fica fora do ar?**
+Nenhum. O portal novo é montado num endereço de teste. A troca (fase 6) leva de 15 a 30 minutos, e dá para
+voltar ao site antigo em 5 minutos.
+
+---
+
 ## Visão geral
 
 | Fase | O que fazer | Mexe no site no ar? | Tempo |
@@ -168,18 +198,34 @@ hospedagem.
 
 ### 4.1 Pelo painel (sem terminal)
 
+Entre em **Conteúdo › Importar matérias › Backup do banco de dados (.sql)** e siga **um** dos caminhos.
+
+**Caminho A: arquivos já na hospedagem (recomendado para o Portal HS)**
+
 1. No **Gerenciador de arquivos**, dentro de `domains/portalhs.com/`, crie a pasta `importacao` (**fora** da
-   `public_html`) e envie nela o `.sql` da camada B. Arquivo grande que o navegador não aceita? Envie por FTP.
-2. No painel do portal novo: **Conteúdo › Importar matérias › Backup do banco de dados (.sql)**.
-3. Em **Caminho do arquivo já no servidor**, cole:
+   `public_html`) e coloque nela o `.sql` da camada B (pode enviar pelo próprio Gerenciador de arquivos).
+2. Em **Caminho do banco no servidor**, cole:
    `/home/USUARIO/domains/portalhs.com/importacao/banco-antigo-AAAA-MM-DD.sql`
-4. Em **Arquivos do site antigo: pasta ou .zip**, cole a pasta do site antigo:
-   `/home/USUARIO/domains/portalhs.com/public_html` (o sistema acha `editor/midia` sozinho).
-5. Clique em **Enviar e conferir**. A tela mostra o formato (Portal HS) e **quantas matérias há no backup**:
+3. Em **Pasta ou .zip do site antigo no servidor**, cole `/home/USUARIO/domains/portalhs.com/public_html`.
+   O sistema acha `editor/midia` sozinho.
+
+**Caminho B: enviar pelo painel (qualquer hospedagem)**
+
+1. No quadro **Enviar arquivos grandes por aqui**, em **1) Backup do banco**, escolha o `.sql` (ou `.zip`/`.gz`).
+2. Espere a barra chegar a 100% e a mensagem "Pronto". O caminho do arquivo é preenchido sozinho.
+3. Em **2) Arquivos do site antigo**, escolha o `.zip` do `public_html`. Mesma espera.
+4. Internet caiu ou a página fechou? Abra a tela de novo e escolha **o mesmo arquivo**: o envio continua de onde
+   parou. Mantenha a página aberta enquanto envia.
+5. Só quem é **super administrador** vê esse quadro. Os arquivos ficam em `storage/app/importacoes`, fora da
+   pasta pública, e são apagados quando você clica em **Apagar o arquivo do backup** no fim da importação.
+
+**Nos dois caminhos, depois:**
+
+1. Clique em **Enviar e conferir**. A tela mostra o formato (Portal HS) e **quantas matérias há no backup**:
    anote esse número.
-6. Clique em **Começar importação**. A barra mostra o andamento. Se a página fechar, abra de novo e clique em
+2. Clique em **Começar importação**. A barra mostra o andamento. Se a página fechar, abra de novo e clique em
    **Continuar importação**. Nada é duplicado.
-7. No fim, clique em **Apagar o arquivo do backup**.
+3. No fim, clique em **Apagar o arquivo do backup**.
 
 ### 4.2 Pelo terminal (SSH), mais rápido e sem limite de tempo
 

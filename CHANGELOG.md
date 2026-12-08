@@ -2,6 +2,18 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.6.0 — dezembro de 2026
+
+**Envio de arquivos grandes pelo painel e segurança reforçada**
+- Importar matérias › Backup do banco: novo quadro **Enviar arquivos grandes por aqui**. O .sql e o .zip do
+  site antigo (vários GB) sobem em partes, com barra de progresso, retomando de onde parou se a internet cair,
+  em qualquer hospedagem (sem depender do limite de envio do PHP). Só para o super administrador.
+- Guia de troca do site antigo mais simples: respostas rápidas (o que o backup da hospedagem faz e não faz),
+  caminho A (pelo servidor) e caminho B (envio pelo painel).
+- Segurança: HSTS em https, `object-src 'none'`, painel e login sem cache no navegador, bloqueio de arquivos
+  ocultos e de sobras (.sql, .bak, .log, .ini) na pasta pública, confiança no aviso de https de proxies
+  (Cloudflare, Nginx, LiteSpeed) sem aceitar IP falsificado (`TRUSTED_PROXIES` no `.env` para quem tem proxy próprio).
+
 ## 1.5.2 — dezembro de 2026
 
 **Manual de troca do site antigo e atualizador mais firme**
