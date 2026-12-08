@@ -16,6 +16,7 @@ use App\Models\Post;
 use App\Models\User;
 use App\Services\BackupService;
 use App\Services\Importer;
+use App\Services\Legado\PastaAntiga;
 use App\Services\Legado\PortalHsImporter;
 use App\Services\Legado\SqlDumpReader;
 use App\Services\MediaService;
@@ -77,7 +78,7 @@ Artisan::command('portal:import {arquivo} {--tipo=} {--editoria=} {--autor=} {--
 
 // Migração do sistema antigo do Portal HS (PHP próprio): editorias, notícias com fotos, banners, equipe e logos.
 Artisan::command('portal:importar-portalhs {sql : arquivo .sql exportado do phpMyAdmin}
-    {--pasta= : pasta do site antigo no servidor (onde ficam editor/midia e img)}
+    {--pasta= : pasta do site antigo no servidor, ou o .zip dele (onde ficam editor/midia e img)}
     {--url= : endereço do site antigo, para baixar as fotos quando a pasta não existe (ex.: https://portalhs.com)}
     {--autor= : e-mail de quem assina as matérias "Portal HS" (padrão: o super admin)}
     {--limite= : importa só esta quantidade (teste)}
@@ -101,8 +102,10 @@ Artisan::command('portal:importar-portalhs {sql : arquivo .sql exportado do phpM
         return 1;
     }
     $pasta = (string) $this->option('pasta');
-    if ($pasta !== '' && ! is_dir(rtrim($pasta, '/').'/editor/midia')) {
-        $this->warn('A pasta '.$pasta.' não tem editor/midia. As fotos serão baixadas de --url, se informado.');
+    if ($pasta !== '' && ! ($achada = PastaAntiga::open($pasta, 'editor/midia'))) {
+        $this->warn('Não achei editor/midia em '.$pasta.'. As fotos serão baixadas de --url, se informado.');
+    } elseif ($pasta !== '') {
+        $this->info('Fotos do site antigo: '.$achada->describe());
     }
     if ($pasta === '' && ! $this->option('url') && ! $this->option('sem-fotos')) {
         $this->warn('Sem --pasta e sem --url: as notícias entram sem fotos.');

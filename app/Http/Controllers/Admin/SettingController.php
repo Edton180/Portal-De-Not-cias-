@@ -264,6 +264,7 @@ class SettingController extends Controller
             'marca_foto_tamanho' => ['nullable', 'integer', 'min:5', 'max:60'],
             'logo_lateral' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
             'cabecalho_modo' => ['nullable', 'in:auto,logo_nome,nome'],
+            'cabecalho_nome_posicao' => ['nullable', 'in:lado,embaixo'],
             'etiqueta_fundo' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'etiqueta_texto' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'etiqueta_posicao' => ['nullable', 'in:'.implode(',', array_keys(CreditTag::POSITIONS))],
@@ -272,6 +273,9 @@ class SettingController extends Controller
         $out = [];
         if ($request->has('cabecalho_modo')) {
             $out['site.cabecalho_modo'] = $request->input('cabecalho_modo', 'auto');
+        }
+        if ($request->has('cabecalho_nome_posicao')) {
+            $out['site.cabecalho_nome_posicao'] = $request->input('cabecalho_nome_posicao') === 'embaixo' ? 'embaixo' : 'lado';
         }
         if ($request->has('etiqueta_fundo')) {
             $out['site.etiqueta_fundo'] = $request->input('etiqueta_fundo', '#000000');

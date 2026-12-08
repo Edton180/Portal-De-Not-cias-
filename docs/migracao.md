@@ -171,9 +171,14 @@ Abra o site e confira as matérias, as fotos e os créditos.
 
 ### 5. Migrar tudo
 
+**No computador (localhost), para testar antes:** deixe o `.sql` e o `.zip` do site antigo numa pasta do
+computador (por exemplo `C:\portalhs\`) e cole os dois caminhos nos campos abaixo. O arquivo de 4 GB **não**
+passa pelo botão de envio: ele é lido direto do disco.
+
 **Pelo painel (sem terminal):** Painel › Conteúdo › **Importar matérias** › *Backup do banco de dados (.sql)*.
 Em *Caminho do arquivo já no servidor* cole `/home/USUARIO/domains/portalhs.com/banco-antigo.sql`, em
-*Pasta do site antigo* cole `/home/USUARIO/domains/portalhs.com/site-antigo` e clique em **Enviar e conferir**
+*Arquivos do site antigo* cole `/home/USUARIO/domains/portalhs.com/site-antigo` (ou o caminho do `.zip` do site
+antigo baixado da hospedagem, sem extrair) e clique em **Enviar e conferir**
 e depois em **Começar importação**. A barra mostra o andamento; se a página fechar, abra de novo e clique em
 **Continuar importação**. Nada é duplicado.
 
@@ -240,7 +245,7 @@ baixe uma cópia de vez em quando. Guarde a pasta `site-antigo` e o `.sql` antig
 
 | Opção | Para que serve |
 |---|---|
-| `--pasta=` | Pasta do site antigo (onde estão `editor/midia` e `img`) |
+| `--pasta=` | Pasta do site antigo ou o `.zip` dele (o sistema acha `editor/midia` sozinho, mesmo dentro de `public_html/`) |
 | `--url=https://portalhs.com` | Se a pasta não existir mais, baixa as fotos do site antigo ainda no ar |
 | `--limite=20` | Importa só algumas notícias, para testar |
 | `--a-partir-de=3000` | Continua a partir da notícia de número 3000 |
@@ -254,7 +259,7 @@ baixe uma cópia de vez em quando. Guarde a pasta `site-antigo` e o `.sql` antig
 | Sintoma | Solução |
 |---|---|
 | `Could not open input file: artisan` | Rode o comando dentro da `public_html` (onde está o arquivo `artisan`). |
-| "fotos não achadas" alto no final | Confira o caminho de `--pasta`: dentro dela tem de existir `editor/midia`. |
+| "fotos não achadas" alto no final | Confira o caminho de `--pasta`: a pasta ou o `.zip` precisa conter `editor/midia` (pode ser dentro de uma subpasta). |
 | O terminal fechou no meio | Rode de novo com `--a-partir-de=` a última notícia do log. Nada é duplicado. |
 | Matéria aparece sem foto | A foto não estava na pasta antiga. Envie pela tela da matéria. |
 | Banner na posição errada | Publicidade › Anúncios › Editar › Posição. |

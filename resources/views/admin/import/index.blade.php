@@ -53,8 +53,8 @@
         <div class="row">
             <div class="field"><label>Ou: caminho do arquivo já no servidor</label><input type="text" name="sql_path" value="{{ old('sql_path') }}" placeholder="/home/usuario/domains/site.com.br/banco-antigo.sql">
                 <small>Para backups grandes: envie pelo Gerenciador de Arquivos da hospedagem e cole o caminho aqui.</small>@error('sql_path')<small class="error">{{ $message }}</small>@enderror</div>
-            <div class="field"><label>Pasta do site antigo no servidor (fotos)</label><input type="text" name="old_folder" value="{{ old('old_folder') }}" placeholder="/home/usuario/domains/site.com.br/site-antigo">
-                <small>A pasta que tinha o site antigo (Portal HS: onde está <code>editor/midia</code>; WordPress: onde está <code>wp-content</code>).</small>@error('old_folder')<small class="error">{{ $message }}</small>@enderror</div>
+            <div class="field"><label>Arquivos do site antigo no servidor (fotos): pasta ou .zip</label><input type="text" name="old_folder" value="{{ old('old_folder') }}" placeholder="/home/usuario/site-antigo.zip ou /home/usuario/public_html_antigo">
+                <small>O .zip que a hospedagem gerou (não precisa extrair) ou a pasta do site antigo. O sistema acha sozinho onde estão as fotos, mesmo dentro de <code>public_html/</code> (Portal HS: <code>editor/midia</code>; WordPress: <code>wp-content</code>).</small>@error('old_folder')<small class="error">{{ $message }}</small>@enderror</div>
         </div>
     @endif
     <div class="field"><label>Endereço do site antigo (para baixar as fotos)</label><input type="url" name="old_url" value="{{ old('old_url') }}" placeholder="https://www.sitesantigo.com.br">

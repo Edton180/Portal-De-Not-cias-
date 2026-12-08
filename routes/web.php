@@ -45,7 +45,7 @@ Route::post('sair', [LoginController::class, 'logout'])->middleware('auth')->nam
 |--------------------------------------------------------------------------
 */
 Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(function () {
-        Route::get('manual', [Admin\ManualController::class, 'index'])->name('manual.index');
+    Route::get('manual', [Admin\ManualController::class, 'index'])->name('manual.index');
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('perfil', [Admin\ProfileController::class, 'edit'])->name('profile.edit');
@@ -265,4 +265,3 @@ Route::get('{category}', [Site\ListController::class, 'category'])->where('categ
 Route::get('{category}/{slug}', [Site\PostController::class, 'show'])->where(['category' => '[a-z0-9\-]+', 'slug' => '[a-z0-9\-]+'])->name('post.show');
 Route::get('{category}/{slug}/atualizacoes', [Site\PostController::class, 'liveUpdates'])->where(['category' => '[a-z0-9\-]+', 'slug' => '[a-z0-9\-]+'])->name('post.live');
 Route::post('{category}/{slug}/comentar', [Site\PostController::class, 'comment'])->middleware('throttle:comments')->where(['category' => '[a-z0-9\-]+', 'slug' => '[a-z0-9\-]+'])->name('post.comment');
-

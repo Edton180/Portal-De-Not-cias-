@@ -109,8 +109,8 @@ class ImportController extends Controller
             $source = (string) $file->getRealPath();
         }
         $folder = trim((string) ($data['old_folder'] ?? ''));
-        if ($folder !== '' && ! is_dir($folder)) {
-            return back()->withInput()->withErrors(['old_folder' => 'Pasta não encontrada no servidor: '.$folder]);
+        if ($folder !== '' && ! is_dir($folder) && ! (is_file($folder) && preg_match('/\.zip$/i', $folder))) {
+            return back()->withInput()->withErrors(['old_folder' => 'Não achei no servidor: '.$folder.' (informe a pasta do site antigo ou o .zip dele).']);
         }
 
         try {

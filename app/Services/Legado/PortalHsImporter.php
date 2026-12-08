@@ -548,7 +548,7 @@ class PortalHsImporter
         if ($dir !== null) {
             if ($this->files === null) {
                 $this->files = [];
-                foreach (scandir($dir.'/editor/midia') ?: [] as $f) {
+                foreach ($dir->list('editor/midia') as $f) {
                     if (preg_match('/^(\d+)_/', $f, $m)) {
                         $this->files[$m[1]][] = $f;
                     }
@@ -572,12 +572,17 @@ class PortalHsImporter
         return $out;
     }
 
-    private function folder(): ?string
+    /** A pasta do site antigo, ou o .zip dele baixado da hospedagem (procura public_html/ etc. sozinha). */
+    private function folder(): ?PastaAntiga
     {
-        $dir = rtrim((string) ($this->options['pasta'] ?? ''), '/');
+        if ($this->pasta === false) {
+            $this->pasta = PastaAntiga::open($this->options['pasta'] ?? null, 'editor/midia');
+        }
 
-        return $dir !== '' && is_dir($dir.'/editor/midia') ? $dir : null;
+        return $this->pasta;
     }
+
+    private PastaAntiga|false|null $pasta = false;
 
     /** Copia uma foto do site antigo para a biblioteca do portal. Devolve o caminho em uploads/. */
     private function store(string $relative, string $alt, ?string $credit, string $folder = '', bool $quiet = false): ?string
@@ -588,9 +593,11 @@ class PortalHsImporter
         }
         $tmp = null;
         try {
-            $dir = $this->folder() ?? rtrim((string) ($this->options['pasta'] ?? ''), '/');
-            $local = $dir !== '' ? $dir.'/'.$relative : '';
-            if ($local === '' || ! is_file($local)) {
+            $local = $this->folder()?->local($relative, $copia);
+            if ($copia) {
+                $tmp = $local;
+            }
+            if (! $local) {
                 $base = rtrim((string) ($this->options['url'] ?? ''), '/');
                 if ($base === '') {
                     $quiet || $this->report['fotos_faltando']++;
