@@ -20,6 +20,7 @@ use App\Support\Settings;
 use App\Support\Theme;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 abstract class TestCase extends BaseTestCase
@@ -33,6 +34,8 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
         Settings::flush();
         Theme::reset();
+        // nenhum teste sai para a internet: o resultado é o mesmo aqui, no CI e na máquina de quem testa
+        Http::preventStrayRequests();
     }
 
     protected function user(Role $role = Role::SuperAdmin, array $attrs = []): User

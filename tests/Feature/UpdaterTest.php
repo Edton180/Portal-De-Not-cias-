@@ -118,6 +118,9 @@ class UpdaterTest extends TestCase
                 'html_url' => 'https://github.com/x/y/releases/v9.9.9',
                 'assets' => [['id' => 123, 'name' => 'portal-de-noticias.zip', 'size' => 1000, 'digest' => null]],
             ]),
+            'raw.githubusercontent.com/*' => Http::response('', 404),
+            'api.github.com/repos/*/contents/*' => Http::response(['message' => 'Not Found'], 404),
+            'api.github.com/repos/*/commits/*' => Http::response(['message' => 'Not Found'], 404),
         ]);
         $this->actingAs($this->user(Role::Admin))->get('/painel/atualizacoes')->assertForbidden();
         $this->actingAs($this->user())->get('/painel/atualizacoes?verificar=1')
@@ -149,6 +152,9 @@ class UpdaterTest extends TestCase
             'api.github.com/repos/*/contents/config/portal.php*' => Http::response(['content' => base64_encode("<?php return ['version' => '9.9.9'];")]),
             'api.github.com/repos/*/contents/CHANGELOG.md*' => Http::response(['content' => base64_encode("## 9.9.9\n\n- via api\n")]),
             'api.github.com/repos/*/commits/main' => Http::response(['commit' => ['committer' => ['date' => now()->toIso8601String()]]]),
+            // o endereço raw bloqueado (como em hospedagens que barram esse domínio); sem isto o teste
+            // baixava o arquivo de verdade do GitHub e falhava no CI
+            'raw.githubusercontent.com/*' => Http::response('', 403),
         ]);
         $check = app(UpdateService::class)->check(true);
         $this->assertTrue($check['available']);

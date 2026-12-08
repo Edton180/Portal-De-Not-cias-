@@ -36,7 +36,7 @@ class CreditTag
      */
     public static function presets(): array
     {
-        $text = (string) setting('site.creditos_prontos', "Reprodução\nDivulgação\nFoto: Arquivo pessoal\nImagem: Redes sociais\nFoto: Agência Pará\nFoto: Agência Brasil");
+        $text = (string) setting('site.creditos_prontos', "Reprodução\nDivulgação\nFoto: Arquivo pessoal\nImagem: Redes sociais\nFoto: Assessoria\nFoto: Agência Brasil");
 
         return array_values(array_unique(array_filter(array_map(fn ($l) => mb_substr(trim($l), 0, 150), preg_split('/\r?\n/', $text) ?: []))));
     }
