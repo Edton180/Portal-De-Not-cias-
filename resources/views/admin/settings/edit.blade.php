@@ -26,6 +26,22 @@
                 </div>
             @endforeach
             <p class="help">Sem logo, o nome do portal aparece escrito com a fonte do tema.</p>
+            <div class="card" style="margin-top:18px;padding:14px">
+                <h3 style="margin:0 0 6px">Marca d'água na foto da matéria</h3>
+                <p class="help">Logo colocado por cima da foto de capa, em um dos cantos. Use PNG com fundo transparente. O crédito da foto pode ficar no canto oposto.</p>
+                <div class="row" style="align-items:center">
+                    <div class="field"><label>Arquivo da marca</label><input type="file" name="marca_foto" accept="image/*">
+                        @if (setting('site.marca_foto'))<label class="check" style="margin-top:6px"><input type="checkbox" name="remove_marca_foto" value="1"> remover</label>@endif</div>
+                    <div class="field"><label>Posição</label>
+                        <select name="marca_foto_posicao">
+                            @foreach (['none' => 'Não mostrar', 'top-left' => 'Canto superior esquerdo', 'top-right' => 'Canto superior direito', 'bottom-left' => 'Canto inferior esquerdo', 'bottom-right' => 'Canto inferior direito'] as $pos => $rotulo)
+                                <option value="{{ $pos }}" @selected(old('marca_foto_posicao', setting('site.marca_foto_posicao')) === $pos)>{{ $rotulo }}</option>
+                            @endforeach
+                        </select></div>
+                    <div class="field"><label>Tamanho (% da largura da foto)</label><input type="number" name="marca_foto_tamanho" min="5" max="60" value="{{ old('marca_foto_tamanho', setting('site.marca_foto_tamanho')) }}"></div>
+                </div>
+                @if (setting('site.marca_foto'))<img src="{{ media_url(setting('site.marca_foto'), 'original') }}" alt="" style="max-height:50px;margin-top:8px">@endif
+            </div>
             @break
         @case('redes')
             <p class="help" style="margin-bottom:12px">Os ícones aparecem no topo e no rodapé. Deixe em branco o que não usar. Cada rede pode ter um ícone próprio (PNG ou SVG convertido em PNG, 64×64).</p>

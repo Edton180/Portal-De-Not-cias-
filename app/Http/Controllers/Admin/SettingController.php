@@ -258,8 +258,23 @@ class SettingController extends Controller
             'logo_footer' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
             'favicon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
             'og_image' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
+            'marca_foto' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
+            'marca_foto_posicao' => ['nullable', 'in:none,top-left,top-right,bottom-left,bottom-right'],
+            'marca_foto_tamanho' => ['nullable', 'integer', 'min:5', 'max:60'],
         ]);
         $out = [];
+        if ($request->has('marca_foto_posicao')) {
+            $out['site.marca_foto_posicao'] = $request->input('marca_foto_posicao', 'none');
+        }
+        if ($request->has('marca_foto_tamanho')) {
+            $out['site.marca_foto_tamanho'] = (int) $request->input('marca_foto_tamanho', 22);
+        }
+        if ($request->boolean('remove_marca_foto')) {
+            $out['site.marca_foto'] = null;
+        }
+        if ($request->hasFile('marca_foto')) {
+            $out['site.marca_foto'] = $media->store($request->file('marca_foto'), $request->user(), null, null, 'marca')->path;
+        }
         foreach (['logo' => 'site.logo', 'logo_footer' => 'site.logo_footer', 'favicon' => 'site.favicon', 'og_image' => 'seo.og_image'] as $field => $key) {
             if ($request->boolean("remove_$field")) {
                 $out[$key] = null;

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Support\Settings;
 use Database\Seeders\DemoSeeder;
 use Tests\TestCase;
 
@@ -45,5 +46,25 @@ class CoverCreditTest extends TestCase
         $this->actingAs($this->user(Role::Editor))
             ->get(route('admin.posts.edit', $post))->assertOk()
             ->assertSee('name="cover_credit_position"', false);
+    }
+
+    public function test_brand_watermark_is_drawn_over_the_photo_in_the_chosen_corner(): void
+    {
+        $this->seed(DemoSeeder::class);
+        Settings::set(['site.marca_foto' => 'marca/logo.png', 'site.marca_foto_posicao' => 'top-right', 'site.marca_foto_tamanho' => 30]);
+        $post = $this->makePost(['cover_path' => 'demo/capa.jpg']);
+
+        $html = $this->get($post->url())->assertOk()->getContent();
+        $this->assertStringContainsString('class="marca-foto marca-top-right"', $html);
+        $this->assertStringContainsString('width:30%', $html);
+    }
+
+    public function test_no_watermark_when_position_is_none(): void
+    {
+        $this->seed(DemoSeeder::class);
+        Settings::set(['site.marca_foto' => 'marca/logo.png', 'site.marca_foto_posicao' => 'none']);
+        $post = $this->makePost(['cover_path' => 'demo/capa.jpg']);
+
+        $this->assertStringNotContainsString('marca-foto', $this->get($post->url())->assertOk()->getContent());
     }
 }
