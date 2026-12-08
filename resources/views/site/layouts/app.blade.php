@@ -48,6 +48,7 @@
     @if (setting('ads.adsense_client'))<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>@endif
     <link rel="alternate" type="application/rss+xml" title="{{ $siteName }}" href="{{ route('feed') }}">
     <style>{!! \App\Support\Theme::cssVariables() !!}</style>
+    <style>:root{--etiq-bg:{{ setting('site.etiqueta_fundo', '#000000') }};--etiq-txt:{{ setting('site.etiqueta_texto', '#ffffff') }}}</style>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ config('portal.version') }}">
     @if (setting('theme.custom_css'))<style>{!! str_ireplace('</style', '', (string) setting('theme.custom_css')) !!}</style>@endif
     @if (! $isPreview)<script type="application/ld+json">{!! json_encode(array_filter([
@@ -85,9 +86,13 @@
     <div class="wrap header-in">
         <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" data-menu-toggle><span></span><span></span><span></span></button>
         <a class="brand" href="{{ route('home') }}" aria-label="{{ $siteName }} - página inicial">
-            @if (setting('site.logo'))
+            @php($modo = setting('site.cabecalho_modo', 'auto'))
+            @php($comLogo = $modo !== 'nome' && setting('site.logo'))
+            @if ($comLogo)
                 <img src="{{ media_url(setting('site.logo'), 'original') }}" alt="{{ $siteName }}">
-            @else
+                @if (setting('site.logo_lateral'))<img class="brand-lateral" src="{{ media_url(setting('site.logo_lateral'), 'original') }}" alt="">@endif
+            @endif
+            @if ($modo === 'nome' || $modo === 'logo_nome' || ! $comLogo)
                 <span class="brand-text">{{ $siteName }}</span>
             @endif
         </a>

@@ -155,7 +155,8 @@
 <tr><td>Atualizado em</td><td>Escolha: registrar a atualização agora, manter a data de atualização atual ou usar uma data específica. Assim o leitor vê "atualizado em" quando a matéria muda.</td></tr>
 <tr><td>Autor, Editoria, Tags, Local</td><td>Quem assina, em qual editoria aparece, palavras-chave e a cidade do fato.</td></tr>
 <tr><td>Imagem de capa</td><td>Foto principal. Use <b>Enviar imagem</b> para subir do computador ou <b>Escolher da biblioteca</b> para usar uma foto já enviada. Aceita qualquer formato de foto e qualquer tamanho.</td></tr>
-<tr><td>Legenda e Crédito da foto</td><td>Legenda é o texto abaixo da foto. Crédito é quem fez ou de onde veio a imagem, em texto livre. Em <b>Onde aparece o crédito</b>, escolha: embaixo da foto, ou sobre a foto no canto esquerdo ou direito.</td></tr>
+<tr><td>Etiqueta na foto do texto</td><td>Ao inserir uma imagem no texto (botão 🖼 Imagem), o sistema pergunta o texto da etiqueta em cima da foto (ex.: "Reprodução" ou "Foto: Globo"). Deixe vazio para não mostrar.</td></tr>
+<tr><td>Legenda e Crédito da foto</td><td>Legenda é o texto abaixo da foto. Crédito é quem fez ou de onde veio a imagem, em texto livre. Em <b>Onde aparece o crédito</b>, escolha: embaixo da foto, ou sobre a foto no canto superior esquerdo ou direito. Esse texto aparece numa etiqueta, com a cor configurada em Configurações › Logo e ícone.</td></tr>
 <tr><td>Vídeo principal</td><td>Pode substituir a capa por um vídeo (arquivo, YouTube, Instagram, TikTok, etc.). Em <b>Ao clicar no vídeo</b>, escolha se o leitor assiste no site ou é levado à rede social.</td></tr>
 <tr><td>Destaque</td><td>Deixa a notícia em destaque por um número de horas.</td></tr>
 <tr><td>Patrocinador</td><td>Marca a matéria como conteúdo patrocinado.</td></tr>
@@ -527,6 +528,10 @@
 </ul>
 <h3>Logo e ícone (aba Marca)</h3>
 <ul class="help">
+    <li><b>O que mostrar no cabeçalho</b>: automático (logo, ou nome se não houver logo), logo e nome, ou só o nome do site (usa a fonte do tema).</li>
+    <li><b>Logo ao lado</b>: um segundo logo (logo corrido) colocado depois do principal.</li>
+    <li><b>Etiqueta de crédito nas fotos</b>: cor do fundo e cor do texto da etiqueta que aparece em cima das fotos da capa e do texto.</li>
+    <li><b>Marca d'água na foto</b>: logo sobre a foto da capa, em um dos cantos, com tamanho ajustável.</li>
     <li><b>Logo</b> e <b>Logo do rodapé</b>.</li>
     <li><b>Favicon</b>: o ícone da aba do navegador (png, jpg ou webp, até 1 MB).</li>
     <li><b>Imagem de compartilhamento</b>: a imagem que aparece quando alguém compartilha o site no WhatsApp ou nas redes.</li>

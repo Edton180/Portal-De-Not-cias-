@@ -275,7 +275,8 @@
         openPicker(function (m) {
           restoreRange(range);
           var cap = window.prompt('Legenda da imagem (opcional):', m.credit ? 'Foto: ' + m.credit : '') || '';
-          var html = '<figure><img src="' + m.url + '" alt="' + (m.alt || '').replace(/"/g, '&quot;') + '">' + (cap ? '<figcaption>' + cap.replace(/</g, '&lt;') + '</figcaption>' : '') + '</figure><p><br></p>';
+          var etiq = window.prompt('Texto da etiqueta em cima da foto (crédito ou direitos, ex.: "Reprodução" ou "Foto: Globo"). Deixe vazio para não mostrar:', m.credit || '') || '';
+          var html = '<figure' + (etiq ? ' data-credito="' + etiq.replace(/"/g, '&quot;').replace(/</g, '&lt;') + '"' : '') + '><img src="' + m.url + '" alt="' + (m.alt || '').replace(/"/g, '&quot;') + '">' + (cap ? '<figcaption>' + cap.replace(/</g, '&lt;') + '</figcaption>' : '') + '</figure><p><br></p>';
           exec('insertHTML', html);
         });
       }],
@@ -383,7 +384,7 @@
       upload(e.dataTransfer.files[0], function (m) {
         exec('insertHTML', m.type === 'video'
           ? '<figure class="video-file"><video src="' + m.url + '"' + (m.poster ? ' poster="' + m.poster + '"' : '') + ' controls playsinline preload="metadata"></video></figure><p><br></p>'
-          : '<figure><img src="' + m.url + '" alt=""></figure><p><br></p>');
+          : '<figure' + (m.credit ? ' data-credito="' + String(m.credit).replace(/"/g, '&quot;').replace(/</g, '&lt;') + '"' : '') + '><img src="' + m.url + '" alt=""></figure><p><br></p>');
       });
     });
     var form = ta.closest('form');
