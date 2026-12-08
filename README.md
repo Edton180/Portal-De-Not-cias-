@@ -22,7 +22,8 @@ feito em Laravel 13 com PHP 8.3+.
 - [Atualizações pelo painel](docs/atualizacoes.md) · [Backup e restauração](docs/backup.md) · [Monitoramento do servidor](docs/monitoramento.md) ·
   [Fontes automáticas e adicionar em massa](docs/importacao-automatica.md)
 - [Anúncios](docs/anuncios.md) · [Google e SEO](docs/google-e-seo.md) · [Temas](docs/temas.md) ·
-  [Migração de outro site](docs/migracao.md) · [Segurança e LGPD](docs/seguranca-e-lgpd.md)
+  [Migração de outro site](docs/migracao.md) · [Trocar o site antigo pelo portal na Hostinger (com backup e volta)](docs/trocar-site-antigo-hostinger.md) ·
+  [Segurança e LGPD](docs/seguranca-e-lgpd.md)
 - [Requisitos](#requisitos)
 - [Instalação](#instalação)
 - [Tarefas agendadas e fila](#tarefas-agendadas-e-fila)

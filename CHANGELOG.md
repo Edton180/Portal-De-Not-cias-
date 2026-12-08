@@ -2,6 +2,16 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.5.2 — dezembro de 2026
+
+**Manual de troca do site antigo e atualizador mais firme**
+- Novo guia **Trocar o site antigo pelo portal (Hostinger)**: backup em 3 camadas, endereço de teste, instalação,
+  importação, conferência, a troca em 15 a 30 minutos e a volta. No GitHub (`docs/`) e no manual do painel.
+- Atualizações: com a cota da API do GitHub esgotada ("Limite de consultas atingido"), o painel continua
+  achando a versão nova e baixando o código por endereços que não contam nela.
+- Importador do Portal HS: as fotos dentro do texto ficam sem o domínio de quem importou (`/uploads/...`), então
+  a importação pode rodar no computador ou num endereço de teste e continuar certa no domínio final.
+
 ## 1.5.1 — dezembro de 2026
 
 **Créditos editáveis, banners reais do Portal HS e importação pelo .zip**

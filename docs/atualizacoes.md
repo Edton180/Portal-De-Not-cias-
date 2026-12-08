@@ -155,6 +155,6 @@ Confira nesta ordem (em **Atualizações**, o botão **Verificar agora** mostra 
 1. **A versão subiu?** O número em `config/portal.php` da branch principal precisa ser maior que o instalado.
 2. **Repositório certo?** Em **Repositório**, vazio ou `Edton180/Portal-De-Not-cias-`.
 3. **Privado?** O painel mostra "privado" quando o token é aceito. Se ele vencer ou for apagado, aparece a mensagem de token inválido.
-4. **Limite do GitHub?** Sem token, o GitHub limita as consultas da API por IP. O painel lê a versão pelo endereço do código (fora dessa cota), mas, se a mensagem falar em limite, cadastre um token ou tente mais tarde.
+4. **Limite do GitHub?** Sem token, o GitHub limita as consultas da API por IP. Mesmo com a cota esgotada, o painel lê a versão e baixa o código por endereços que não contam nela (`raw.githubusercontent.com` e `codeload.github.com`); a consulta de *releases* é a única que precisa da API. Se a mensagem falar em limite (origem *Só releases*), espere uma hora ou cadastre um token somente leitura.
 5. **Agendador ativo?** Sem o `schedule:run` no cron (VPS, cPanel ou computador), a conferência automática não roda. No Termux não há cron; o painel confere ao abrir e no botão **Verificar agora**.
 

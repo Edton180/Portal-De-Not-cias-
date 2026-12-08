@@ -66,6 +66,8 @@ class ImportarPortalHsTest extends TestCase
         $this->assertSame('band', setting('site.etiqueta_posicao'), 'faixa embaixo, como o site antigo');
         $this->assertStringContainsString('Primeiro bloco', $post->body);
         $this->assertStringContainsString('alt="Publicidade"', $post->body, 'banner próprio da matéria vem junto');
+        $this->assertMatchesRegularExpression('#<img src="/uploads/#', $post->body, 'foto do texto sem o domínio de quem importou');
+        $this->assertStringNotContainsString('http://localhost', $post->body);
         $this->assertStringContainsString('data-credito="Foto: Prefeitura"', $post->body);
         $this->assertStringContainsString("aspas 'simples' e barra \\ invertida", $post->body);
         $this->assertStringContainsString('data-embed-url="https://www.youtube.com/watch?v=blnfpEB6TOg"', $post->body);

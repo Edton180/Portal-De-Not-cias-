@@ -10,6 +10,7 @@ Nunca instalou um site? Sem problema: os guias explicam cada clique, e os comand
 | 🌐 | [Instalar no cPanel](cpanel.md) | Hospedagem compartilhada (Hostinger, HostGator, KingHost, Locaweb...) |
 | 🖥️ | [Instalar na VPS](vps.md) | Servidor próprio com Ubuntu (Contabo, DigitalOcean, Vultr, Hetzner, AWS...) |
 | 💻 | [Instalar no computador](computador.md) | Testar no Windows, Linux ou macOS (localhost) |
+| 🔁 | [Trocar um site que já está no ar](../trocar-site-antigo-hostinger.md) | Substituir o site antigo por este portal, com backup e volta (Hostinger/hPanel) |
 
 ## Qual escolher?
 

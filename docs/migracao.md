@@ -2,7 +2,7 @@
 
 Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
 
-[← README](../README.md) · [Manual](manual/README.md)
+[← README](../README.md) · [Manual](manual/README.md) · [Trocar o site no ar, passo a passo](trocar-site-antigo-hostinger.md)
 
 Para trazer o arquivo de notícias de outro site **com as datas originais**. Sistemas próprios têm
 importador específico: veja [Sistema antigo do Portal HS](#sistema-antigo-do-portal-hs-passo-a-passo-na-hostinger). Fica em **Painel › Importar
@@ -111,6 +111,10 @@ O site antigo do Portal HS é um sistema em PHP próprio: as notícias estão no
 | Usuários administradores | Contas de Editor com a mesma senha |
 | Leitores cadastrados | Não são migrados (dados pessoais ficam de fora, LGPD) |
 | Links antigos (`index.php`, `noticias.php?id=10`, `...php?id=123`) | Redirecionam (301) para a página nova |
+
+> **Vai substituir o site que está no ar?** Use o guia completo [Trocar o site antigo pelo portal na
+> Hostinger](trocar-site-antigo-hostinger.md): ele monta e testa o portal num endereço provisório, faz a troca
+> em 15 a 30 minutos e tem a volta pronta. O texto abaixo é o resumo do importador.
 
 ### Antes de começar: subir sem perder nada
 
@@ -231,7 +235,8 @@ O banco antigo não foi tocado e os arquivos antigos estão em `site-antigo`. Pa
 1. Gerenciador de Arquivos › `domains/portalhs.com/`: crie a pasta `portal-novo`.
 2. Entre em `public_html`, selecione tudo e mova para `portal-novo`.
 3. Entre em `site-antigo`, selecione tudo e mova de volta para `public_html`.
-4. hPanel › **Avançado › Configuração do PHP**: volte para a versão que o site antigo usava (**PHP 7.2**).
+4. hPanel › **Avançado › Configuração do PHP**: volte para a versão que o site antigo usava (você anotou antes
+   de trocar; confira em [Trocar o site antigo](trocar-site-antigo-hostinger.md#fase-0-antes-de-começar)).
 5. Abra o site: ele está como antes. O portal novo fica guardado em `portal-novo` com tudo o que foi feito;
    para tentar de novo, faça o caminho inverso.
 

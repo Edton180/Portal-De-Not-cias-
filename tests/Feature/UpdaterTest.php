@@ -229,4 +229,44 @@ class UpdaterTest extends TestCase
         $this->assertSame('github_pat_teste123', decrypt($raw));
         $this->actingAs($this->user())->post('/painel/atualizacoes/configuracoes', ['repo' => 'nao é repo', 'channel' => 'auto'])->assertSessionHasErrors('repo');
     }
+
+    public function test_update_is_still_found_when_the_api_quota_is_exhausted(): void
+    {
+        Http::fake([
+            'api.github.com/*' => Http::response(['message' => 'API rate limit exceeded for 1.2.3.4.'], 403),
+            'raw.githubusercontent.com/*/config/portal.php' => Http::response("<?php return ['version' => '9.9.9'];"),
+            'raw.githubusercontent.com/*/CHANGELOG.md' => Http::response("# Novidades\n\n## 9.9.9\n\n- sem gastar a cota\n"),
+        ]);
+        $check = app(UpdateService::class)->check(true);
+        $this->assertNull($check['error']);
+        $this->assertTrue($check['available']);
+        $this->assertSame('9.9.9', $check['latest']);
+        $this->assertSame('branch', $check['source']);
+        $this->assertStringContainsString('cota', (string) $check['visibility']);
+    }
+
+    public function test_only_the_release_channel_reports_the_quota_error(): void
+    {
+        Settings::set(['update.channel' => 'release']);
+        Http::fake(['api.github.com/*' => Http::response(['message' => 'API rate limit exceeded'], 403)]);
+        $check = app(UpdateService::class)->check(true);
+        $this->assertStringContainsString('Limite de consultas', (string) $check['error']);
+        $this->assertFalse($check['available']);
+    }
+
+    public function test_branch_code_is_downloaded_from_codeload_without_the_api(): void
+    {
+        $zip = $this->tmp.'/c.zip';
+        $z = new ZipArchive;
+        $z->open($zip, ZipArchive::CREATE);
+        $z->addFromString('repo-abc/config/portal.php', random_bytes(3000));
+        $z->close();
+        Http::fake([
+            'codeload.github.com/*' => Http::response(file_get_contents($zip)),
+            'api.github.com/*' => Http::response(['message' => 'API rate limit exceeded'], 403),
+        ]);
+        $file = app(UpdateService::class)->downloadBranch('main', '9.9.9');
+        $this->assertFileExists($file);
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), 'api.github.com'));
+    }
 }
