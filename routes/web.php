@@ -77,6 +77,10 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
     Route::middleware('can.do:posts.edit_all')->group(function () {
         Route::get('importar', [Admin\ImportController::class, 'index'])->name('import.index');
         Route::post('importar', [Admin\ImportController::class, 'store'])->name('import.store');
+        Route::post('importar/backup-sql', [Admin\ImportController::class, 'sqlUpload'])->name('import.sql.upload');
+        Route::get('importar/backup-sql/{job}', [Admin\ImportController::class, 'sqlShow'])->where('job', '[0-9a-z\-]+')->name('import.sql.show');
+        Route::post('importar/backup-sql/{job}/passo', [Admin\ImportController::class, 'sqlStep'])->where('job', '[0-9a-z\-]+')->middleware('throttle:240,1')->name('import.sql.step');
+        Route::delete('importar/backup-sql/{job}', [Admin\ImportController::class, 'sqlDestroy'])->where('job', '[0-9a-z\-]+')->name('import.sql.destroy');
         Route::get('fontes', [Admin\SourceController::class, 'index'])->name('sources.index');
         Route::get('fontes/nova', [Admin\SourceController::class, 'create'])->name('sources.create');
         Route::post('fontes', [Admin\SourceController::class, 'store'])->name('sources.store');
@@ -165,6 +169,8 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
 
     Route::middleware('can.do:users.manage')->group(function () {
         Route::resource('usuarios', Admin\UserController::class)->except('show')->parameters(['usuarios' => 'user'])->names('users');
+        // acessos de cada perfil: só o super admin escolhe
+        Route::put('perfis-de-acesso', [Admin\UserController::class, 'roles'])->middleware('can.do:system.manage')->name('users.roles');
     });
 
     Route::middleware('can.do:themes.manage')->group(function () {
@@ -187,9 +193,12 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
         Route::get('backups', [Admin\BackupController::class, 'index'])->name('backups.index');
         Route::post('backups', [Admin\BackupController::class, 'store'])->middleware('throttle:10,1')->name('backups.store');
         Route::post('backups/agendamento', [Admin\BackupController::class, 'schedule'])->name('backups.schedule');
-        Route::post('backups/enviar', [Admin\BackupController::class, 'upload'])->name('backups.upload');
-        Route::get('backups/{file}/baixar', [Admin\BackupController::class, 'download'])->where('file', '[A-Za-z0-9._\-]+')->name('backups.download');
-        Route::post('backups/{file}/restaurar', [Admin\BackupController::class, 'restore'])->where('file', '[A-Za-z0-9._\-]+')->middleware('throttle:5,1')->name('backups.restore');
+        // Baixar (leva a chave do sistema e as senhas criptografadas), enviar e restaurar: só o super admin.
+        Route::middleware('can.do:system.manage')->group(function () {
+            Route::post('backups/enviar', [Admin\BackupController::class, 'upload'])->name('backups.upload');
+            Route::get('backups/{file}/baixar', [Admin\BackupController::class, 'download'])->where('file', '[A-Za-z0-9._\-]+')->name('backups.download');
+            Route::post('backups/{file}/restaurar', [Admin\BackupController::class, 'restore'])->where('file', '[A-Za-z0-9._\-]+')->middleware('throttle:5,1')->name('backups.restore');
+        });
         Route::delete('backups/{file}', [Admin\BackupController::class, 'destroy'])->where('file', '[A-Za-z0-9._\-]+')->name('backups.destroy');
     });
 
@@ -250,6 +259,8 @@ Route::get('publicidade/{ad}/clique', [Site\AdClickController::class, 'click'])-
 // Link curto de cada matéria (botão "Copiar link"): /n/123
 Route::get('n/{id}', [Site\PostController::class, 'short'])->whereNumber('id')->name('post.short');
 
+// links do site antigo (index.php, noticia.php?id=..., noticias.php?id=...)
+Route::get('{page}.php', Site\LegacyRedirectController::class)->where('page', '[A-Za-z0-9_\-]+')->name('legacy.redirect');
 Route::get('{category}', [Site\ListController::class, 'category'])->where('category', '[a-z0-9\-]+')->name('category.show');
 Route::get('{category}/{slug}', [Site\PostController::class, 'show'])->where(['category' => '[a-z0-9\-]+', 'slug' => '[a-z0-9\-]+'])->name('post.show');
 Route::get('{category}/{slug}/atualizacoes', [Site\PostController::class, 'liveUpdates'])->where(['category' => '[a-z0-9\-]+', 'slug' => '[a-z0-9\-]+'])->name('post.live');

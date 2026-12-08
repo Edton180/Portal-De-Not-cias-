@@ -50,7 +50,12 @@ img{max-width:100%}
 .adm-credit a{color:#9aa4b8}
 .adm-main{flex:1;min-width:0;display:flex;flex-direction:column}
 .adm-top{display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid var(--bd);padding:10px 22px;position:sticky;top:0;z-index:20}
-.adm-burger{display:none;background:none;border:0;font-size:22px;cursor:pointer}
+.adm-burger{display:block;background:none;border:0;font-size:22px;cursor:pointer;line-height:1;padding:4px 6px;border-radius:6px}
+.adm-burger:hover{background:rgba(0,0,0,.06)}
+.adm-side-close{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.08);color:#c9cfdb;border:0;border-radius:6px;width:30px;height:30px;font-size:15px;cursor:pointer;z-index:2}
+.adm-side-close:hover{background:rgba(255,255,255,.18);color:#fff}
+.adm.side-hidden .adm-side{display:none}
+.adm-backdrop{display:none}
 .adm-search{flex:1;max-width:460px}
 .adm-search input{width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:8px;padding:8px 12px;font:inherit}
 .adm-user{position:relative;margin-left:auto}
@@ -262,6 +267,9 @@ legend{font-weight:800;padding:0 6px}
   .adm-side{position:fixed;left:-260px;z-index:50;transition:left .2s}
   .adm-side.open{left:0;box-shadow:0 0 40px rgba(0,0,0,.4)}
   .adm-burger{display:block}
+  .adm.side-hidden .adm-side{display:flex}
+  .adm-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:49}
+  .adm.side-open .adm-backdrop{display:block}
   .adm-user-name,.adm-top .btn-ghost{display:none}
   .cols,.cols-3,.row,.row-3,.row-4,.checks,.preset-pick{grid-template-columns:1fr}
   .adm-content{padding:14px}

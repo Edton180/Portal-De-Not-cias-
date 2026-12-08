@@ -44,15 +44,43 @@ enum Role: string
             self::SuperAdmin => 'Dono do sistema: tudo, inclusive códigos extras, servidor e outros administradores. Não pode ser excluído.',
             self::Admin => 'Dono do portal: usuários, configurações, temas, página inicial, anúncios e todo o conteúdo.',
             self::Editor => 'Edita e publica qualquer notícia, cuida de editorias, páginas, menus, comentários e newsletter.',
-            self::Reporter => 'Escreve notícias e envia para revisão. Não publica e só edita as próprias.',
+            self::Reporter => 'Escreve, publica e edita as próprias notícias.',
             self::Columnist => 'Escreve artigos de opinião e envia para revisão. Só edita os próprios.',
             self::Moderator => 'Modera comentários e lê mensagens de contato e sugestões de pauta.',
             self::Commercial => 'Cuida dos anúncios, anunciantes e relatórios de publicidade.',
         };
     }
 
-    /** @return list<string> */
+    /**
+     * Acessos do perfil: os escolhidos pelo super admin em Usuários e acessos, ou os de fábrica.
+     * O super admin sempre tem tudo, e "Sistema" é só dele.
+     *
+     * @return list<string>
+     */
     public function permissions(): array
+    {
+        if ($this === self::SuperAdmin) {
+            return array_keys(self::catalog());
+        }
+        $custom = (array) (setting('roles.permissions', []) ?: []);
+        $list = isset($custom[$this->value]) && is_array($custom[$this->value]) ? $custom[$this->value] : $this->defaults();
+
+        return self::clean($list);
+    }
+
+    /**
+     * Tira o que não existe e o acesso exclusivo do super admin.
+     *
+     * @param  array<mixed>  $list
+     * @return list<string>
+     */
+    public static function clean(array $list): array
+    {
+        return array_values(array_intersect(array_keys(self::catalog()), array_diff(array_map('strval', $list), ['system.manage'])));
+    }
+
+    /** @return list<string> */
+    public function defaults(): array
     {
         return match ($this) {
             self::SuperAdmin => array_keys(self::catalog()),
@@ -62,7 +90,8 @@ enum Role: string
                 'categories.manage', 'tags.manage', 'media.manage', 'comments.moderate',
                 'pages.manage', 'menus.manage', 'home.manage', 'newsletter.manage', 'messages.manage', 'activity.view',
             ],
-            self::Reporter, self::Columnist => ['posts.create', 'media.manage'],
+            self::Reporter => ['posts.create', 'posts.publish', 'media.manage'],
+            self::Columnist => ['posts.create', 'media.manage'],
             self::Moderator => ['comments.moderate', 'messages.manage'],
             self::Commercial => ['ads.manage', 'media.manage'],
         };

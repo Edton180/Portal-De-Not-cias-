@@ -76,7 +76,7 @@ final class MediaService
 
     public function store(UploadedFile $file, ?User $user = null, ?string $alt = null, ?string $credit = null, string $folder = '', bool $allowVideo = false): Media
     {
-        @ini_set('memory_limit', '1024M');
+        aumentar_memoria('1024M');
         $source = $file->getRealPath();
         $mime = self::sniff($source);
         if (isset(self::VIDEO_MIMES[$mime])) {

@@ -37,6 +37,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => Role::class,
             'social' => 'array',
+            'permissions' => 'array',
             'is_active' => 'boolean',
             'show_author_page' => 'boolean',
             'last_login_at' => 'datetime',
@@ -55,7 +56,24 @@ class User extends Authenticatable
 
     public function hasPermission(string $permission): bool
     {
-        return $this->is_active && $this->role->can($permission);
+        if (! $this->is_active) {
+            return false;
+        }
+        if ($this->role === Role::SuperAdmin) {
+            return true;
+        }
+
+        return in_array($permission, $this->accessList(), true);
+    }
+
+    /**
+     * Acessos desta pessoa: os escolhidos para ela pelo super admin, ou os do perfil.
+     *
+     * @return list<string>
+     */
+    public function accessList(): array
+    {
+        return is_array($this->permissions) ? Role::clean($this->permissions) : $this->role->permissions();
     }
 
     public function isAdmin(): bool

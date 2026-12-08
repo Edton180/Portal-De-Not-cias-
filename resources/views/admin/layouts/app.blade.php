@@ -62,7 +62,8 @@
     <link rel="stylesheet" href="{{ asset('css/painel.css') }}?v={{ config('portal.version') }}">
 </head>
 <body class="adm">
-<aside class="adm-side" data-side>
+<aside class="adm-side" data-side id="menu-painel">
+    <button class="adm-side-close" type="button" data-side-close aria-label="Esconder o menu" title="Esconder o menu">✕</button>
     <a class="adm-brand" href="{{ route('admin.dashboard') }}">
         <span class="adm-logo">{{ mb_substr(setting('site.name'), 0, 1) }}</span>
         <span><strong>{{ setting('site.name') }}</strong><small>Painel administrativo</small></span>
@@ -84,9 +85,10 @@
     </nav>
     <p class="adm-credit">Portal de Notícias v{{ config('portal.version') }}<br>Desenvolvido por <a href="{{ config('portal.author.url') }}" target="_blank" rel="noopener">{{ config('portal.author.name') }}</a></p>
 </aside>
+<div class="adm-backdrop" data-side-close aria-hidden="true"></div>
 <div class="adm-main">
     <header class="adm-top">
-        <button class="adm-burger" type="button" data-side-toggle aria-label="Menu">☰</button>
+        <button class="adm-burger" type="button" data-side-toggle aria-controls="menu-painel" aria-label="Mostrar ou esconder o menu" title="Mostrar ou esconder o menu">☰</button>
         @if ($u->hasPermission('posts.create') || $u->hasPermission('posts.edit_all'))<form class="adm-search" action="{{ route('admin.posts.index') }}" method="get"><input type="search" name="q" placeholder="Buscar notícia pelo título ou número" value="{{ request()->routeIs('admin.posts.index') ? request('q') : '' }}"></form>@else<span class="adm-search"></span>@endif
         <a class="btn btn-sm btn-ghost" href="{{ route('home') }}" target="_blank" rel="noopener">Ver o site ↗</a>
         @if ($u->hasPermission('posts.create'))<a class="btn btn-sm" href="{{ route('admin.posts.create') }}">+ Notícia</a>@endif

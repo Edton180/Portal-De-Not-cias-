@@ -40,4 +40,36 @@
     <p class="help">Confira algumas matérias, monte o menu e a página inicial e envie o novo mapa do site ({{ route('sitemap') }}) ao Google Search Console.</p>
 </div>
 </div>
+
+<form class="card" id="backup-sql" method="post" action="{{ route('admin.import.sql.upload') }}" enctype="multipart/form-data" style="margin-top:18px">
+    @csrf
+    <h2>Backup do banco de dados (.sql)</h2>
+    <p class="help">Para trazer <b>todas</b> as matérias de um site antigo a partir do backup do banco (o arquivo que o phpMyAdmin exporta).
+        Hoje são reconhecidos: <b>WordPress</b> (qualquer prefixo de tabela) e o <b>sistema antigo do Portal HS</b>. A importação acontece em etapas, com barra de progresso, sem estourar o tempo da hospedagem.</p>
+    @error('sql_file')<div class="alert error">{{ $message }}</div>@enderror
+    <div class="field"><label>Arquivo do backup</label><input type="file" name="sql_file" accept=".sql,.zip,.gz">
+        <small>.sql, ou compactado em .zip ou .gz (bem menor: compacte antes de enviar). Limite de envio do servidor: {{ $maxUpload }}.</small></div>
+    @if (auth()->user()->hasPermission('system.manage'))
+        <div class="row">
+            <div class="field"><label>Ou: caminho do arquivo já no servidor</label><input type="text" name="sql_path" value="{{ old('sql_path') }}" placeholder="/home/usuario/domains/site.com.br/banco-antigo.sql">
+                <small>Para backups grandes: envie pelo Gerenciador de Arquivos da hospedagem e cole o caminho aqui.</small>@error('sql_path')<small class="error">{{ $message }}</small>@enderror</div>
+            <div class="field"><label>Pasta do site antigo no servidor (fotos)</label><input type="text" name="old_folder" value="{{ old('old_folder') }}" placeholder="/home/usuario/domains/site.com.br/site-antigo">
+                <small>A pasta que tinha o site antigo (Portal HS: onde está <code>editor/midia</code>; WordPress: onde está <code>wp-content</code>).</small>@error('old_folder')<small class="error">{{ $message }}</small>@enderror</div>
+        </div>
+    @endif
+    <div class="field"><label>Endereço do site antigo (para baixar as fotos)</label><input type="url" name="old_url" value="{{ old('old_url') }}" placeholder="https://www.sitesantigo.com.br">
+        <small>Usado quando a foto não está na pasta acima. O site antigo precisa estar no ar.</small></div>
+    <div class="row">
+        <div class="field"><label>Editoria quando a matéria não tiver uma</label><select name="category_id">@foreach ($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
+        <div class="field"><label>Autor</label><select name="user_id"><option value="">Pelo nome que vier no backup (cria o repórter, se faltar)</option>@foreach ($users as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach</select></div>
+    </div>
+    <div class="field"><label>Importar como</label><select name="status"><option value="published">Publicadas (com a data original)</option><option value="draft">Rascunhos (para revisar antes)</option></select></div>
+    <label class="check"><input type="checkbox" name="download_images" value="1" checked> Trazer as fotos</label>
+    <label class="check"><input type="checkbox" name="update_existing" value="1"> Atualizar matérias já importadas</label>
+    <button class="btn" type="submit">Enviar e conferir</button>
+    @if ($jobs->isNotEmpty())
+        <h3 style="margin-top:16px">Importações de backup</h3>
+        <ul class="help">@foreach ($jobs as $j)@php($d = $j->data())<li><a href="{{ route('admin.import.sql.show', $j->id) }}">{{ $d['original'] }}</a> — {{ $d['format'] === 'portalhs' ? 'Portal HS' : 'WordPress' }}, {{ $d['processed'] }} de {{ $d['total'] }} {{ $d['finished'] ? '(concluída)' : '(em andamento: clique para continuar)' }}</li>@endforeach</ul>
+    @endif
+</form>
 @endsection

@@ -15,6 +15,8 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Services\MediaService;
+use App\Support\Settings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,6 +45,8 @@ class UserController extends Controller
     {
         $data = $this->validated($request);
         $user = User::create($data + ['slug' => $this->slug($data['name'])]);
+        $this->saveAccess($request, $user);
+        $this->saveAvatar($request, $user);
         ActivityLog::record('create', 'Criou o usuário '.$user->name.' ('.$user->role->label().')', $user);
 
         return redirect()->route('admin.users.index')->with('success', 'Usuário criado. Passe o e-mail e a senha para a pessoa entrar em /entrar.');
@@ -70,6 +74,8 @@ class UserController extends Controller
             return back()->withErrors(['role' => 'Este é o único super admin. Promova outra pessoa a super admin antes de mudar este perfil.']);
         }
         $user->update($data);
+        $this->saveAccess($request, $user);
+        $this->saveAvatar($request, $user);
         ActivityLog::record('update', 'Alterou o usuário '.$user->name, $user);
 
         return redirect()->route('admin.users.index')->with('success', 'Usuário atualizado.');
@@ -88,6 +94,52 @@ class UserController extends Controller
         ActivityLog::record('delete', 'Excluiu o usuário '.$user->name);
 
         return redirect()->route('admin.users.index')->with('success', 'Usuário excluído. As notícias dele foram transferidas.');
+    }
+
+    /** Super admin escolhe o que cada perfil pode fazer (tabela em Usuários e acessos). */
+    public function roles(Request $request): RedirectResponse
+    {
+        if ($request->boolean('restore')) {
+            Settings::set(['roles.permissions' => null]);
+            ActivityLog::record('update', 'Voltou os acessos dos perfis ao padrão');
+
+            return back()->with('success', 'Acessos dos perfis voltaram ao padrão.');
+        }
+        $input = (array) $request->input('roles', []);
+        $out = [];
+        foreach (Role::cases() as $role) {
+            if ($role !== Role::SuperAdmin) {
+                $out[$role->value] = Role::clean((array) ($input[$role->value] ?? []));
+            }
+        }
+        Settings::set(['roles.permissions' => $out]);
+        ActivityLog::record('update', 'Alterou os acessos dos perfis');
+
+        return back()->with('success', 'Acessos dos perfis salvos. Valem a partir da próxima tela que cada pessoa abrir.');
+    }
+
+    /** Foto da pessoa (aparece pequena ao lado do nome nas matérias que ela assina). */
+    private function saveAvatar(Request $request, User $user): void
+    {
+        if ($request->boolean('remove_avatar')) {
+            $user->avatar_path = null;
+        }
+        if ($request->hasFile('avatar')) {
+            $user->avatar_path = app(MediaService::class)->store($request->file('avatar'), $request->user(), $user->name, null, 'autores')->path;
+        }
+        if ($user->isDirty('avatar_path')) {
+            $user->save();
+        }
+    }
+
+    /** Acessos escolhidos para uma pessoa (só o super admin; quem não é super admin não mexe nisso). */
+    private function saveAccess(Request $request, User $user): void
+    {
+        if (! $request->user()->isSuperAdmin() || ! $request->has('access_mode')) {
+            return;
+        }
+        $user->permissions = $request->input('access_mode') === 'custom' ? Role::clean((array) $request->input('access', [])) : null;
+        $user->save();
     }
 
     /** @return array<string, string> */
@@ -130,7 +182,9 @@ class UserController extends Controller
             'job_title' => ['nullable', 'string', 'max:120'],
             'bio' => ['nullable', 'string', 'max:1000'],
             'password' => [$user ? 'nullable' : 'required', 'confirmed', Password::min(8)],
-        ], [], ['name' => 'nome', 'role' => 'perfil', 'password' => 'senha']);
+            'avatar' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
+        ], [], ['name' => 'nome', 'role' => 'perfil', 'password' => 'senha', 'avatar' => 'foto']);
+        unset($data['avatar']);
 
         return $data + [
             'is_active' => $request->boolean('is_active'),

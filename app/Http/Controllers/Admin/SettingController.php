@@ -261,8 +261,31 @@ class SettingController extends Controller
             'marca_foto' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
             'marca_foto_posicao' => ['nullable', 'in:none,top-left,top-right,bottom-left,bottom-right'],
             'marca_foto_tamanho' => ['nullable', 'integer', 'min:5', 'max:60'],
+            'logo_lateral' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
+            'cabecalho_modo' => ['nullable', 'in:auto,logo_nome,nome'],
+            'etiqueta_fundo' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'etiqueta_texto' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'etiqueta_posicao' => ['nullable', 'in:'.implode(',', array_keys(\App\Support\CreditTag::POSITIONS))],
         ]);
         $out = [];
+        if ($request->has('cabecalho_modo')) {
+            $out['site.cabecalho_modo'] = $request->input('cabecalho_modo', 'auto');
+        }
+        if ($request->has('etiqueta_fundo')) {
+            $out['site.etiqueta_fundo'] = $request->input('etiqueta_fundo', '#000000');
+        }
+        if ($request->has('etiqueta_posicao')) {
+            $out['site.etiqueta_posicao'] = \App\Support\CreditTag::normalize($request->input('etiqueta_posicao'), 'bl');
+        }
+        if ($request->has('etiqueta_texto')) {
+            $out['site.etiqueta_texto'] = $request->input('etiqueta_texto', '#ffffff');
+        }
+        if ($request->boolean('remove_logo_lateral')) {
+            $out['site.logo_lateral'] = null;
+        }
+        if ($request->hasFile('logo_lateral')) {
+            $out['site.logo_lateral'] = $media->store($request->file('logo_lateral'), $request->user(), null, null, 'marca')->path;
+        }
         if ($request->has('marca_foto_posicao')) {
             $out['site.marca_foto_posicao'] = $request->input('marca_foto_posicao', 'none');
         }

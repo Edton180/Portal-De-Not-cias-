@@ -2,7 +2,7 @@
 @section('title', $user->exists ? 'Editar usuário' : 'Novo usuário')
 @section('content')
 <div class="split">
-<form class="card" method="post" action="{{ $user->exists ? route('admin.users.update', $user) : route('admin.users.store') }}">
+<form class="card" method="post" action="{{ $user->exists ? route('admin.users.update', $user) : route('admin.users.store') }}" enctype="multipart/form-data">
     @csrf @if ($user->exists) @method('PUT') @endif
     <div class="row"><div class="field"><label>Nome</label><input type="text" name="name" value="{{ old('name', $user->name) }}" required></div><div class="field"><label>E-mail (login)</label><input type="email" name="email" value="{{ old('email', $user->email) }}" required></div></div>
     <div class="row">
@@ -13,10 +13,34 @@
         </div>
         <div class="field"><label>Cargo (aparece na assinatura)</label><input type="text" name="job_title" value="{{ old('job_title', $user->job_title) }}" placeholder="Repórter, Editor-chefe..."></div>
     </div>
+    <div class="field"><label>Foto (aparece pequena ao lado do nome nas matérias)</label>
+        <div style="display:flex;gap:12px;align-items:center">
+            @if ($user->avatarUrl())<img src="{{ $user->avatarUrl() }}" alt="" width="56" height="56" style="border-radius:50%;object-fit:cover">@else<span class="avatar" style="width:56px;height:56px">{{ $user->exists ? $user->initials() : '?' }}</span>@endif
+            <div><input type="file" name="avatar" accept="image/*">
+            @if ($user->avatar_path)<label class="check" style="margin-top:4px"><input type="checkbox" name="remove_avatar" value="1"> remover a foto</label>@endif
+            <small>Foto quadrada do rosto funciona melhor. Qualquer formato de imagem.</small></div>
+        </div>
+    </div>
     <div class="field"><label>Minibiografia</label><textarea name="bio" rows="3" maxlength="1000">{{ old('bio', $user->bio) }}</textarea></div>
     <div class="row"><div class="field"><label>{{ $user->exists ? 'Nova senha (em branco = não muda)' : 'Senha' }}</label><input type="password" name="password" autocomplete="new-password" @required(! $user->exists) minlength="8"></div><div class="field"><label>Repita a senha</label><input type="password" name="password_confirmation" autocomplete="new-password"></div></div>
     <label class="check"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $user->is_active))> Conta ativa (desativada não entra no painel)</label>
     <label class="check"><input type="checkbox" name="show_author_page" value="1" @checked(old('show_author_page', $user->show_author_page))> Página de autor pública (/autor/{{ $user->slug ?: 'nome' }})</label>
+    @if (auth()->user()->isSuperAdmin() && $user->role !== \App\Enums\Role::SuperAdmin)
+        @php($custom = is_array(old('access_mode') === 'custom' ? old('access', []) : $user->permissions))
+        @php($marcados = old('access', is_array($user->permissions) ? $user->permissions : ($user->role ?? \App\Enums\Role::Reporter)->permissions()))
+        <fieldset class="card" style="margin:14px 0;padding:12px">
+            <legend><b>Acessos desta pessoa</b></legend>
+            <label class="check"><input type="radio" name="access_mode" value="role" @checked(! $custom)> Seguir o perfil escolhido acima</label>
+            <label class="check"><input type="radio" name="access_mode" value="custom" @checked($custom)> Escolher os acessos desta pessoa</label>
+            <div class="grid-checks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px;margin-top:8px">
+                @foreach (\App\Enums\Role::catalog() as $perm => $label)
+                    @continue($perm === 'system.manage')
+                    <label class="check" style="margin:0"><input type="checkbox" name="access[]" value="{{ $perm }}" @checked(in_array($perm, (array) $marcados, true))> {{ $label }}</label>
+                @endforeach
+            </div>
+            <p class="help">As caixas só valem com "Escolher os acessos desta pessoa" marcado. O acesso "Sistema" é exclusivo do super admin.</p>
+        </fieldset>
+    @endif
     <button class="btn" type="submit">Salvar</button>
 </form>
 @if ($user->exists && $user->id !== auth()->id())

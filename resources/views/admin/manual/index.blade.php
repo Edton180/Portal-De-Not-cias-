@@ -15,7 +15,7 @@
 
 <div class="card manual-controles" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
     <input type="search" class="manual-busca" id="manual-busca" placeholder="Procurar no manual (ex.: fonte, anúncio, backup, senha)">
-    <button class="btn btn-ghost" type="button" onclick="window.print()">Imprimir ou salvar em PDF</button>
+    <button class="btn btn-ghost" type="button" data-print>Imprimir ou salvar em PDF</button>
 </div>
 
 <div class="card manual" id="manual-corpo">
@@ -85,6 +85,7 @@
 </ul>
 <h3>Menu lateral</h3>
 <p>O menu é dividido em grupos: Painel, Conteúdo, Organização do site, Publicidade, Leitores e Administração. No celular, o botão <b>☰</b> abre e fecha o menu.</p>
+<p>O botão <b>☰</b> mostra e esconde o menu também no computador (a escolha fica guardada). No celular, o menu fecha no <b>✕</b>, tocando fora dele ou ao escolher uma tela.</p>
 <p>Os números vermelhos ao lado de um item (badge) são avisos: notícias aguardando revisão, comentários para moderar, sugestões e mensagens novas, atualizações disponíveis e alertas do servidor.</p>
 
 <h2 id="perfis">Perfis de acesso e permissões</h2>
@@ -94,11 +95,12 @@
 <tr><td>Super administrador</td><td>Tudo, inclusive monitoramento, atualizações e sistema. Só ele altera outros administradores.</td></tr>
 <tr><td>Dono / Administrador</td><td>Tudo, exceto monitoramento, atualizações e sistema.</td></tr>
 <tr><td>Editor</td><td>Edita e publica notícias de qualquer repórter, organiza a página inicial e moderar comentários.</td></tr>
-<tr><td>Repórter</td><td>Escreve notícias e as envia para revisão. Edita só as próprias notícias, enquanto estiverem em rascunho ou em revisão.</td></tr>
+<tr><td>Repórter</td><td>Escreve, publica e edita as próprias notícias.</td></tr>
 <tr><td>Colunista</td><td>Escreve colunas e opiniões. Acesso parecido com o do repórter.</td></tr>
 <tr><td>Moderador</td><td>Modera comentários e mensagens dos leitores.</td></tr>
 <tr><td>Comercial (anúncios)</td><td>Cadastra anúncios e anunciantes e vê relatórios de anúncios.</td></tr>
 </table>
+<p><b>Escolher os acessos:</b> o super administrador pode mudar o que cada perfil faz (tabela "O que cada perfil pode fazer", no fim da tela Usuários e acessos: marque as caixas e clique em <b>Salvar acessos</b>; <b>Restaurar padrão</b> volta ao original). Para uma pessoa específica, abra o cadastro dela e use <b>Acessos desta pessoa › Escolher os acessos desta pessoa</b>. O acesso "Sistema" é sempre só do super administrador.</p>
 <p><b>Regras importantes:</b></p>
 <ul class="help">
     <li>Uma conta <b>inativa</b> não tem acesso a nada, mesmo com perfil de administrador.</li>
@@ -155,7 +157,9 @@
 <tr><td>Atualizado em</td><td>Escolha: registrar a atualização agora, manter a data de atualização atual ou usar uma data específica. Assim o leitor vê "atualizado em" quando a matéria muda.</td></tr>
 <tr><td>Autor, Editoria, Tags, Local</td><td>Quem assina, em qual editoria aparece, palavras-chave e a cidade do fato.</td></tr>
 <tr><td>Imagem de capa</td><td>Foto principal. Use <b>Enviar imagem</b> para subir do computador ou <b>Escolher da biblioteca</b> para usar uma foto já enviada. Aceita qualquer formato de foto e qualquer tamanho.</td></tr>
-<tr><td>Legenda e Crédito da foto</td><td>Legenda é o texto abaixo da foto. Crédito é quem fez ou de onde veio a imagem, em texto livre. Em <b>Onde aparece o crédito</b>, escolha: embaixo da foto, ou sobre a foto no canto esquerdo ou direito.</td></tr>
+<tr><td>Onde aparece o crédito</td><td>A etiqueta (tarja) fica <b>em cima da foto</b>. Escolha a posição: embaixo, em cima ou no meio, à esquerda, no centro ou à direita, ou a faixa na largura toda (como o "reprodução" do Portal HS). "Padrão do site" usa a posição de Configurações › Logo e ícone.</td></tr>
+<tr><td>Etiqueta na foto do texto</td><td>Ao inserir uma imagem no texto (botão 🖼 Imagem), o sistema pergunta o texto da etiqueta em cima da foto (ex.: "Reprodução" ou "Foto: Globo"). Deixe vazio para não mostrar.</td></tr>
+<tr><td>Legenda e Crédito da foto</td><td>Legenda é o texto abaixo da foto. Crédito é quem fez ou de onde veio a imagem, em texto livre. Em <b>Onde aparece o crédito</b>, escolha: embaixo da foto, ou sobre a foto no canto superior esquerdo ou direito. Esse texto aparece numa etiqueta, com a cor configurada em Configurações › Logo e ícone.</td></tr>
 <tr><td>Vídeo principal</td><td>Pode substituir a capa por um vídeo (arquivo, YouTube, Instagram, TikTok, etc.). Em <b>Ao clicar no vídeo</b>, escolha se o leitor assiste no site ou é levado à rede social.</td></tr>
 <tr><td>Destaque</td><td>Deixa a notícia em destaque por um número de horas.</td></tr>
 <tr><td>Patrocinador</td><td>Marca a matéria como conteúdo patrocinado.</td></tr>
@@ -262,7 +266,18 @@
     <li><b>Mostrar a data de atualização</b>: exibe "atualizado em" quando a matéria tem data de atualização.</li>
 </ul>
 <p class="help"><b>O que significa "puladas"?</b> Matérias que já estavam no portal (mesmo endereço ou mesmo nome de arquivo) ou que não têm título. Nada é apagado.</p>
+<h3>Backup do banco de dados (.sql)</h3>
+<p>Para trazer <b>todas</b> as matérias de um site antigo a partir do backup do banco (o arquivo que o phpMyAdmin exporta). Reconhece <b>WordPress</b> e o <b>sistema antigo do Portal HS</b>.</p>
+<ol class="help">
+    <li>Envie o <code>.sql</code> (de preferência compactado em .zip ou .gz). Arquivo grande: envie pelo Gerenciador de Arquivos da hospedagem e cole o <b>caminho do arquivo no servidor</b> (só super administrador).</li>
+    <li>Informe a <b>pasta do site antigo</b> no servidor ou o <b>endereço do site antigo</b>, para trazer as fotos.</li>
+    <li>Clique em <b>Enviar e conferir</b>: a tela mostra o formato e quantas matérias há no backup.</li>
+    <li>Clique em <b>Começar importação</b>. A barra mostra o andamento. Se a página fechar, abra de novo e clique em <b>Continuar importação</b>: nada é duplicado.</li>
+    <li>No fim, clique em <b>Apagar o arquivo do backup</b>.</li>
+</ol>
+<p class="help">Cada assinatura do site antigo vira um usuário (Repórter, se não existir). Links antigos <code>.php</code> passam a levar para as páginas novas.</p>
 <p class="help"><b>Arquivo grande?</b> Se a importação demorar ou o servidor recusar o arquivo, use o terminal: <code>php artisan portal:import arquivo.xml</code>. A linha de comando não tem o limite de tempo do navegador.</p>
+<p class="help"><b>Vindo do sistema antigo do Portal HS?</b> Use o comando <code>php artisan portal:importar-portalhs</code> no servidor. O passo a passo está em <code>docs/migracao.md</code>.</p>
 <p class="help"><b>Depois de importar:</b> confira algumas matérias, monte o menu e a página inicial, e envie o novo mapa do site ao Google Search Console.</p>
 
 <h2 id="fontes">Fontes automáticas</h2>
@@ -503,7 +518,10 @@
     <li><b>Nome</b> e <b>E-mail</b> (é o login).</li>
     <li><b>Perfil de acesso</b>: veja a tabela de perfis, no começo deste manual.</li>
     <li><b>Cargo</b> (aparece na assinatura) e <b>Minibiografia</b>.</li>
-    <li><b>Senha</b> e <b>Repita a senha</b>. Ao editar, deixe em branco para não mudar.</li>
+    <li><b>Senha</b> e <b>Repita a senha</b>. Ao editar, deixe em branco para não mudar. O administrador troca a senha de qualquer pessoa sem precisar da senha antiga.</li>
+    <li><b>Foto</b>: aparece pequena ao lado do nome nas matérias que a pessoa assina.</li>
+    <li><b>Acessos desta pessoa</b> (só super administrador): seguir o perfil ou escolher os acessos um a um.</li>
+    <li>Contas criadas pela migração de outro site vêm com e-mail provisório (<code>@reporter.sem-email.invalid</code>): cadastre o e-mail verdadeiro e uma senha para a pessoa entrar.</li>
 </ul>
 
 <h2 id="perfil">Meu perfil</h2>
@@ -527,6 +545,11 @@
 </ul>
 <h3>Logo e ícone (aba Marca)</h3>
 <ul class="help">
+    <li><b>O que mostrar no cabeçalho</b>: automático (logo, ou nome se não houver logo), logo e nome, ou só o nome do site (usa a fonte do tema).</li>
+    <li><b>Logo ao lado</b>: um segundo logo (logo corrido) colocado depois do principal.</li>
+    <li><b>Etiqueta de crédito nas fotos</b>: cor do fundo e cor do texto da etiqueta que aparece em cima das fotos da capa e do texto.</li>
+    <li><b>Marca d'água na foto</b>: logo sobre a foto da capa, em um dos cantos, com tamanho ajustável.</li>
+    <li><b>Posição padrão da etiqueta</b>: onde a tarja de crédito fica nas fotos (capa e texto).</li>
     <li><b>Logo</b> e <b>Logo do rodapé</b>.</li>
     <li><b>Favicon</b>: o ícone da aba do navegador (png, jpg ou webp, até 1 MB).</li>
     <li><b>Imagem de compartilhamento</b>: a imagem que aparece quando alguém compartilha o site no WhatsApp ou nas redes.</li>
@@ -723,38 +746,4 @@
 
 </div>
 
-<script>
-(() => {
-    const busca = document.getElementById('manual-busca');
-    const corpo = document.getElementById('manual-corpo');
-    if (!busca || !corpo) return;
-    const blocos = [...corpo.children];
-    busca.addEventListener('input', () => {
-        const termo = busca.value.trim().toLowerCase();
-        let secao = null;
-        blocos.forEach((el) => {
-            if (el.tagName === 'H2') {
-                secao = { titulo: el, itens: [] };
-            }
-            if (secao) secao.itens.push(el);
-        });
-        // mostra a seção inteira quando o termo aparece no título ou em qualquer parágrafo dela
-        blocos.forEach((el) => (el.style.display = ''));
-        if (!termo) return;
-        corpo.querySelectorAll('h2').forEach((h) => {
-            let el = h.nextElementSibling;
-            let texto = h.textContent.toLowerCase();
-            const grupo = [];
-            while (el && el.tagName !== 'H2') {
-                grupo.push(el);
-                texto += ' ' + el.textContent.toLowerCase();
-                el = el.nextElementSibling;
-            }
-            const casa = texto.includes(termo);
-            h.style.display = casa ? '' : 'none';
-            grupo.forEach((g) => (g.style.display = casa ? '' : 'none'));
-        });
-    });
-})();
-</script>
 @endsection

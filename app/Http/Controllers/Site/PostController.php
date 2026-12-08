@@ -98,7 +98,7 @@ class PostController extends Controller
         $parent = isset($data['parent_id']) ? $post->comments()->whereKey($data['parent_id'])->where('status', 'approved')->first() : null;
 
         $approved = setting('comments.moderation') === 'first'
-            && Comment::where('email', $data['email'])->where('status', 'approved')->exists();
+            && Comment::where('email', $data['email'])->where('ip_hash', hash('sha256', (string) $request->ip().config('app.key')))->where('status', 'approved')->exists();
 
         $post->comments()->create([
             'parent_id' => $parent?->id,

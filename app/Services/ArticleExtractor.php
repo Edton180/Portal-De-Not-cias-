@@ -12,11 +12,11 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Support\HtmlSanitizer;
+use App\Support\UrlGuard;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
 use DOMXPath;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -42,7 +42,7 @@ final class ArticleExtractor
         if (! preg_match('#^https?://#i', $url)) {
             throw new RuntimeException('Endereço inválido: '.$url);
         }
-        $res = Http::timeout(25)->connectTimeout(10)->withHeaders([
+        $res = UrlGuard::http($url, 25)->withHeaders([
             'User-Agent' => self::USER_AGENT,
             'Accept' => 'text/html,application/xhtml+xml',
             'Accept-Language' => 'pt-BR,pt;q=0.9,en;q=0.5',

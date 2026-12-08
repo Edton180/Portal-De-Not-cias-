@@ -73,7 +73,7 @@ final class SslCertificate
             if ($cert === null) {
                 $out['error'] = 'O site não respondeu em https (porta 443). Ative o certificado.';
             } else {
-                $x = openssl_x509_parse($cert) ?: [];
+                $x = function_exists('openssl_x509_parse') ? (openssl_x509_parse($cert) ?: []) : [];
                 $out['ok'] = true;
                 $out['issuer'] = (string) ($x['issuer']['O'] ?? $x['issuer']['CN'] ?? '');
                 $out['expires_at'] = isset($x['validTo_time_t']) ? Carbon::createFromTimestamp((int) $x['validTo_time_t'])->timezone(config('app.timezone')) : null;
@@ -136,6 +136,9 @@ final class SslCertificate
             'capture_peer_cert' => true, 'verify_peer' => $verify, 'verify_peer_name' => $verify,
             'allow_self_signed' => ! $verify, 'SNI_enabled' => true, 'peer_name' => $host,
         ]]);
+        if (! function_exists('stream_socket_client')) {
+            return null;
+        }
         $conn = @stream_socket_client('ssl://'.$host.':443', $errno, $errstr, 8, STREAM_CLIENT_CONNECT, $ctx);
         if (! $conn) {
             return null;

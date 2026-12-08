@@ -40,6 +40,9 @@ final class MailConfig
             if ($url !== '' && preg_match('#^https?://#', $url) && ! app()->runningUnitTests()) {
                 Config::set('app.url', rtrim($url, '/'));
                 URL::forceRootUrl(rtrim($url, '/'));
+            } elseif (! app()->runningUnitTests() && preg_match('#^https?://#', (string) config('app.url'))) {
+                // Sem endereço no painel, usa o APP_URL do .env, e nunca o Host enviado pelo visitante.
+                URL::forceRootUrl(rtrim((string) config('app.url'), '/'));
             }
             if ((bool) setting('site.force_https') && ! app()->runningUnitTests()) {
                 URL::forceScheme('https');
