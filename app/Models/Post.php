@@ -31,7 +31,7 @@ class Post extends Model
 
     protected $fillable = [
         'type', 'status', 'user_id', 'editor_id', 'category_id', 'kicker', 'title', 'subtitle', 'slug',
-        'excerpt', 'body', 'cover_path', 'cover_caption', 'cover_credit', 'video_url', 'location',
+        'excerpt', 'body', 'cover_path', 'cover_caption', 'cover_credit', 'cover_credit_position', 'video_url', 'location',
         'source_name', 'source_url', 'is_headline', 'is_featured', 'is_breaking', 'is_sponsored',
         'sponsor_name', 'allow_comments', 'hide_ads', 'seo_title', 'seo_description', 'reading_time',
         'published_at', 'breaking_until', 'modified_at', 'show_updated', 'import_source_id', 'video_link_out',

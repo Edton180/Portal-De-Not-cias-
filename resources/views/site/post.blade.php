@@ -105,10 +105,11 @@
         @elseif ($post->video_url && \App\Support\Embed::supports($post->video_url))
             <figure class="post-cover embed">{!! \App\Support\Embed::render($post->video_url) !!}</figure>
         @elseif ($post->coverUrl())
+            @php($sobre = in_array($post->cover_credit_position, ['left', 'right'], true) && $post->cover_credit)
             <figure class="post-cover">
-                <div class="photo-frame" style="--bg:url('{{ $post->coverUrl('thumb') }}')"><img src="{{ $post->coverUrl('large') }}" alt="{{ $post->cover_caption ?: $post->title }}" fetchpriority="high"></div>
-                @if ($post->cover_caption || $post->cover_credit)
-                    <figcaption>{{ $post->cover_caption }}@if ($post->cover_credit) <span class="credit">— Foto: {{ $post->cover_credit }}</span>@endif</figcaption>
+                <div class="photo-frame" style="--bg:url('{{ $post->coverUrl('thumb') }}')"><img src="{{ $post->coverUrl('large') }}" alt="{{ $post->cover_caption ?: $post->title }}" fetchpriority="high">@if ($sobre)<span class="credit-sobre credit-{{ $post->cover_credit_position }}">{{ $post->cover_credit }}</span>@endif</div>
+                @if ($post->cover_caption || ($post->cover_credit && ! $sobre))
+                    <figcaption>{{ $post->cover_caption }}@if ($post->cover_credit && ! $sobre) <span class="credit">— Foto: {{ $post->cover_credit }}</span>@endif</figcaption>
                 @endif
             </figure>
         @endif
