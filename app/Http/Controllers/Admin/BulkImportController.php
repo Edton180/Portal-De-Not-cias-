@@ -50,7 +50,7 @@ class BulkImportController extends Controller
         $rest = array_slice($urls, self::MAX_PER_SEND);
         $urls = array_slice($urls, 0, self::MAX_PER_SEND);
 
-        @set_time_limit(0);
+        sem_limite_de_tempo(0);
         $results = $importer->bulk($urls, $this->options($request, $data));
         $ok = count(array_filter($results, fn ($r) => $r['ok']));
         ActivityLog::record('import', "Adicionou em massa {$ok} de ".count($results).' matéria(s) por link');
@@ -74,7 +74,7 @@ class BulkImportController extends Controller
         $request->validate(['url' => ['required', 'string', 'max:2000']]);
         $data = $this->validatedOptions($request, requireUrls: false);
 
-        @set_time_limit(0);
+        sem_limite_de_tempo(0);
         $row = $importer->bulkOne((string) $request->input('url'), $this->options($request, $data));
         if ($row === null) {
             return response()->json(['url' => (string) $request->input('url'), 'ok' => false, 'message' => 'Não é um endereço de internet (começa com https://).'], 422);

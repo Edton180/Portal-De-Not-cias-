@@ -78,7 +78,7 @@ final class SourceImporter
     /** Executa a fonte: grava as matérias novas. @return array{created: int, skipped: int, pending: int, errors: list<string>} */
     public function run(ImportSource $source, ?int $max = null): array
     {
-        @set_time_limit(0);
+        sem_limite_de_tempo(0);
         $max ??= $source->max_per_run;
         $created = 0;
         $skipped = 0;
@@ -135,7 +135,7 @@ final class SourceImporter
      */
     public function bulk(array $urls, array $options): array
     {
-        @set_time_limit(0);
+        sem_limite_de_tempo(0);
         $out = [];
         foreach ($urls as $url) {
             $row = $this->bulkOne((string) $url, $options);

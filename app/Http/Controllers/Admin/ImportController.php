@@ -34,8 +34,8 @@ class ImportController extends Controller
 
     public function store(Request $request, Importer $importer): RedirectResponse
     {
-        @set_time_limit(0);
-        @ini_set('memory_limit', '1024M');
+        sem_limite_de_tempo(0);
+        aumentar_memoria('1024M');
         $data = $request->validate([
             'source' => ['required', 'in:wordpress,csv,rss'],
             'file' => ['nullable', 'required_unless:source,rss', 'file', 'max:204800'],

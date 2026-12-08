@@ -138,8 +138,8 @@ final class BackupService
         if (! isset(self::TYPES[$type])) {
             throw new RuntimeException('Tipo de backup inválido.');
         }
-        @set_time_limit(0);
-        @ini_set('memory_limit', '1024M');
+        sem_limite_de_tempo(0);
+        aumentar_memoria('1024M');
 
         $name = 'backup-'.$type.'-'.now()->format('Y-m-d_His').'-'.Str::lower(Str::random(5)).'.zip';
         $final = $this->directory().'/'.$name;
@@ -221,8 +221,8 @@ final class BackupService
         if ($manifest === null) {
             throw new RuntimeException('O arquivo não é um backup do Portal de Notícias.');
         }
-        @set_time_limit(0);
-        @ini_set('memory_limit', '1024M');
+        sem_limite_de_tempo(0);
+        aumentar_memoria('1024M');
         if ($options['safety'] ?? true) {
             $this->create('banco', ['auto' => false, 'note' => 'Cópia automática antes de restaurar']);
         }

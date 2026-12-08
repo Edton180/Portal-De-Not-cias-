@@ -65,7 +65,7 @@ final class ServerMonitor
 
         return [
             'type' => $type,
-            'os' => php_uname('s').' '.php_uname('r'),
+            'os' => function_exists('php_uname') ? php_uname('s').' '.php_uname('r') : PHP_OS_FAMILY,
             'hostname' => (string) gethostname(),
             'web' => (string) ($_SERVER['SERVER_SOFTWARE'] ?? 'linha de comando'),
             'php_sapi' => PHP_SAPI,
@@ -75,8 +75,8 @@ final class ServerMonitor
     /** @return array{total: ?int, free: ?int, used: ?int, pct: ?float} */
     public static function disk(): array
     {
-        $total = @disk_total_space(base_path());
-        $free = @disk_free_space(base_path());
+        $total = function_exists('disk_total_space') ? @disk_total_space(base_path()) : false;
+        $free = function_exists('disk_free_space') ? @disk_free_space(base_path()) : false;
         if (! $total || $free === false) {
             return ['total' => null, 'free' => null, 'used' => null, 'pct' => null];
         }

@@ -23,7 +23,7 @@ class SystemController extends Controller
 {
     public function index(): View
     {
-        $disk = @disk_free_space(base_path());
+        $disk = function_exists('disk_free_space') ? @disk_free_space(base_path()) : false;
 
         return view('admin.system.index', [
             'info' => [

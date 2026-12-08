@@ -45,7 +45,7 @@ class InstallController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        @set_time_limit(300);
+        sem_limite_de_tempo(300);
         $data = $request->validate([
             'site_name' => ['required', 'string', 'max:120'],
             'site_url' => ['required', 'url', 'max:200'],

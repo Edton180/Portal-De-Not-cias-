@@ -142,3 +142,5 @@ Sem Terminal ou sem acesso ao GitHub: envie o ZIP da versão nova pelo Gerenciad
 | Erro 419 ao instalar | Abra o site pelo mesmo endereço informado (com ou sem `www`). |
 | A página inicial abre sem estilo | O domínio aponta para a raiz e o `.htaccess` não foi extraído. Mostre os arquivos ocultos e confira. |
 | Envio de imagem falha | Aumente `upload_max_filesize` e `post_max_size` (passo 3). |
+| Logo ou foto não troca, mas a tela diz "salvo" | O arquivo passou do limite do PHP (o padrão de muitas hospedagens é 2 MB). Aumente `upload_max_filesize` e `post_max_size` para 64M no passo 3, ou envie um arquivo menor. |
+| A hospedagem desativa funções do PHP (`set_time_limit`, `disk_free_space`, `proc_open`...) | O portal funciona assim mesmo: ele confere antes de usar. Importações e backups grandes podem parar pelo tempo limite; nesse caso, rode pelo Terminal (`php artisan portal:import`, `php artisan portal:backup`). |

@@ -128,3 +128,27 @@ if (! function_exists('whatsapp_url')) {
         return 'https://wa.me/'.$digits.($text ? '?text='.rawurlencode($text) : '');
     }
 }
+
+if (! function_exists('sem_limite_de_tempo')) {
+    /**
+     * Aumenta o tempo máximo da requisição, quando a hospedagem deixa.
+     * Em hospedagem compartilhada (HostGator, Hostinger...) set_time_limit pode estar desativada:
+     * no PHP 8, chamar uma função desativada é erro fatal, mesmo com @.
+     */
+    function sem_limite_de_tempo(int $segundos = 0): void
+    {
+        if (function_exists('set_time_limit')) {
+            @set_time_limit($segundos);
+        }
+    }
+}
+
+if (! function_exists('aumentar_memoria')) {
+    /** Aumenta o limite de memória, quando a hospedagem deixa (ini_set pode estar desativada). */
+    function aumentar_memoria(string $limite = '1024M'): void
+    {
+        if (function_exists('ini_set')) {
+            @ini_set('memory_limit', $limite);
+        }
+    }
+}
