@@ -15,6 +15,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Admin\ImportUploadController;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class EnvioPorPartesTest extends TestCase
@@ -85,5 +86,13 @@ class EnvioPorPartesTest extends TestCase
     public function test_the_import_screen_shows_the_upload_box_to_the_super_admin(): void
     {
         $this->actingAs($this->user(Role::SuperAdmin))->get('/painel/importar')->assertOk()->assertSee('Importar o site antigo de uma vez', false)->assertSee('Executar importação', false)->assertSee('data-envio', false);
+    }
+
+    public function test_chunk_route_has_no_rate_limit_and_file_pickers_do_not_hide_sql_on_android(): void
+    {
+        $mw = Route::getRoutes()->getByName('admin.import.upload.chunk')->gatherMiddleware();
+        $this->assertEmpty(array_filter($mw, fn ($m) => is_string($m) && str_starts_with($m, 'throttle')), 'um arquivo de vários GB tem milhares de partes');
+        $html = $this->actingAs($this->user(Role::SuperAdmin))->get('/painel/importar')->getContent();
+        $this->assertDoesNotMatchRegularExpression('/<input[^>]*data-envio-file[^>]*accept=/', $html, 'accept=".sql" faz o seletor do Android esconder o arquivo');
     }
 }

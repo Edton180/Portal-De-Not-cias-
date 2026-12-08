@@ -755,14 +755,22 @@
     var res = await fetch(box.dataset.start, { method: 'POST', headers: hdr, body: fd, credentials: 'same-origin' });
     var info = await res.json().catch(function () { return {}; });
     if (!res.ok) throw new Error(info.message || ('erro ' + res.status));
-    var offset = info.offset, falhas = 0;
+    var offset = info.offset, falhas = 0, tam = Math.min(info.chunk, 4194304);
     while (offset < file.size) {
       var f = new FormData();
       f.append('offset', offset);
-      f.append('chunk', file.slice(offset, offset + info.chunk), 'parte');
+      f.append('chunk', file.slice(offset, offset + tam), 'parte');
       try {
         var r = await fetch(box.dataset.base + '/' + info.id, { method: 'POST', headers: hdr, body: f, credentials: 'same-origin' });
         if (r.status === 419) throw new Error('A sessão expirou. Recarregue a página e tente de novo.');
+        if ([400, 403, 406, 408, 413, 500, 502, 503, 504].indexOf(r.status) !== -1 && tam > 262144) {
+          // Nginx (client_max_body_size), firewall da hospedagem ou proxy recusando o tamanho: tenta com partes menores.
+          tam = Math.max(262144, Math.floor(tam / 2));
+          status.textContent = 'O servidor recusou a parte; tentando com partes menores (' + Math.round(tam / 1024) + ' KB)...';
+          await wait(1000);
+          continue;
+        }
+        if (r.status === 429) { status.textContent = 'O servidor pediu uma pausa; continuando já...'; await wait(1000 * (parseInt(r.headers.get('Retry-After'), 10) || 5)); continue; }
         var j = await r.json().catch(function () { return {}; });
         if (r.status === 409 && typeof j.offset === 'number') { offset = j.offset; continue; }
         if (!r.ok) throw new Error(j.message || ('erro ' + r.status));
@@ -789,6 +797,12 @@
     var input = box.querySelector('[data-envio-file]');
     var status = box.querySelector('[data-envio-status]');
     input.addEventListener('change', function () {
+      var ok = box.dataset.target === 'sql_path' ? /\.(sql|zip|gz)$/i : /\.zip$/i;
+      if (input.files[0] && !ok.test(input.files[0].name)) {
+        status.textContent = 'Este arquivo não serve aqui (' + input.files[0].name + '). ' + (box.dataset.target === 'sql_path' ? 'Escolha um .sql, .zip ou .gz.' : 'Escolha o .zip do site.');
+        input.value = '';
+        return;
+      }
       if (input.files[0]) status.textContent = 'Escolhido: ' + input.files[0].name + ' (' + fmt(input.files[0].size) + '). Clique em Executar importação.';
     });
   });
@@ -801,9 +815,10 @@
     run.disabled = true;
     msg.textContent = 'Enviando os arquivos. Não feche esta página.';
     try {
+      var mesmo = sqlFile && siteFile && sqlFile.name === siteFile.name && sqlFile.size === siteFile.size;
       if (sqlFile) field('sql_path').value = await enviar(sqlBox, sqlFile);
       if (siteFile) {
-        var p = await enviar(siteBox, siteFile);
+        var p = mesmo ? field('sql_path').value : await enviar(siteBox, siteFile);
         field('old_folder').value = p;
         if (!sqlFile && !field('sql_path').value) field('sql_path').value = p; // o .sql está dentro do .zip
       }
