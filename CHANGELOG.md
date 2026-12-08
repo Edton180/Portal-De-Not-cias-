@@ -2,6 +2,18 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.5.1 — dezembro de 2026
+
+**Créditos editáveis, banners reais do Portal HS e importação pelo .zip**
+- Clicar numa foto do texto, no editor, abre a caixa do crédito: criar, editar, mudar a posição ou tirar.
+- Configurações › Etiqueta: lista de **créditos prontos**, oferecida na capa e nas fotos do texto.
+- Cabeçalho: nova opção **Onde fica o nome** (na frente do logo, ao lado, ou embaixo do logo).
+- Importar matérias: o campo dos arquivos do site antigo aceita o **.zip** baixado da hospedagem (sem extrair) e
+  acha sozinho `editor/midia` ou `wp-content`, mesmo dentro de `public_html/`.
+- Importador do Portal HS: banners com o nome exato do site antigo (maiúsculas/minúsculas), em webp, gif, jpg, png
+  ou mp4 (vídeo), nas posições das páginas antigas, e banners de dentro das matérias com o link do anunciante.
+- Corrige o teste do atualizador que dependia da internet; exemplos do painel sem nomes de cidade ou cliente.
+
 ## 1.5.0 — dezembro de 2026
 
 **Primeiro cliente: migração do Portal HS, segurança e hospedagem compartilhada**
