@@ -151,4 +151,35 @@ class ImportarPortalHsTest extends TestCase
         $this->assertSame($total, Post::count());
         $this->assertSame(2, Ad::count());
     }
+
+    public function test_photos_can_come_from_the_hosting_zip_or_a_subfolder(): void
+    {
+        // o .zip baixado da Hostinger: tudo dentro de public_html/, sem extrair
+        $zip = sys_get_temp_dir().'/hs-site-'.uniqid().'.zip';
+        $z = new \ZipArchive;
+        $z->open($zip, \ZipArchive::CREATE);
+        foreach (File::allFiles($this->pasta) as $f) {
+            $z->addFile($f->getPathname(), 'public_html/'.str_replace('\\', '/', $f->getRelativePathname()));
+        }
+        $z->close();
+        $this->artisan('portal:importar-portalhs', ['sql' => base_path('tests/fixtures/legado-portalhs.sql'), '--pasta' => $zip])->assertSuccessful();
+        @unlink($zip);
+
+        $post = Post::where('legacy_ref', 'portalhs:10')->firstOrFail();
+        $this->assertNotNull($post->cover_path, 'foto de capa saiu de dentro do zip');
+        $this->assertStringContainsString('data-credito="Foto: Prefeitura"', $post->body);
+        $this->assertSame(2, Ad::count());
+        $this->assertSame([], glob(sys_get_temp_dir().'/antigo*') ?: [], 'temporários apagados');
+    }
+
+    public function test_photos_are_found_inside_a_subfolder(): void
+    {
+        $pai = sys_get_temp_dir().'/hs-pai-'.uniqid();
+        File::makeDirectory($pai);
+        File::copyDirectory($this->pasta, $pai.'/public_html');
+        $this->artisan('portal:importar-portalhs', ['sql' => base_path('tests/fixtures/legado-portalhs.sql'), '--pasta' => $pai])->assertSuccessful();
+        File::deleteDirectory($pai);
+
+        $this->assertNotNull(Post::where('legacy_ref', 'portalhs:10')->first()->cover_path);
+    }
 }

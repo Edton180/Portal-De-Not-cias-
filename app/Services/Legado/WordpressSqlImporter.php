@@ -25,6 +25,18 @@ class WordpressSqlImporter
 
     public function __construct(private readonly SqlDumpReader $sql, private readonly string $prefix, private readonly Importer $importer, private readonly ?string $folder = null) {}
 
+    private PastaAntiga|false|null $pasta = false;
+
+    /** @var list<string> fotos tiradas do .zip, apagadas no fim */
+    private array $temps = [];
+
+    public function __destruct()
+    {
+        foreach ($this->temps as $f) {
+            @unlink($f);
+        }
+    }
+
     /** Prefixo das tabelas (wp_, wpx_...) encontrado no arquivo, ou null se não for WordPress. */
     public static function detectPrefix(array $tables): ?string
     {
@@ -164,7 +176,15 @@ class WordpressSqlImporter
     private function imageUrl(int $attachment, array $maps): ?string
     {
         $file = $maps['files'][$attachment] ?? null;
-        if ($file && $this->folder && is_file($local = rtrim($this->folder, '/').'/wp-content/uploads/'.$file)) {
+        if ($this->pasta === false) {
+            // pasta do site, subpasta (public_html/...) ou o .zip baixado da hospedagem
+            $this->pasta = PastaAntiga::open($this->folder, 'wp-content/uploads');
+        }
+        if ($file && $this->pasta && ($local = $this->pasta->local('wp-content/uploads/'.$file, $temp))) {
+            if ($temp) {
+                $this->temps[] = $local;
+            }
+
             return 'file://'.$local;
         }
 

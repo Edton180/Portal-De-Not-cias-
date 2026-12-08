@@ -25,7 +25,7 @@ class CabecalhoEtiquetaTest extends TestCase
         Settings::set(['site.logo' => 'marca/logo.png', 'site.cabecalho_modo' => 'nome']);
 
         $html = $this->get('/')->assertOk()->getContent();
-        $cabecalho = substr($html, (int) strpos($html, '<a class="brand"'), 400);
+        $cabecalho = substr($html, (int) strpos($html, '<a class="brand '), 400);
         $this->assertStringContainsString('<span class="brand-text">', $cabecalho);
         $this->assertStringNotContainsString('marca/logo.png', $cabecalho);
     }
@@ -39,6 +39,20 @@ class CabecalhoEtiquetaTest extends TestCase
         $this->assertStringContainsString('marca/logo.png', $html);
         $this->assertStringContainsString('class="brand-lateral"', $html);
         $this->assertStringContainsString('<span class="brand-text">', $html);
+    }
+
+    public function test_site_name_goes_beside_the_logo_or_below_it(): void
+    {
+        $this->seed(DemoSeeder::class);
+        Settings::set(['site.logo' => 'marca/logo.png', 'site.cabecalho_modo' => 'logo_nome']);
+        $this->assertStringContainsString('class="brand brand-lado"', $this->get('/')->getContent(), 'padrão: nome na frente do logo');
+
+        $this->actingAs($this->user())->put('/painel/configuracoes/marca', ['cabecalho_nome_posicao' => 'embaixo'])->assertRedirect();
+        $this->assertSame('embaixo', Settings::get('site.cabecalho_nome_posicao'));
+        Settings::flush();
+        $this->assertStringContainsString('class="brand brand-embaixo"', $this->get('/')->getContent());
+
+        $this->put('/painel/configuracoes/marca', ['cabecalho_nome_posicao' => 'xx'])->assertSessionHasErrors('cabecalho_nome_posicao');
     }
 
     public function test_etiqueta_colors_are_written_as_css_variables(): void

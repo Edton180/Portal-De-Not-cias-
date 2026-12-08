@@ -85,9 +85,10 @@
 <header class="site-header">
     <div class="wrap header-in">
         <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" data-menu-toggle><span></span><span></span><span></span></button>
-        <a class="brand" href="{{ route('home') }}" aria-label="{{ $siteName }} - página inicial">
-            @php($modo = setting('site.cabecalho_modo', 'auto'))
-            @php($comLogo = $modo !== 'nome' && setting('site.logo'))
+        @php($modo = setting('site.cabecalho_modo', 'auto'))
+        @php($comLogo = $modo !== 'nome' && setting('site.logo'))
+        @php($nomePos = setting('site.cabecalho_nome_posicao', 'lado') === 'embaixo' ? 'embaixo' : 'lado')
+        <a class="brand brand-{{ $nomePos }}" href="{{ route('home') }}" aria-label="{{ $siteName }} - página inicial">
             @if ($comLogo)
                 <img src="{{ media_url(setting('site.logo'), 'original') }}" alt="{{ $siteName }}">
                 @if (setting('site.logo_lateral'))<img class="brand-lateral" src="{{ media_url(setting('site.logo_lateral'), 'original') }}" alt="">@endif

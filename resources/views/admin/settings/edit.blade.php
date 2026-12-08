@@ -36,6 +36,12 @@
                                 <option value="{{ $modo }}" @selected(old('cabecalho_modo', setting('site.cabecalho_modo')) === $modo)>{{ $rotulo }}</option>
                             @endforeach
                         </select></div>
+                    <div class="field"><label>Onde fica o nome (com logo e nome)</label>
+                        <select name="cabecalho_nome_posicao">
+                            @foreach (['lado' => 'Na frente do logo, ao lado', 'embaixo' => 'Embaixo do logo'] as $pos => $rotulo)
+                                <option value="{{ $pos }}" @selected(old('cabecalho_nome_posicao', setting('site.cabecalho_nome_posicao', 'lado')) === $pos)>{{ $rotulo }}</option>
+                            @endforeach
+                        </select></div>
                     <div class="field"><label>Logo ao lado (logo corrido, opcional)</label><input type="file" name="logo_lateral" accept="image/*">
                         @if (setting('site.logo_lateral'))<label class="check" style="margin-top:6px"><input type="checkbox" name="remove_logo_lateral" value="1"> remover</label><img src="{{ media_url(setting('site.logo_lateral'), 'original') }}" alt="" style="max-height:40px;margin-top:6px">@endif</div>
                 </div>
