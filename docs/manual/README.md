@@ -216,7 +216,7 @@ mesmo editor das notícias. As marcadas "Mostrar no rodapé" entram na coluna In
 ![Importar matérias](../screenshots/painel/10-importar.png)
 
 Traz o arquivo do site antigo (WordPress, planilha CSV ou feed RSS) mantendo as **datas originais**,
-editorias, tags, autores e capas. Guia completo: [Migração](../migracao.md).
+editorias, tags, autores e capas. Guia completo: [Migração](../migracao.md). Para substituir um site que já está no ar: [Trocar o site antigo](../trocar-site-antigo-hostinger.md).
 
 ### Fontes automáticas
 

@@ -14,6 +14,7 @@ namespace App\Services;
 use App\Support\Settings;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -130,24 +131,35 @@ final class UpdateService
         try {
             // 1. o repositório existe e está acessível? (público: sem token; privado: só com token)
             $repo = $this->github()->get($this->api());
-            if ($repo->status() === 404) {
+            $semCota = $this->cotaEstourada($repo);
+            if ($semCota && $this->channel() !== 'release') {
+                // a cota da API (60 consultas/hora por IP, sem token) acabou: a versão da branch ainda se lê pelo endereço
+                // "raw", que não conta nela. Só a release (que precisa da API) fica de fora até a cota voltar.
+                $repo = null;
+            }
+            if ($repo === null) {
+                $out['visibility'] = 'não conferido (cota da API do GitHub esgotada)';
+                $branch = trim((string) setting('update.branch', '')) ?: 'main';
+            } elseif ($repo->status() === 404) {
                 throw new RuntimeException($this->token()
                     ? 'O token cadastrado não tem acesso a '.$this->repository().' (confira se é do repositório certo e tem permissão de leitura do conteúdo).'
                     : 'Repositório '.$this->repository().' não encontrado. Se ele for privado, cadastre o token de acesso abaixo.');
             }
-            if (in_array($repo->status(), [401, 403], true)) {
-                throw new RuntimeException($repo->status() === 403 && str_contains((string) $repo->body(), 'rate limit')
+            if ($repo !== null && in_array($repo->status(), [401, 403], true)) {
+                throw new RuntimeException($this->cotaEstourada($repo)
                     ? 'Limite de consultas do GitHub atingido para este servidor. Tente de novo em uma hora (ou cadastre um token).'
                     : 'O GitHub recusou o acesso (token inválido, vencido ou sem permissão de leitura do repositório).');
             }
-            if (! $repo->successful()) {
+            if ($repo !== null && ! $repo->successful()) {
                 throw new RuntimeException('O GitHub respondeu com erro '.$repo->status().'.');
             }
-            $out['visibility'] = $repo->json('private') ? 'privado' : 'público';
-            $branch = trim((string) setting('update.branch', '')) ?: (string) ($repo->json('default_branch') ?: 'main');
+            if ($repo !== null) {
+                $out['visibility'] = $repo->json('private') ? 'privado' : 'público';
+                $branch = trim((string) setting('update.branch', '')) ?: (string) ($repo->json('default_branch') ?: 'main');
+            }
 
             // 2. release publicada (pacote pronto)
-            if ($this->channel() !== 'branch') {
+            if ($repo !== null && $this->channel() !== 'branch') {
                 $rel = $this->github()->get($this->api('/releases/latest'));
                 if ($rel->successful()) {
                     $release = $rel->json();
@@ -187,8 +199,8 @@ final class UpdateService
                     if (($changelog = $this->repoFile('CHANGELOG.md', $branch)) !== null) {
                         $out['notes'] = Str::limit($this->changelogSection($changelog, $branchVersion), 8000);
                     }
-                    $commit = $this->github()->get($this->api('/commits/'.rawurlencode($branch)));
-                    $out['published_at'] = $commit->successful() ? $commit->json('commit.committer.date') : null;
+                    $commit = $repo === null ? null : $this->github()->get($this->api('/commits/'.rawurlencode($branch)));
+                    $out['published_at'] = $commit?->successful() ? $commit->json('commit.committer.date') : null;
                 }
             }
             $out['available'] = $out['latest'] && ($out['asset'] || $out['source'] === 'branch') && version_compare((string) $out['latest'], $this->currentVersion(), '>');
@@ -201,6 +213,12 @@ final class UpdateService
         Settings::set(['update.last_check' => $out['checked_at'], 'update.latest' => $out['latest'] ?? '']);
 
         return $out;
+    }
+
+    /** O GitHub devolve 403 ou 429 com "rate limit" quando a cota de consultas da API acaba. */
+    private function cotaEstourada(Response $res): bool
+    {
+        return in_array($res->status(), [403, 429], true) && str_contains(strtolower((string) $res->body()), 'rate limit');
     }
 
     /** Baixa a versão nova (pacote da release ou código da branch) e devolve o caminho do .zip. */
@@ -221,10 +239,22 @@ final class UpdateService
     {
         sem_limite_de_tempo(0);
         $file = $this->directory().'/portal-'.preg_replace('/[^0-9A-Za-z.\-]/', '', $version).'-codigo.zip';
-        $res = $this->github(600)->sink($file)->get($this->api('/zipball/'.rawurlencode($branch)));
-        if (! $res->successful() || ! is_file($file) || filesize($file) < 1024) {
+        // codeload.github.com não conta na cota da API; a API (zipball) fica de reserva
+        $refPath = implode('/', array_map('rawurlencode', explode('/', $branch)));
+        $res = null;
+        foreach (['https://codeload.github.com/'.$this->repository().'/zip/refs/heads/'.$refPath, $this->api('/zipball/'.rawurlencode($branch))] as $url) {
+            try {
+                $res = $this->github(600, false)->sink($file)->get($url);
+            } catch (ConnectionException) {
+                continue;
+            }
+            if ($res->successful() && is_file($file) && filesize($file) >= 1024) {
+                break;
+            }
+        }
+        if (! $res || ! $res->successful() || ! is_file($file) || filesize($file) < 1024) {
             @unlink($file);
-            throw new RuntimeException('Não foi possível baixar o código da branch '.$branch.' (erro '.$res->status().').');
+            throw new RuntimeException('Não foi possível baixar o código da branch '.$branch.' (erro '.($res?->status() ?? 'sem resposta').').');
         }
 
         return $file;

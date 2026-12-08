@@ -380,7 +380,7 @@ class PortalHsImporter
             if (! $noPhotos && ! $this->youtube($link)) {
                 $banner = $this->store('editor/midia/banner/noticias/'.$row['id'].'_banner_img_'.$i.'.webp', 'Publicidade', null, 'anuncios', true);
                 if ($banner) {
-                    $img = '<img src="'.e(media_url($banner, 'large')).'" alt="Publicidade">';
+                    $img = '<img src="'.e($this->bodyUrl($banner)).'" alt="Publicidade">';
                     $html .= '<figure>'.(preg_match('#^https?://#i', $link) ? '<a href="'.e($link).'" target="_blank" rel="sponsored noopener">'.$img.'</a>' : $img).'</figure>';
                 }
             }
@@ -429,7 +429,7 @@ class PortalHsImporter
                 $path = $relative !== '' ? $this->store($relative, $title, null) : null;
             }
 
-            return $path ? '<img src="'.e(media_url($path, 'large')).'" alt="'.e($title).'">' : '';
+            return $path ? '<img src="'.e($this->bodyUrl($path)).'" alt="'.e($title).'">' : '';
         }, $html);
     }
 
@@ -440,7 +440,7 @@ class PortalHsImporter
             return '';
         }
 
-        return '<figure'.($credit ? ' data-credito="'.e($credit).'"' : '').'><img src="'.e(media_url($path, 'large')).'" alt="'.e($title).'"></figure>';
+        return '<figure'.($credit ? ' data-credito="'.e($credit).'"' : '').'><img src="'.e($this->bodyUrl($path)).'" alt="'.e($title).'"></figure>';
     }
 
     private function embed(string $url): string
@@ -570,6 +570,18 @@ class PortalHsImporter
         }
 
         return $out;
+    }
+
+    /**
+     * Endereço da foto dentro do texto. Sem o domínio (/uploads/...): a importação pode rodar no computador ou
+     * num endereço de teste, e o texto precisa continuar certo quando o site for para o domínio de verdade.
+     */
+    private function bodyUrl(string $path): string
+    {
+        $url = (string) media_url($path, 'large');
+        $rel = (string) parse_url($url, PHP_URL_PATH);
+
+        return $rel !== '' ? $rel : $url;
     }
 
     /** A pasta do site antigo, ou o .zip dele baixado da hospedagem (procura public_html/ etc. sozinha). */

@@ -60,6 +60,7 @@
     <li><a href="#configuracoes">Configurações (todas as abas)</a></li>
     <li><a href="#atividades">Atividades</a></li>
     <li><a href="#backups">Backups</a></li>
+    <li><a href="#trocar-site">Trocar o site antigo por este portal (Hostinger)</a></li>
     <li><a href="#monitoramento">Monitoramento</a></li>
     <li><a href="#atualizacoes">Atualizações</a></li>
     <li><a href="#sistema">Sistema</a></li>
@@ -655,6 +656,22 @@
 <p>Use <b>Enviar</b> para trazer de volta um arquivo .zip de backup feito antes, por exemplo em outro servidor.</p>
 <p class="help"><b>Regra de ouro:</b> mantenha pelo menos uma cópia fora do servidor (baixe e guarde no computador ou na nuvem).</p>
 
+<h2 id="trocar-site">Trocar o site antigo por este portal (Hostinger)</h2>
+<p class="tela">Quem faz: o super administrador, junto com quem cuida da hospedagem. O passo a passo completo, com todos os detalhes, está no arquivo <code>docs/trocar-site-antigo-hostinger.md</code> do repositório no GitHub. Aqui está o roteiro.</p>
+<p><b>A ideia:</b> o site antigo não é apagado nem alterado até o último minuto. O portal novo é montado e testado num endereço provisório (por exemplo <code>novo.seusite.com.br</code>), com um <b>banco de dados novo</b>. Só quando tudo estiver conferido as pastas são trocadas (15 a 30 minutos). O banco antigo nunca é tocado, então sempre dá para voltar.</p>
+<table class="t">
+<tr><td>0. Antes de começar</td><td>Hospedagem em dia (veja o vencimento no hPanel). Anote a versão do PHP que o site antigo usa. Este portal exige PHP 8.3 ou mais novo. Confira o espaço em disco.</td></tr>
+<tr><td>1. Backups (3 camadas)</td><td><b>A:</b> hPanel › Arquivos › Backups › Criar backup. <b>B:</b> phpMyAdmin › Exportar o banco antigo em .sql (a Hostinger <u>não</u> inclui arquivos .sql nos backups dela). <b>C:</b> Gerenciador de arquivos › compactar a <code>public_html</code> em zip. Guarde em dois lugares. Nunca deixe o .sql dentro da <code>public_html</code>.</td></tr>
+<tr><td>2. Preparar</td><td>Crie o subdomínio de teste, escolha PHP 8.3, crie um <b>banco novo</b> (nunca use o antigo) e envie o <code>portal-de-noticias.zip</code> para a pasta do subdomínio.</td></tr>
+<tr><td>3. Instalar no endereço de teste</td><td>Abra o subdomínio e preencha o instalador (sem dados de demonstração, com o endereço provisório). Não publique matérias novas aí.</td></tr>
+<tr><td>4. Importar</td><td>Conteúdo › Importar matérias › Backup do banco de dados. Cole o caminho do .sql (numa pasta fora da <code>public_html</code>) e o caminho da pasta do site antigo (as fotos são lidas dali, sem enviar 4 GB). Anote quantas matérias a tela diz que há no backup.</td></tr>
+<tr><td>5. Conferir</td><td>Número de matérias, 10 matérias de épocas diferentes, vídeos, tarjas de crédito, menu, banners e posições, logo, usuários da equipe, links antigos, celular, Monitoramento, backup Completo do portal novo.</td></tr>
+<tr><td>6. A troca</td><td>Redação para de publicar no site antigo; <b>recarga final</b> (exporte e importe o banco antigo de novo: só as matérias novas entram); backup; no Gerenciador de arquivos (com arquivos ocultos visíveis) mova tudo da <code>public_html</code>, menos a pasta do portal, para <code>site-antigo</code>, e depois mova o conteúdo da pasta do portal para a <code>public_html</code>; troque <code>APP_URL</code> no <code>.env</code>; em Configurações › Domínio e e-mail ponha o endereço verdadeiro; Sistema › Limpar caches; hPanel › Limpar cache; crie o cron.</td></tr>
+<tr><td>7. Depois</td><td>Backup automático diário (Backups), mapa do site no Google Search Console, apagar o subdomínio de teste, guardar <code>site-antigo</code> e os .sql por pelo menos 30 dias.</td></tr>
+<tr><td>8. Voltar atrás</td><td>Antes de voltar, faça um backup <b>Só as matérias</b> do portal novo. Depois mova a <code>public_html</code> para <code>portal-novo</code>, mova <code>site-antigo</code> de volta para <code>public_html</code> e volte o PHP para a versão anotada. O portal novo fica guardado para uma nova tentativa.</td></tr>
+</table>
+<p class="help"><b>Cuidado com o PHP:</b> se a hospedagem aplicar a versão ao domínio inteiro, trocar para 8.3 muda também o site antigo que está no ar. Depois de trocar, abra o site antigo e navegue. Se quebrar, volte a versão e importe no seu computador (Plano B do guia): faça um backup Completo lá e restaure aqui em Backups.</p>
+
 <h2 id="monitoramento">Monitoramento</h2>
 <p class="tela">Tela: Administração › Monitoramento. Quem vê: só o super administrador.</p>
 <p>Mostra a saúde do servidor: espaço em disco, erros recentes, versão do PHP, certificado de segurança e os últimos dias.</p>
@@ -693,6 +710,8 @@
     <li><b>Verificar sozinho e avisar por e-mail</b>: padrão ligado.</li>
 </ul>
 <p class="help">Repositório público: não precisa de token. Repositório privado: cadastre um token somente leitura. Se o token vencer, o painel avisa.</p>
+<p class="help"><b>Quando aparece uma atualização?</b> Só quando o <b>número da versão</b> do sistema no GitHub fica maior que o instalado (aparece em "Versão instalada"). Código novo sem número novo não aparece aqui.</p>
+<p class="help"><b>"Limite de consultas do GitHub atingido":</b> sem token, o GitHub permite 60 consultas por hora por internet, e cada clique em <b>Verificar agora</b> gasta algumas. O painel continua conferindo a versão por outro caminho, que não gasta essa cota. Se ainda assim o aviso aparecer, espere uma hora ou cadastre um token somente leitura (GitHub › Configurações › Developer settings › Fine-grained tokens › permissão <i>Contents: Read-only</i>).</p>
 
 <h2 id="sistema">Sistema</h2>
 <p class="tela">Tela: Administração › Sistema. Quem vê: só o super administrador.</p>
@@ -722,6 +741,8 @@
 <tr><td>Importação deu erro de tamanho</td><td>Arquivo grande demais para o navegador: use <code>php artisan portal:import</code> no servidor.</td></tr>
 <tr><td>Foto não aparece</td><td>Confira se a imagem foi enviada na biblioteca e se o arquivo não foi excluído.</td></tr>
 <tr><td>Não chega e-mail</td><td>Em Configurações › Domínio e e-mail, confira a forma de envio e clique em <b>Enviar teste</b>.</td></tr>
+<tr><td>Atualizações diz "Sistema atualizado" mas o código mudou no GitHub</td><td>O sistema só avisa quando o número da versão sobe. Quem publica a atualização precisa subir a versão.</td></tr>
+<tr><td>Atualizações mostra "Limite de consultas do GitHub"</td><td>Espere uma hora ou cadastre um token somente leitura na mesma tela.</td></tr>
 <tr><td>Aparece "atualização disponível" e não instala</td><td>Veja o aviso no painel. Atualização só funciona com o acesso correto ao GitHub (token, se privado).</td></tr>
 </table>
 

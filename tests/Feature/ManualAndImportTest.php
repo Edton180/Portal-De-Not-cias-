@@ -30,6 +30,16 @@ class ManualAndImportTest extends TestCase
             ->assertSee('Adicionar em massa');
     }
 
+    public function test_manual_explains_how_to_replace_a_live_site_safely(): void
+    {
+        $this->actingAs($this->user())->get('/painel/manual')
+            ->assertOk()
+            ->assertSee('Trocar o site antigo por este portal', false)
+            ->assertSee('banco de dados novo', false)
+            ->assertSee('Voltar atrás', false)
+            ->assertSee('Limite de consultas do GitHub', false);
+    }
+
     public function test_manual_requires_login(): void
     {
         $this->get('/painel/manual')->assertRedirect();
