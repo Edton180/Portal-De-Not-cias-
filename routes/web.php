@@ -77,6 +77,10 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
     Route::middleware('can.do:posts.edit_all')->group(function () {
         Route::get('importar', [Admin\ImportController::class, 'index'])->name('import.index');
         Route::post('importar', [Admin\ImportController::class, 'store'])->name('import.store');
+        Route::post('importar/backup-sql', [Admin\ImportController::class, 'sqlUpload'])->name('import.sql.upload');
+        Route::get('importar/backup-sql/{job}', [Admin\ImportController::class, 'sqlShow'])->where('job', '[0-9a-z\-]+')->name('import.sql.show');
+        Route::post('importar/backup-sql/{job}/passo', [Admin\ImportController::class, 'sqlStep'])->where('job', '[0-9a-z\-]+')->middleware('throttle:240,1')->name('import.sql.step');
+        Route::delete('importar/backup-sql/{job}', [Admin\ImportController::class, 'sqlDestroy'])->where('job', '[0-9a-z\-]+')->name('import.sql.destroy');
         Route::get('fontes', [Admin\SourceController::class, 'index'])->name('sources.index');
         Route::get('fontes/nova', [Admin\SourceController::class, 'create'])->name('sources.create');
         Route::post('fontes', [Admin\SourceController::class, 'store'])->name('sources.store');

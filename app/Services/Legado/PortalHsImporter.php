@@ -18,6 +18,7 @@ use App\Models\Category;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\User;
+use App\Services\Importer;
 use App\Services\MediaService;
 use App\Support\Embed;
 use App\Support\HtmlSanitizer;
@@ -196,6 +197,50 @@ class PortalHsImporter
                 $this->say($done.' notícias lidas (última: #'.$id.')');
             }
         }
+    }
+
+    public function count(): int
+    {
+        $n = 0;
+        foreach ($this->sql->rows('noticias_table') as $row) {
+            $n++;
+        }
+
+        return $n;
+    }
+
+    /**
+     * Importa até $limit notícias com número maior que $afterId (importação em etapas pelo painel).
+     *
+     * @return array{last_id: int, processed: int, finished: bool}
+     */
+    public function step(int $afterId, int $limit): array
+    {
+        if ($this->categories === []) {
+            $this->categories();
+        }
+        $fallback = $this->categories[25] ?? Category::query()->value('id');
+        $author = (int) ($this->options['autor'] ?? 0) ?: (int) User::where('role', Role::SuperAdmin)->value('id');
+        $last = $afterId;
+        $done = 0;
+        foreach ($this->sql->rows('noticias_table') as $row) {
+            $id = (int) $row['id'];
+            if ($id <= $afterId) {
+                continue;
+            }
+            if ($done >= $limit) {
+                return ['last_id' => $last, 'processed' => $done, 'finished' => false];
+            }
+            try {
+                $this->post($row, $fallback, $author);
+            } catch (Throwable $e) {
+                $this->report['erros'][] = '#'.$id.' '.Str::limit((string) $row['titulo'], 50).': '.Str::limit($e->getMessage(), 160);
+            }
+            $last = $id;
+            $done++;
+        }
+
+        return ['last_id' => $last, 'processed' => $done, 'finished' => true];
     }
 
     /** @param array<string, mixed> $row */
@@ -615,24 +660,8 @@ class PortalHsImporter
             ?? User::whereRaw('lower(name) = ?', [Str::lower($name)])->value('id')
             ?? (mb_strlen($name) >= 3 ? User::where('name', 'like', $name.'%')->orderBy('id')->value('id') : null);
         if (! $id) {
-            $slug = Str::slug($name) ?: 'reporter';
-            $base = $slug;
-            $i = 2;
-            while (User::where('slug', $slug)->exists()) {
-                $slug = $base.'-'.$i++;
-            }
-            $user = new User([
-                'name' => Str::limit($name, 100, ''),
-                'slug' => $slug,
-                'email' => $slug.'@reporter.sem-email.invalid',
-                'role' => Role::Reporter,
-                'job_title' => 'Repórter',
-                'is_active' => true,
-            ]);
-            $user->password = Str::random(40);
-            $user->save();
+            $id = Importer::createReporter($name)->id;
             $this->report['usuarios']++;
-            $id = $user->id;
         }
 
         return $this->authors[$key] = (int) $id;

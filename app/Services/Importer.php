@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\PostStatus;
+use App\Enums\Role;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Models\Category;
 use App\Models\Post;
@@ -19,9 +20,9 @@ use App\Models\Tag;
 use App\Models\User;
 use App\Support\Embed;
 use App\Support\HtmlSanitizer;
+use App\Support\UrlGuard;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use SimpleXMLElement;
 use Throwable;
@@ -173,7 +174,7 @@ final class Importer
     public function rss(string $url): array
     {
         try {
-            $body = \App\Support\UrlGuard::http($url)->withHeaders(['User-Agent' => 'PortalDeNoticias-Importador/1.0'])->get($url)->throw()->body();
+            $body = UrlGuard::http($url)->withHeaders(['User-Agent' => 'PortalDeNoticias-Importador/1.0'])->get($url)->throw()->body();
             $xml = @simplexml_load_string($body, SimpleXMLElement::class, LIBXML_NONET | LIBXML_NOCDATA);
         } catch (Throwable $e) {
             $this->report['errors'][] = 'Não foi possível ler o feed: '.Str::limit($e->getMessage(), 150);
@@ -317,7 +318,14 @@ final class Importer
                 'source_url' => $sourceUrl !== '' ? $sourceUrl : $post->source_url,
                 'import_source_id' => $this->options['import_source_id'] ?? $post->import_source_id,
             ]);
-            if (! empty($d['image']) && preg_match('#^https?://#i', (string) $d['image'])) {
+            if (! empty($d['image_local']) && is_file((string) $d['image_local'])) {
+                // foto da pasta do site antigo no próprio servidor (só usado pelos importadores de backup)
+                try {
+                    $post->cover_path = $this->media->store(new UploadedFile((string) $d['image_local'], basename((string) $d['image_local']), null, null, true), auth()->user(), $title)->path;
+                    $this->report['images']++;
+                } catch (Throwable) {
+                }
+            } elseif (! empty($d['image']) && preg_match('#^https?://#i', (string) $d['image'])) {
                 $cover = $this->image((string) $d['image'], $title);
                 $post->cover_path = $cover !== null && strlen($cover) <= 255 ? $cover : $post->cover_path;
             }
@@ -384,9 +392,39 @@ final class Importer
             if ($u) {
                 return $u->id;
             }
+            if ($this->options['create_authors'] ?? false) {
+                return self::createReporter($name)->id;
+            }
         }
 
         return auth()->id() ?? User::orderBy('id')->value('id');
+    }
+
+    /**
+     * Assinatura do site antigo que não existe aqui vira um usuário Repórter (e-mail provisório:
+     * o administrador cadastra o verdadeiro em Usuários e acessos para a pessoa poder entrar).
+     */
+    public static function createReporter(string $name): User
+    {
+        $name = Str::limit(trim($name), 100, '');
+        $base = Str::slug($name) ?: 'reporter';
+        $slug = $base;
+        $i = 2;
+        while (User::where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$i++;
+        }
+        $user = new User([
+            'name' => $name,
+            'slug' => $slug,
+            'email' => $slug.'@reporter.sem-email.invalid',
+            'role' => Role::Reporter,
+            'job_title' => 'Repórter',
+            'is_active' => true,
+        ]);
+        $user->password = Str::random(40);
+        $user->save();
+
+        return $user;
     }
 
     /** Baixa a imagem para o portal (opção marcada) ou mantém o link de origem. */
@@ -396,7 +434,7 @@ final class Importer
             return $url;
         }
         try {
-            $res = \App\Support\UrlGuard::http($url)->withHeaders(['User-Agent' => 'PortalDeNoticias-Importador/1.0'])->get($url);
+            $res = UrlGuard::http($url)->withHeaders(['User-Agent' => 'PortalDeNoticias-Importador/1.0'])->get($url);
             if (! $res->successful() || strlen($res->body()) > 15 * 1024 * 1024) {
                 return $url;
             }

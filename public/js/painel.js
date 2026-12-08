@@ -643,3 +643,47 @@
     });
   }
 })();
+
+// Importar backup do banco (.sql): etapas de 20 matérias até terminar
+(function () {
+  'use strict';
+  var box = document.getElementById('sql-import');
+  if (!box) return;
+  var meta = document.querySelector('meta[name="csrf-token"]');
+  var btn = box.querySelector('[data-start]');
+  var bar = box.querySelector('[data-bar]');
+  var status = box.querySelector('[data-status]');
+  var report = box.querySelector('[data-report]');
+  var errors = box.querySelector('[data-errors]');
+  var fmt = function (n) { return Number(n || 0).toLocaleString('pt-BR'); };
+  if (!btn) return;
+  btn.addEventListener('click', async function () {
+    btn.disabled = true;
+    btn.textContent = 'Importando… (pode deixar esta página aberta)';
+    var falhas = 0;
+    while (true) {
+      var r;
+      try {
+        var res = await fetch(box.dataset.stepUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': meta ? meta.content : '', Accept: 'application/json' } });
+        if (res.status === 419) { status.textContent = 'A sessão expirou. Recarregue a página e clique em Continuar.'; break; }
+        if (!res.ok) throw new Error('erro ' + res.status);
+        r = await res.json();
+        falhas = 0;
+      } catch (e) {
+        if (++falhas >= 5) { status.textContent = 'O servidor parou de responder (' + e.message + '). Clique em Continuar para seguir de onde parou.'; btn.textContent = 'Continuar importação'; btn.disabled = false; return; }
+        status.textContent = 'Sem resposta, tentando de novo...';
+        await new Promise(function (ok) { setTimeout(ok, 3000); });
+        continue;
+      }
+      if (r.busy) { status.textContent = 'Outra janela está importando este backup. Aguardando...'; await new Promise(function (ok) { setTimeout(ok, 4000); }); continue; }
+      var pct = r.total ? Math.round(r.processed / r.total * 100) : 100;
+      bar.style.width = (r.finished ? 100 : pct) + '%';
+      status.textContent = !r.prepared ? 'Preparando...' : (r.finished ? 'Importação concluída.' : (r.prepared && r.processed === 0 ? 'Editorias, equipe, logos e banners prontos. Trazendo as matérias...' : fmt(r.processed) + ' de ' + fmt(r.total) + ' lidas (' + pct + '%)...'));
+      report.textContent = 'Novas: ' + fmt(r.report.created) + ' · atualizadas: ' + fmt(r.report.updated) + ' · puladas: ' + fmt(r.report.skipped) + ' · fotos: ' + fmt(r.report.images);
+      errors.replaceChildren();
+      (r.report.errors || []).slice(-20).forEach(function (t) { var li = document.createElement('li'); li.textContent = t; errors.append(li); });
+      if (r.finished) { btn.remove(); break; }
+    }
+  });
+})();
+

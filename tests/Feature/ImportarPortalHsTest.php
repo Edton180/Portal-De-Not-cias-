@@ -130,6 +130,10 @@ class ImportarPortalHsTest extends TestCase
         $this->get('/noticias.php?id=1')->assertRedirect(route('category.show', Category::where('name', 'Educação')->first()));
         $this->get('/index.php')->assertRedirect(route('home'));
         $this->get('/qualquer.php?id=99999')->assertRedirect(route('latest'));
+        // formato real do site antigo: portalhs.com/nome-da-materia (o .htaccess mandava para noticia.php?slug=)
+        $this->get('/ponte-nova-e-inaugurada-na-cidade')->assertStatus(301)->assertRedirect($post->url());
+        $this->get('/noticia.php?slug=ponte-nova-e-inaugurada-na-cidade')->assertRedirect($post->url());
+        $this->get('/nome-que-nao-existe')->assertNotFound();
     }
 
     public function test_running_twice_does_not_duplicate(): void

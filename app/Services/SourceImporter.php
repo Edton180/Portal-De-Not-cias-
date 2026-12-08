@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\ImportSource;
+use App\Support\UrlGuard;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -276,7 +277,7 @@ final class SourceImporter
 
     private function get(string $url): string
     {
-        $res = \App\Support\UrlGuard::http($url, 25)->withHeaders(['User-Agent' => ArticleExtractor::USER_AGENT, 'Accept' => '*/*'])->get($url);
+        $res = UrlGuard::http($url, 25)->withHeaders(['User-Agent' => ArticleExtractor::USER_AGENT, 'Accept' => '*/*'])->get($url);
         if (! $res->successful()) {
             throw new RuntimeException('O endereço respondeu com erro '.$res->status().'.');
         }

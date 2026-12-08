@@ -6,7 +6,8 @@ Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os 
 
 Para trazer o arquivo de notícias de outro site **com as datas originais**. Sistemas próprios têm
 importador específico: veja [Sistema antigo do Portal HS](#sistema-antigo-do-portal-hs-passo-a-passo-na-hostinger). Fica em **Painel › Importar
-matérias** (Super admin, Dono e Editor).
+matérias** (Super admin, Dono e Editor). Backups `.sql` do WordPress e do sistema antigo do Portal HS também
+entram por lá (seção *Backup do banco de dados*), em etapas e com barra de progresso.
 
 ![Importar matérias](screenshots/painel/10-importar.png)
 
@@ -17,6 +18,7 @@ matérias** (Super admin, Dono e Editor).
 | **WordPress** | No site antigo: **Ferramentas › Exportar › Posts › Baixar arquivo de exportação** (XML) | Título, texto, resumo, endereço, data de publicação e de edição, categoria, tags, imagem destacada e autor |
 | **Planilha CSV** | Excel ou Google Planilhas › Salvar como CSV | As colunas abaixo |
 | **Feed RSS** | Endereço `/feed` do site antigo | As matérias mais recentes do feed (normalmente 10 a 50) |
+| **Backup do banco (.sql)** | phpMyAdmin › **Exportar** (WordPress ou sistema antigo do Portal HS) | Todas as matérias, editorias, tags, autores (viram usuários) e fotos |
 
 ## Colunas da planilha CSV
 
@@ -109,16 +111,27 @@ O site antigo do Portal HS é um sistema em PHP próprio: as notícias estão no
 | Leitores cadastrados | Não são migrados (dados pessoais ficam de fora, LGPD) |
 | Links antigos (`index.php`, `noticias.php?id=10`, `...php?id=123`) | Redirecionam (301) para a página nova |
 
-### Antes de começar
+### Antes de começar: subir sem perder nada
 
-- Faça um backup completo no hPanel: **Arquivos › Backups**. Baixe também o banco antigo pelo
-  **phpMyAdmin › Exportar** (é o arquivo `.sql`).
+A troca foi pensada para **nunca apagar o site antigo**. O portal novo usa um **banco novo** e o site antigo
+vai para uma pasta guardada; se algo der errado, dá para voltar em 5 minutos (veja
+[Voltar ao site antigo](#voltar-ao-site-antigo-se-algo-der-errado)).
+
+Faça estas cópias antes de mexer em qualquer coisa:
+
+1. **Backup da Hostinger:** hPanel › **Arquivos › Backups** › *Gerar novo backup*. Espere terminar e baixe os
+   dois arquivos (arquivos do site e banco de dados).
+2. **Banco antigo:** hPanel › **Bancos de dados › phpMyAdmin** › escolha o banco antigo › **Exportar** ›
+   *Rápido* / *SQL* › **Executar**. Guarde o `.sql`.
+3. **Arquivos antigos:** Gerenciador de Arquivos › clique com o botão direito em `public_html` › **Compactar**
+   (zip) › baixe o zip.
+4. Guarde as três cópias em **dois lugares** (computador e Google Drive).
+
+Outras dicas:
+
 - Escolha um horário de pouco acesso: o site fica fora do ar enquanto troca (de 15 a 30 minutos).
-- Confira se o plano tem **Acesso SSH** (hPanel › **Avançado › Acesso SSH**). Os planos Premium e Business
-  têm. Sem SSH, use o caminho pelo Cron, no passo 6.
-
-Na Hostinger a pasta do site fica em `/home/USUARIO/domains/portalhs.com/public_html`. Nos exemplos,
-troque `USUARIO` pelo seu usuário (começa com `u`, aparece no Gerenciador de Arquivos).
+- Confira se o plano tem **Acesso SSH** (hPanel › **Avançado › Acesso SSH**). Não é obrigatório: a migração
+  também roda pelo painel do portal (passo 5) ou pelo Cron (passo 6).
 
 ### 1. Guardar o site antigo fora do ar
 
@@ -157,6 +170,15 @@ Abra o site e confira as matérias, as fotos e os créditos.
 
 ### 5. Migrar tudo
 
+**Pelo painel (sem terminal):** Painel › Conteúdo › **Importar matérias** › *Backup do banco de dados (.sql)*.
+Em *Caminho do arquivo já no servidor* cole `/home/USUARIO/domains/portalhs.com/banco-antigo.sql`, em
+*Pasta do site antigo* cole `/home/USUARIO/domains/portalhs.com/site-antigo` e clique em **Enviar e conferir**
+e depois em **Começar importação**. A barra mostra o andamento; se a página fechar, abra de novo e clique em
+**Continuar importação**. Nada é duplicado.
+
+**Pelo terminal:**
+
+
 ```bash
 cd ~/domains/portalhs.com/public_html
 nohup php artisan portal:importar-portalhs ../banco-antigo.sql --pasta=../site-antigo > ../migracao.log 2>&1 &
@@ -193,6 +215,23 @@ duplica nada, mas gasta recursos à toa.
 5. **Usuários e acessos**: a equipe do site antigo entra com o mesmo e-mail e senha. Ajuste os perfis.
 6. Envie o mapa do site novo no Google Search Console: `https://portalhs.com/sitemap.xml`.
 7. Guarde a pasta `site-antigo` por algumas semanas. Depois de conferir tudo, apague-a para liberar espaço.
+
+### Voltar ao site antigo (se algo der errado)
+
+O banco antigo não foi tocado e os arquivos antigos estão em `site-antigo`. Para voltar:
+
+1. Gerenciador de Arquivos › `domains/portalhs.com/`: crie a pasta `portal-novo`.
+2. Entre em `public_html`, selecione tudo e mova para `portal-novo`.
+3. Entre em `site-antigo`, selecione tudo e mova de volta para `public_html`.
+4. hPanel › **Avançado › Configuração do PHP**: volte para a versão que o site antigo usava (**PHP 7.2**).
+5. Abra o site: ele está como antes. O portal novo fica guardado em `portal-novo` com tudo o que foi feito;
+   para tentar de novo, faça o caminho inverso.
+
+Se precisar de mais que isso, restaure o backup que a Hostinger gerou (hPanel › Arquivos › Backups ›
+Restaurar).
+
+**Depois que o portal novo estiver no ar:** em Administração › **Backups**, ligue o backup automático diário e
+baixe uma cópia de vez em quando. Guarde a pasta `site-antigo` e o `.sql` antigo por pelo menos 30 dias.
 
 ### Opções do comando
 
