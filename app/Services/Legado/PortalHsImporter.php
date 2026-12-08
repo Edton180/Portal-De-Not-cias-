@@ -117,8 +117,9 @@ class PortalHsImporter
             }
             $this->categories[(int) $row['id']] = $cat->id;
         }
-        // guarda o mapa para redirecionar links antigos (noticias.php?id=N)
-        Settings::set(['legado.editorias' => $this->categories]);
+        // guarda o mapa para redirecionar links antigos (noticias.php?id=N) e usa a faixa preta
+        // embaixo da foto, como o "reprodução" do site antigo
+        Settings::set(['legado.editorias' => $this->categories, 'site.etiqueta_posicao' => 'band', 'site.etiqueta_fundo' => '#000000', 'site.etiqueta_texto' => '#ffffff']);
         foreach ($this->sql->rows('categorias_noticias_vinculos_table') as $row) {
             $this->links[(int) $row['id_noticia']][] = (int) $row['id_categoria'];
         }
@@ -275,7 +276,7 @@ class PortalHsImporter
             'published_at' => $published,
             'video_url' => $video,
             'cover_credit' => $coverCredit,
-            'cover_credit_position' => $coverCredit ? 'left' : 'below',
+            'cover_credit_position' => null,
             'reading_time' => Post::readingTime($body),
         ]);
         $post->legacy_ref = $legacy;
@@ -460,6 +461,8 @@ class PortalHsImporter
         if ($icon = $this->store('img/hs-logo.png', 'Ícone', null, 'marca')) {
             $values['site.favicon'] = $icon;
             $values['site.marca_foto'] = $icon;
+            // a conta da redação ("Portal Hs") assina com o símbolo do HS
+            User::whereRaw('lower(name) = ?', ['portal hs'])->whereNull('avatar_path')->update(['avatar_path' => $icon]);
         }
         if ($values) {
             Settings::set($values);
@@ -590,14 +593,49 @@ class PortalHsImporter
         return (bool) preg_match('/^(materia |titulo materia |titulo )?(de )?teste\b|\blorem ipsum\b|\bdolor sit amet\b|\bneque porro\b|^teste bugs?$/', $t);
     }
 
+    /** @var array<string, int> nome do autor no site antigo => usuário */
+    private array $authors = [];
+
+    /**
+     * Cada assinatura do site antigo vira um usuário: primeiro procura a equipe já migrada (pelo nome
+     * ou apelido, como "Fede" para Federico); se não existir, cria um Repórter com esse nome.
+     * O e-mail fica provisório até um administrador cadastrar o verdadeiro em Usuários e acessos.
+     */
     private function author(string $name, int $default): int
     {
-        $name = trim($name);
-        if ($name === '' || Str::lower($name) === 'portal hs') {
+        $name = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
+        if ($name === '') {
             return $default;
         }
+        $key = Str::lower(Str::ascii($name));
+        if (isset($this->authors[$key])) {
+            return $this->authors[$key];
+        }
+        $id = User::where('name', $name)->value('id')
+            ?? User::whereRaw('lower(name) = ?', [Str::lower($name)])->value('id')
+            ?? (mb_strlen($name) >= 3 ? User::where('name', 'like', $name.'%')->orderBy('id')->value('id') : null);
+        if (! $id) {
+            $slug = Str::slug($name) ?: 'reporter';
+            $base = $slug;
+            $i = 2;
+            while (User::where('slug', $slug)->exists()) {
+                $slug = $base.'-'.$i++;
+            }
+            $user = new User([
+                'name' => Str::limit($name, 100, ''),
+                'slug' => $slug,
+                'email' => $slug.'@reporter.sem-email.invalid',
+                'role' => Role::Reporter,
+                'job_title' => 'Repórter',
+                'is_active' => true,
+            ]);
+            $user->password = Str::random(40);
+            $user->save();
+            $this->report['usuarios']++;
+            $id = $user->id;
+        }
 
-        return (int) (User::where('name', $name)->value('id') ?? User::where('name', 'like', $name.'%')->value('id') ?? $default);
+        return $this->authors[$key] = (int) $id;
     }
 
     private function credit(string $text): ?string

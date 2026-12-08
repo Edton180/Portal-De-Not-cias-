@@ -62,7 +62,8 @@ class ImportarPortalHsTest extends TestCase
         $this->assertEqualsCanonicalizing(['Música', 'Tucuruí'], $post->tags->pluck('name')->all());
         $this->assertNotNull($post->cover_path);
         $this->assertSame('Reprodução', $post->cover_credit);
-        $this->assertSame('left', $post->cover_credit_position);
+        $this->assertNull($post->cover_credit_position, 'usa a posição padrão do site');
+        $this->assertSame('band', setting('site.etiqueta_posicao'), 'faixa embaixo, como o site antigo');
         $this->assertStringContainsString('Primeiro bloco', $post->body);
         $this->assertStringContainsString('data-credito="Foto: Prefeitura"', $post->body);
         $this->assertStringContainsString("aspas 'simples' e barra \\ invertida", $post->body);
@@ -98,6 +99,17 @@ class ImportarPortalHsTest extends TestCase
         $this->assertSame(1, Ad::count(), 'banner sem imagem ou de grupo desconhecido não entra');
         $this->assertNotNull(setting('site.logo'));
         $this->assertTrue(Category::where('name', 'Música')->exists());
+    }
+
+    public function test_every_byline_becomes_a_user(): void
+    {
+        $this->importar();
+
+        $redacao = Post::where('legacy_ref', 'portalhs:10')->first()->author;
+        $this->assertSame('Portal Hs', $redacao->name);
+        $this->assertSame(Role::Reporter, $redacao->role);
+        $this->assertSame('Editora Exemplo', Post::where('legacy_ref', 'portalhs:14')->first()->author->name, 'apelido acha a pessoa da equipe');
+        $this->assertSame(1, User::where('name', 'Portal Hs')->count(), 'um usuário por assinatura');
     }
 
     public function test_team_logs_in_with_the_old_password(): void

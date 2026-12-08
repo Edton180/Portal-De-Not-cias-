@@ -165,6 +165,8 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
 
     Route::middleware('can.do:users.manage')->group(function () {
         Route::resource('usuarios', Admin\UserController::class)->except('show')->parameters(['usuarios' => 'user'])->names('users');
+        // acessos de cada perfil: só o super admin escolhe
+        Route::put('perfis-de-acesso', [Admin\UserController::class, 'roles'])->middleware('can.do:system.manage')->name('users.roles');
     });
 
     Route::middleware('can.do:themes.manage')->group(function () {

@@ -13,13 +13,13 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** Crédito da foto de capa: embaixo da foto, ou sobre a foto no canto esquerdo ou direito. */
+/** Posição da etiqueta de crédito na foto de capa (vazio = a posição padrão das configurações). */
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::table('posts', function (Blueprint $table) {
-            $table->string('cover_credit_position', 10)->default('below');
+            $table->string('cover_credit_position', 10)->nullable();
         });
     }
 

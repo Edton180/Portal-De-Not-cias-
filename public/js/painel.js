@@ -9,9 +9,29 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var csrf = ($('meta[name="csrf-token"]') || {}).content;
 
-  // Menu lateral no celular e menu do usuário
+  // Menu lateral: no celular abre por cima e fecha no ✕, ao tocar fora, no Esc ou ao escolher uma tela;
+  // no computador, o ☰ esconde e mostra o menu, e a escolha fica guardada neste navegador.
   var side = $('[data-side]');
-  $$('[data-side-toggle]').forEach(function (b) { b.addEventListener('click', function () { side.classList.toggle('open'); }); });
+  var mobile = function () { return window.matchMedia('(max-width: 860px)').matches; };
+  var guardar = function (fechado) { try { localStorage.setItem('painel.menu', fechado ? 'fechado' : 'aberto'); } catch (e) {} };
+  try { if (!mobile() && localStorage.getItem('painel.menu') === 'fechado') document.body.classList.add('side-hidden'); } catch (e) {}
+  var fecharMenu = function () { if (side) side.classList.remove('open'); document.body.classList.remove('side-open'); };
+  $$('[data-side-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (mobile()) {
+        var abrir = !side.classList.contains('open');
+        side.classList.toggle('open', abrir);
+        document.body.classList.toggle('side-open', abrir);
+      } else {
+        guardar(document.body.classList.toggle('side-hidden'));
+      }
+    });
+  });
+  $$('[data-side-close]').forEach(function (b) {
+    b.addEventListener('click', function () { if (mobile()) { fecharMenu(); } else { document.body.classList.add('side-hidden'); guardar(true); } });
+  });
+  if (side) $$('a', side).forEach(function (a) { a.addEventListener('click', function () { if (mobile()) fecharMenu(); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fecharMenu(); });
   $$('[data-dropdown]').forEach(function (d) {
     $('[data-dropdown-toggle]', d).addEventListener('click', function (e) { e.stopPropagation(); $('.dropdown', d).classList.toggle('open'); });
   });
@@ -518,3 +538,108 @@
   }
 })();
 
+// Telas com processamento em etapas (o painel não aceita scripts dentro da página, por segurança)
+(function () {
+  'use strict';
+  var meta = document.querySelector('meta[name="csrf-token"]');
+  var token = meta ? meta.content : '';
+
+  // Adicionar em massa: um link por vez, com barra de progresso
+  var go = document.getElementById('bulk-go');
+  if (go) {
+    var form = document.getElementById('bulk-form');
+    var box = document.getElementById('bulk-progress');
+    var statusEl = document.getElementById('bulk-status');
+    var bar = document.getElementById('bulk-bar');
+    var rows = document.getElementById('bulk-rows');
+    var cell = function (tag, content) { var el = document.createElement(tag); el.append(content); return el; };
+    var pill = function (ok) { var p = document.createElement('span'); p.className = 'pill ' + (ok ? 'pill-green' : 'pill-red'); p.textContent = ok ? 'ok' : 'não'; return p; };
+    var addRow = function (row) {
+      var tr = document.createElement('tr');
+      tr.append(cell('td', pill(row.ok)));
+      var text = document.createElement('td');
+      if (row.edit_url) { var a = document.createElement('a'); a.href = row.edit_url; a.textContent = row.message; text.append(a); }
+      else { text.append(document.createTextNode(row.message || 'Não gravada')); }
+      var small = document.createElement('small'); small.className = 'muted'; small.textContent = ' ' + (row.url || '');
+      text.append(document.createElement('br'), small);
+      tr.append(text);
+      rows.append(tr);
+    };
+    go.addEventListener('click', async function () {
+      var found = (form.elements.urls.value.match(/https?:\/\/[^\s<>"']+/gi) || []).map(function (u) { return u.replace(/[.,;)]+$/, ''); });
+      var links = Array.from(new Set(found));
+      if (!links.length) { window.alert('Nenhum link encontrado. Cole um endereço por linha, começando com https://'); return; }
+      if (!window.confirm('Adicionar ' + links.length + ' matéria(s) destes links? Cada link leva alguns segundos.')) return;
+      go.disabled = true; box.hidden = false; rows.replaceChildren();
+      var options = new FormData(form); options.delete('urls');
+      var ok = 0;
+      for (var i = 0; i < links.length; i++) {
+        statusEl.textContent = 'Processando ' + (i + 1) + ' de ' + links.length + ': ' + links[i];
+        bar.style.width = Math.round((i / links.length) * 100) + '%';
+        var body = new FormData();
+        options.forEach(function (v, k) { body.append(k, v); });
+        body.append('url', links[i]);
+        var row;
+        try {
+          var res = await fetch(go.dataset.endpoint, { method: 'POST', headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' }, body: body });
+          row = await res.json();
+          if (res.status === 419) row = { ok: false, message: 'A sessão expirou. Recarregue a página e tente de novo.' };
+        } catch (e) {
+          row = { ok: false, message: 'Sem resposta do servidor (internet ou tempo esgotado). Tente este link de novo depois.' };
+        }
+        row.url = row.url || links[i];
+        if (row.ok) ok++;
+        addRow(row);
+      }
+      bar.style.width = '100%';
+      statusEl.textContent = 'Pronto: ' + ok + ' de ' + links.length + ' matéria(s) adicionada(s). Clique no título para editar cada uma.';
+      go.disabled = false;
+    });
+  }
+
+  // Fontes automáticas: "Buscar agora" em etapas de 5 matérias
+  document.querySelectorAll('[data-step-run]').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      var out = btn.parentElement.querySelector('[data-step-status]');
+      var all = document.querySelectorAll('[data-step-run]');
+      all.forEach(function (b) { b.disabled = true; });
+      var total = 0, errors = [];
+      try {
+        for (var round = 1; round <= 40; round++) {
+          out.textContent = 'Buscando… ' + total + ' nova(s) até agora';
+          var res = await fetch(btn.dataset.stepRun, { method: 'POST', headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' } });
+          if (!res.ok) throw new Error('O servidor respondeu com erro ' + res.status + '. Tente de novo em instantes.');
+          var r = await res.json();
+          total += r.created;
+          errors = errors.concat(r.errors || []);
+          if (r.pending <= 0 || r.created === 0) break;
+        }
+        out.textContent = total ? total + ' matéria(s) nova(s) trazida(s).' : 'Nenhuma matéria nova.';
+        if (errors.length) out.textContent += ' ' + errors.length + ' aviso(s): ' + errors[0];
+        setTimeout(function () { window.location.reload(); }, 1500);
+      } catch (e) {
+        out.textContent = e.message;
+        all.forEach(function (b) { b.disabled = false; });
+      }
+    });
+  });
+
+  // Manual: imprimir e procurar
+  document.querySelectorAll('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
+  var busca = document.getElementById('manual-busca');
+  var corpo = document.getElementById('manual-corpo');
+  if (busca && corpo) {
+    busca.addEventListener('input', function () {
+      var termo = busca.value.trim().toLowerCase();
+      Array.prototype.forEach.call(corpo.children, function (el) { el.style.display = ''; });
+      if (!termo) return;
+      corpo.querySelectorAll('h2').forEach(function (h) {
+        var grupo = [], texto = h.textContent.toLowerCase(), el = h.nextElementSibling;
+        while (el && el.tagName !== 'H2') { grupo.push(el); texto += ' ' + el.textContent.toLowerCase(); el = el.nextElementSibling; }
+        var casa = texto.indexOf(termo) !== -1;
+        h.style.display = casa ? '' : 'none';
+        grupo.forEach(function (g) { g.style.display = casa ? '' : 'none'; });
+      });
+    });
+  }
+})();

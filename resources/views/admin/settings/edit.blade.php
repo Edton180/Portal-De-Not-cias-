@@ -46,7 +46,10 @@
                 <div class="row" style="align-items:center">
                     <div class="field"><label>Cor do fundo</label><input type="color" name="etiqueta_fundo" value="{{ old('etiqueta_fundo', setting('site.etiqueta_fundo')) }}"></div>
                     <div class="field"><label>Cor do texto</label><input type="color" name="etiqueta_texto" value="{{ old('etiqueta_texto', setting('site.etiqueta_texto')) }}"></div>
+                    <div class="field"><label>Posição padrão da etiqueta</label><select name="etiqueta_posicao">@foreach (\App\Support\CreditTag::POSITIONS as $code => $rotulo)<option value="{{ $code }}" @selected(old('etiqueta_posicao', setting('site.etiqueta_posicao')) === $code)>{{ $rotulo }}</option>@endforeach</select></div>
                 </div>
+                <div style="margin-top:10px"><span style="display:inline-block;padding:4px 9px;border-radius:4px;background:{{ setting('site.etiqueta_fundo') }};color:{{ setting('site.etiqueta_texto') }};font-size:12px">Reprodução</span> <small class="muted">exemplo com as cores salvas</small></div>
+                <p class="help">Vale para a capa e para as fotos do texto. Em cada matéria dá para escolher outra posição para a capa.</p>
             </div>
             <div class="card" style="margin-top:18px;padding:14px">
                 <h3 style="margin:0 0 6px">Marca d'água na foto da matéria</h3>

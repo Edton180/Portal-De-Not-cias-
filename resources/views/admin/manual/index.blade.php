@@ -15,7 +15,7 @@
 
 <div class="card manual-controles" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
     <input type="search" class="manual-busca" id="manual-busca" placeholder="Procurar no manual (ex.: fonte, anúncio, backup, senha)">
-    <button class="btn btn-ghost" type="button" onclick="window.print()">Imprimir ou salvar em PDF</button>
+    <button class="btn btn-ghost" type="button" data-print>Imprimir ou salvar em PDF</button>
 </div>
 
 <div class="card manual" id="manual-corpo">
@@ -729,38 +729,4 @@
 
 </div>
 
-<script>
-(() => {
-    const busca = document.getElementById('manual-busca');
-    const corpo = document.getElementById('manual-corpo');
-    if (!busca || !corpo) return;
-    const blocos = [...corpo.children];
-    busca.addEventListener('input', () => {
-        const termo = busca.value.trim().toLowerCase();
-        let secao = null;
-        blocos.forEach((el) => {
-            if (el.tagName === 'H2') {
-                secao = { titulo: el, itens: [] };
-            }
-            if (secao) secao.itens.push(el);
-        });
-        // mostra a seção inteira quando o termo aparece no título ou em qualquer parágrafo dela
-        blocos.forEach((el) => (el.style.display = ''));
-        if (!termo) return;
-        corpo.querySelectorAll('h2').forEach((h) => {
-            let el = h.nextElementSibling;
-            let texto = h.textContent.toLowerCase();
-            const grupo = [];
-            while (el && el.tagName !== 'H2') {
-                grupo.push(el);
-                texto += ' ' + el.textContent.toLowerCase();
-                el = el.nextElementSibling;
-            }
-            const casa = texto.includes(termo);
-            h.style.display = casa ? '' : 'none';
-            grupo.forEach((g) => (g.style.display = casa ? '' : 'none'));
-        });
-    });
-})();
-</script>
 @endsection

@@ -105,7 +105,8 @@
         @elseif ($post->video_url && \App\Support\Embed::supports($post->video_url))
             <figure class="post-cover embed">{!! \App\Support\Embed::render($post->video_url) !!}</figure>
         @elseif ($post->coverUrl())
-            @php($sobre = in_array($post->cover_credit_position, ['left', 'right'], true) && $post->cover_credit)
+            @php($posCredito = \App\Support\CreditTag::resolve($post->cover_credit_position))
+            @php($sobre = $posCredito !== 'below' && $post->cover_credit)
             <figure class="post-cover">
             @php($marca = setting('site.marca_foto') && setting('site.marca_foto_posicao', 'none') !== 'none')
                 <div class="photo-frame" style="--bg:url('{{ $post->coverUrl('thumb') }}')"><img src="{{ $post->coverUrl('large') }}" alt="{{ $post->cover_caption ?: $post->title }}" fetchpriority="high">
@@ -113,7 +114,7 @@
                         <img class="marca-foto marca-{{ setting('site.marca_foto_posicao') }}" src="{{ media_url(setting('site.marca_foto'), 'original') }}" alt="" style="width:{{ (int) setting('site.marca_foto_tamanho', 22) }}%">
                     @endif
                     @if ($sobre)
-                        <span class="credit-sobre credit-{{ $post->cover_credit_position }}">{{ $post->cover_credit }}</span>
+                        <span class="etq etq-{{ $posCredito }}">{{ $post->cover_credit }}</span>
                     @endif
                 </div>
                 @if ($post->cover_caption || ($post->cover_credit && ! $sobre))

@@ -30,7 +30,7 @@
     <label class="check"><input type="checkbox" name="credit_source" value="1" @checked(old('credit_source', true))> Mostrar "Fonte: ..." com link para o original</label>
     <label class="check"><input type="checkbox" name="keep_date" value="1" @checked(old('keep_date'))> Manter a data original da matéria</label>
     <label class="check"><input type="checkbox" name="update_existing" value="1" @checked(old('update_existing'))> Atualizar as que já foram trazidas antes</label>
-    <button class="btn" type="button" id="bulk-go">Adicionar</button>
+    <button class="btn" type="button" id="bulk-go" data-endpoint="{{ route('admin.bulk.one') }}">Adicionar</button>
 </form>
 <div class="card" id="bulk-progress" hidden>
     <h2>Adicionando</h2>
@@ -48,71 +48,4 @@
     </ul>
 </div>
 </div>
-<script>
-(() => {
-    const form = document.getElementById('bulk-form');
-    const go = document.getElementById('bulk-go');
-    const box = document.getElementById('bulk-progress');
-    const statusEl = document.getElementById('bulk-status');
-    const bar = document.getElementById('bulk-bar');
-    const rows = document.getElementById('bulk-rows');
-    const endpoint = @json(route('admin.bulk.one'));
-    const token = document.querySelector('meta[name="csrf-token"]').content;
-
-    const cell = (tag, content) => { const el = document.createElement(tag); el.append(content); return el; };
-    const pill = (ok) => { const p = document.createElement('span'); p.className = 'pill ' + (ok ? 'pill-green' : 'pill-red'); p.textContent = ok ? 'ok' : 'não'; return p; };
-
-    function addRow(row) {
-        const tr = document.createElement('tr');
-        tr.append(cell('td', pill(row.ok)));
-        const text = document.createElement('td');
-        if (row.edit_url) {
-            const a = document.createElement('a'); a.href = row.edit_url; a.textContent = row.message; text.append(a);
-        } else {
-            text.append(document.createTextNode(row.message || 'Não gravada'));
-        }
-        const small = document.createElement('small'); small.className = 'muted'; small.textContent = ' ' + (row.url || ''); text.append(document.createElement('br'), small);
-        tr.append(text);
-        rows.append(tr);
-    }
-
-    go.addEventListener('click', async () => {
-        const found = (form.elements.urls.value.match(/https?:\/\/[^\s<>"']+/gi) || []).map((u) => u.replace(/[.,;)]+$/, ''));
-        const links = [...new Set(found)];
-        if (links.length === 0) {
-            alert('Nenhum link encontrado. Cole um endereço por linha, começando com https://');
-            return;
-        }
-        if (!confirm(`Adicionar ${links.length} matéria(s) destes links? Cada link leva alguns segundos.`)) {
-            return;
-        }
-        go.disabled = true;
-        box.hidden = false;
-        rows.replaceChildren();
-        const options = new FormData(form);
-        options.delete('urls');
-        let ok = 0;
-        for (let i = 0; i < links.length; i++) {
-            statusEl.textContent = `Processando ${i + 1} de ${links.length}: ${links[i]}`;
-            bar.style.width = `${Math.round((i / links.length) * 100)}%`;
-            const body = new FormData();
-            for (const [k, v] of options.entries()) body.append(k, v);
-            body.append('url', links[i]);
-            let row;
-            try {
-                const res = await fetch(endpoint, { method: 'POST', headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' }, body });
-                row = await res.json();
-            } catch (e) {
-                row = { url: links[i], ok: false, message: 'Sem resposta do servidor (internet ou tempo esgotado). Tente este link de novo depois.' };
-            }
-            row.url = row.url || links[i];
-            if (row.ok) ok++;
-            addRow(row);
-        }
-        bar.style.width = '100%';
-        statusEl.textContent = `Pronto: ${ok} de ${links.length} matéria(s) adicionada(s). Clique no título para editar cada uma.`;
-        go.disabled = false;
-    });
-})();
-</script>
 @endsection

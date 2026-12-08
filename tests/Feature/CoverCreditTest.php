@@ -18,24 +18,38 @@ use Tests\TestCase;
 
 class CoverCreditTest extends TestCase
 {
-    public function test_credit_is_written_below_the_photo_by_default(): void
+    public function test_credit_sits_over_the_photo_by_default(): void
     {
         $this->seed(DemoSeeder::class);
         $post = $this->makePost(['cover_path' => 'demo/capa.jpg', 'cover_credit' => 'Agência Brasil']);
 
         $html = $this->get($post->url())->assertOk()->getContent();
-        $this->assertStringNotContainsString('credit-sobre', $html);
-        $this->assertStringContainsString('— Foto: Agência Brasil', $html);
+        $this->assertStringContainsString('<span class="etq etq-bl">Agência Brasil</span>', $html);
+        $this->assertStringNotContainsString('— Foto: Agência Brasil', $html);
     }
 
-    public function test_credit_can_sit_over_the_photo_in_a_corner(): void
+    public function test_credit_can_go_to_any_position_or_below_as_caption(): void
     {
         $this->seed(DemoSeeder::class);
-        $post = $this->makePost(['cover_path' => 'demo/capa.jpg', 'cover_credit' => 'Divulgação', 'cover_credit_position' => 'left']);
+        foreach (['tl', 'tc', 'tr', 'ml', 'c', 'mr', 'bc', 'br', 'band'] as $pos) {
+            $post = $this->makePost(['cover_path' => 'demo/capa.jpg', 'cover_credit' => 'Divulgação', 'cover_credit_position' => $pos]);
+            $this->assertStringContainsString('<span class="etq etq-'.$pos.'">Divulgação</span>', $this->get($post->url())->getContent());
+        }
+        $legenda = $this->makePost(['cover_path' => 'demo/capa.jpg', 'cover_credit' => 'Globo', 'cover_credit_position' => 'below']);
+        $this->assertStringContainsString('— Foto: Globo', $this->get($legenda->url())->getContent());
+        $antigo = $this->makePost(['cover_path' => 'demo/capa.jpg', 'cover_credit' => 'Reprodução', 'cover_credit_position' => 'left']);
+        $this->assertStringContainsString('etq etq-tl', $this->get($antigo->url())->getContent());
+    }
+
+    public function test_body_photos_get_the_tag_over_the_image_and_keep_the_caption(): void
+    {
+        $this->seed(DemoSeeder::class);
+        Settings::set(['site.etiqueta_posicao' => 'band']);
+        $post = $this->makePost(['body' => '<p>Texto</p><figure data-credito="Foto: Globo"><img src="/uploads/x.jpg" alt=""><figcaption>Legenda da foto</figcaption></figure><figure data-credito="Reprodução" data-credito-pos="tr"><img src="/uploads/y.jpg" alt=""></figure>']);
 
         $html = $this->get($post->url())->assertOk()->getContent();
-        $this->assertStringContainsString('<span class="credit-sobre credit-left">Divulgação</span>', $html);
-        $this->assertStringNotContainsString('— Foto: Divulgação', $html);
+        $this->assertStringContainsString('<span class="foto-etq"><img src="/uploads/x.jpg" alt=""><span class="etq etq-band">Foto: Globo</span></span><figcaption>Legenda da foto</figcaption>', $html);
+        $this->assertStringContainsString('<span class="etq etq-tr">Reprodução</span>', $html);
     }
 
     public function test_editor_can_choose_the_corner_when_saving(): void

@@ -37,6 +37,7 @@ final class Settings
         'site.logo_lateral' => null,
         'site.etiqueta_fundo' => '#000000',
         'site.etiqueta_texto' => '#ffffff',
+        'site.etiqueta_posicao' => 'bl',
         'site.marca_foto_posicao' => 'none',
         'site.marca_foto_tamanho' => 22,
         'site.favicon' => null,

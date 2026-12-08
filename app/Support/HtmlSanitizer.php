@@ -29,7 +29,7 @@ final class HtmlSanitizer
         'a' => ['href', 'title', 'target', 'rel'],
         'ul' => [], 'ol' => [], 'li' => [],
         'blockquote' => ['class'], 'cite' => [], 'q' => [],
-        'figure' => ['class', 'data-embed-url', 'data-embed-mode', 'data-embed-format', 'data-embed-thumb', 'data-credito'], 'figcaption' => [],
+        'figure' => ['class', 'data-embed-url', 'data-embed-mode', 'data-embed-format', 'data-embed-thumb', 'data-credito', 'data-credito-pos'], 'figcaption' => [],
         'video' => ['src', 'poster', 'width', 'height'],
         'img' => ['src', 'alt', 'title', 'width', 'height'],
         'hr' => [], 'pre' => [], 'code' => [],
@@ -183,6 +183,9 @@ final class HtmlSanitizer
                 $el->removeAttribute($attr->name);
             }
             if ($name === 'data-embed-thumb' && ! self::safeUrl($value, true) && ! preg_match('#^[A-Za-z0-9_\-/]+\.(jpe?g|png|webp|gif)$#i', $value)) {
+                $el->removeAttribute($attr->name);
+            }
+            if ($name === 'data-credito-pos' && ! isset(\App\Support\CreditTag::POSITIONS[$value])) {
                 $el->removeAttribute($attr->name);
             }
             if ($name === 'data-credito') {

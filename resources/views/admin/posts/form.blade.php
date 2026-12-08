@@ -136,9 +136,9 @@
                 <div class="field" style="margin-top:10px"><label>Legenda</label><input type="text" name="cover_caption" maxlength="300" value="{{ old('cover_caption', $post->cover_caption) }}"></div>
                 <div class="field"><label>Crédito da foto</label><input type="text" name="cover_credit" maxlength="150" value="{{ old('cover_credit', $post->cover_credit) }}" placeholder="Ex.: João Silva / Portal"><small>Escreva do jeito que quiser, por exemplo: "Foto: Agência Brasil" ou "Divulgação".</small></div>
                 <div class="field"><label>Onde aparece o crédito</label>
-                    <label class="check" style="margin:0"><input type="radio" name="cover_credit_position" value="below" @checked(old('cover_credit_position', $post->cover_credit_position ?? 'below') === 'below')> Embaixo da foto</label>
-                    <label class="check" style="margin:0"><input type="radio" name="cover_credit_position" value="left" @checked(old('cover_credit_position', $post->cover_credit_position) === 'left')> Sobre a foto, canto superior esquerdo</label>
-                    <label class="check" style="margin:0"><input type="radio" name="cover_credit_position" value="right" @checked(old('cover_credit_position', $post->cover_credit_position) === 'right')> Sobre a foto, canto superior direito</label>
+                    @php($pos = (string) old('cover_credit_position', $post->cover_credit_position ? \App\Support\CreditTag::normalize($post->cover_credit_position) : ''))
+                    <select name="cover_credit_position"><option value="" @selected($pos === '')>Padrão do site ({{ \App\Support\CreditTag::POSITIONS[\App\Support\CreditTag::default()] }})</option>@foreach (\App\Support\CreditTag::POSITIONS as $code => $rotulo)<option value="{{ $code }}" @selected($pos === $code)>{{ $rotulo }}</option>@endforeach</select>
+                    <small>O crédito aparece numa etiqueta em cima da foto. A cor da etiqueta e da letra e a posição padrão ficam em Configurações › Logo e ícone.</small>
                 </div>
                 <div class="field"><label>Vídeo principal (no lugar da capa)</label><input type="url" name="video_url" value="{{ old('video_url', $post->video_url) }}" placeholder="Link do YouTube, TikTok, Instagram, Facebook..."><small>Sem foto de capa, a imagem do vídeo vira a capa (YouTube, TikTok e Vimeo).</small></div>
                 <div class="field"><label>Ao clicar no vídeo</label>

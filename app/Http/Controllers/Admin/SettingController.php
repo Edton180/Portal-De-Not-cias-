@@ -265,6 +265,7 @@ class SettingController extends Controller
             'cabecalho_modo' => ['nullable', 'in:auto,logo_nome,nome'],
             'etiqueta_fundo' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'etiqueta_texto' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'etiqueta_posicao' => ['nullable', 'in:'.implode(',', array_keys(\App\Support\CreditTag::POSITIONS))],
         ]);
         $out = [];
         if ($request->has('cabecalho_modo')) {
@@ -272,6 +273,9 @@ class SettingController extends Controller
         }
         if ($request->has('etiqueta_fundo')) {
             $out['site.etiqueta_fundo'] = $request->input('etiqueta_fundo', '#000000');
+        }
+        if ($request->has('etiqueta_posicao')) {
+            $out['site.etiqueta_posicao'] = \App\Support\CreditTag::normalize($request->input('etiqueta_posicao'), 'bl');
         }
         if ($request->has('etiqueta_texto')) {
             $out['site.etiqueta_texto'] = $request->input('etiqueta_texto', '#ffffff');
