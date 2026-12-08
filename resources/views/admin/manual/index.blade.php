@@ -264,6 +264,7 @@
 </ul>
 <p class="help"><b>O que significa "puladas"?</b> Matérias que já estavam no portal (mesmo endereço ou mesmo nome de arquivo) ou que não têm título. Nada é apagado.</p>
 <p class="help"><b>Arquivo grande?</b> Se a importação demorar ou o servidor recusar o arquivo, use o terminal: <code>php artisan portal:import arquivo.xml</code>. A linha de comando não tem o limite de tempo do navegador.</p>
+<p class="help"><b>Vindo do sistema antigo do Portal HS?</b> Use o comando <code>php artisan portal:importar-portalhs</code> no servidor. O passo a passo está em <code>docs/migracao.md</code>.</p>
 <p class="help"><b>Depois de importar:</b> confira algumas matérias, monte o menu e a página inicial, e envie o novo mapa do site ao Google Search Console.</p>
 
 <h2 id="fontes">Fontes automáticas</h2>

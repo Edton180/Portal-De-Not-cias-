@@ -4,7 +4,8 @@ Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os 
 
 [← README](../README.md) · [Manual](manual/README.md)
 
-Para trazer o arquivo de notícias de outro site **com as datas originais**. Fica em **Painel › Importar
+Para trazer o arquivo de notícias de outro site **com as datas originais**. Sistemas próprios têm
+importador específico: veja [Sistema antigo do Portal HS](#sistema-antigo-do-portal-hs-passo-a-passo-na-hostinger). Fica em **Painel › Importar
 matérias** (Super admin, Dono e Editor).
 
 ![Importar matérias](screenshots/painel/10-importar.png)
@@ -82,3 +83,136 @@ menores, se precisar.
 Também dá para cadastrar uma matéria à mão com data passada: em **Escrever notícia**, preencha **Data e hora
 de publicação** com a data original e clique em **Publicar**. Ela entra no lugar certo das listas, do mapa do
 site e do RSS, sem aparecer como "nova".
+
+---
+
+## Sistema antigo do Portal HS (passo a passo na Hostinger)
+
+O site antigo do Portal HS é um sistema em PHP próprio: as notícias estão no banco MySQL (tabela
+`noticias_table`) e as fotos ficam na pasta `editor/midia/` do site. O comando abaixo traz tudo:
+
+| Do site antigo | Vira no portal |
+|---|---|
+| Editorias (`categorias_noticias_table`) | Editorias, com os nomes corrigidos (Música, TBT, BBB 23) |
+| Notícias, com até 6 blocos de texto | Uma matéria com o texto inteiro, na mesma ordem |
+| Foto principal e legenda ("Reprodução", "Ag. Pará"...) | Foto de capa, com a etiqueta de crédito em cima da foto |
+| Fotos dos blocos 2 a 6 e legendas | Fotos dentro do texto, cada uma com a sua etiqueta |
+| YouTube e Instagram dos blocos | Vídeos e posts incorporados no texto |
+| Notícias de vídeo | Matérias do tipo Vídeo, com a miniatura do YouTube como capa |
+| Palavra-chave | Chapéu (menos "PORTAL HS") |
+| Região (Tucuruí, Breu Branco...) | Campo "Local" e uma tag com o nome da cidade |
+| Notícias desativadas | Matérias arquivadas (fora do site, mas guardadas) |
+| Matérias de teste desativadas ("Teste", "Lorem ipsum"...) | Não entram |
+| Banners (A_1 a N_5, DESTAQUE, HS_TOP, HS_BOTTOM) com link | Anúncios de imagem, já com o link de cada anunciante |
+| `img/hs-site.png` e `img/hs-logo.png` | Logo do site e ícone |
+| Usuários administradores | Contas de Editor com a mesma senha |
+| Leitores cadastrados | Não são migrados (dados pessoais ficam de fora, LGPD) |
+| Links antigos (`index.php`, `noticias.php?id=10`, `...php?id=123`) | Redirecionam (301) para a página nova |
+
+### Antes de começar
+
+- Faça um backup completo no hPanel: **Arquivos › Backups**. Baixe também o banco antigo pelo
+  **phpMyAdmin › Exportar** (é o arquivo `.sql`).
+- Escolha um horário de pouco acesso: o site fica fora do ar enquanto troca (de 15 a 30 minutos).
+- Confira se o plano tem **Acesso SSH** (hPanel › **Avançado › Acesso SSH**). Os planos Premium e Business
+  têm. Sem SSH, use o caminho pelo Cron, no passo 6.
+
+Na Hostinger a pasta do site fica em `/home/USUARIO/domains/portalhs.com/public_html`. Nos exemplos,
+troque `USUARIO` pelo seu usuário (começa com `u`, aparece no Gerenciador de Arquivos).
+
+### 1. Guardar o site antigo fora do ar
+
+No **Gerenciador de Arquivos**, dentro de `domains/portalhs.com/`:
+
+1. Crie a pasta `site-antigo`.
+2. Entre em `public_html`, selecione **tudo** e mova para `site-antigo`.
+3. Envie o arquivo `.sql` do banco antigo para `domains/portalhs.com/` (fora da `public_html`) e renomeie
+   para `banco-antigo.sql`.
+
+O banco antigo continua no MySQL; não precisa apagar.
+
+### 2. PHP 8.3 e banco novo
+
+1. hPanel › **Avançado › Configuração do PHP**: escolha **PHP 8.3**. Em *Opções do PHP*, coloque
+   `upload_max_filesize` e `post_max_size` em `64M` e `memory_limit` em `512M`.
+2. hPanel › **Bancos de dados › Gerenciamento**: crie um banco novo e um usuário (anote os três: banco,
+   usuário e senha). Não use o banco antigo.
+
+### 3. Enviar e instalar o portal
+
+Siga os passos 4 e 5 de [Instalar no cPanel / hPanel](instalacao/cpanel.md): envie o
+`portal-de-noticias.zip` para a `public_html`, extraia, abra `https://portalhs.com/install`, preencha o banco
+novo e crie a conta de super administrador.
+
+### 4. Testar a migração com 20 notícias
+
+Abra o **Terminal** (hPanel › Avançado › Acesso SSH, ou o terminal do navegador) e rode:
+
+```bash
+cd ~/domains/portalhs.com/public_html
+php artisan portal:importar-portalhs ../banco-antigo.sql --pasta=../site-antigo --limite=20
+```
+
+Abra o site e confira as matérias, as fotos e os créditos.
+
+### 5. Migrar tudo
+
+```bash
+cd ~/domains/portalhs.com/public_html
+nohup php artisan portal:importar-portalhs ../banco-antigo.sql --pasta=../site-antigo > ../migracao.log 2>&1 &
+tail -f ../migracao.log
+```
+
+- `nohup ... &` deixa o comando rodando mesmo se a conexão do terminal cair. `tail -f` mostra o andamento
+  (aperte Ctrl+C para parar de olhar; a migração continua).
+- Com cerca de 5 mil notícias e fotos, leva de 30 minutos a algumas horas.
+- Pode rodar de novo quantas vezes precisar: o que já foi importado é pulado. Para continuar de um ponto,
+  use `--a-partir-de=NÚMERO` (o log mostra a última notícia lida).
+
+### 6. Sem SSH: rodar pelo Cron
+
+hPanel › **Avançado › Cron Jobs** › crie um cron **a cada minuto** com o comando:
+
+```
+cd /home/USUARIO/domains/portalhs.com/public_html && php artisan portal:importar-portalhs ../banco-antigo.sql --pasta=../site-antigo >> ../migracao.log 2>&1
+```
+
+Quando o arquivo `migracao.log` mostrar a linha final (`Editorias novas: ... notícias: ...`), **apague esse
+cron**. Enquanto uma migração roda, as chamadas seguintes só avisam e saem; rodar de novo depois não
+duplica nada, mas gasta recursos à toa.
+
+### 7. Depois da migração
+
+1. Crie o cron permanente do portal (passo 6 de [Instalar no cPanel / hPanel](instalacao/cpanel.md)).
+2. **Publicidade › Anúncios**: os banners entram com o nome `Portal HS antigo – A_1` etc. Confira a posição de
+   cada grupo e ajuste se precisar. Em **Posições e carrossel**, ligue o carrossel nas posições com vários
+   banners.
+3. **Organização do site › Menus e abas**: monte o menu (por exemplo Notícias, Tucuruí, Região, Vídeos).
+4. **Configurações › Logo e ícone**: confira o logo, escolha o que mostrar no cabeçalho e as cores da etiqueta
+   de crédito.
+5. **Usuários e acessos**: a equipe do site antigo entra com o mesmo e-mail e senha. Ajuste os perfis.
+6. Envie o mapa do site novo no Google Search Console: `https://portalhs.com/sitemap.xml`.
+7. Guarde a pasta `site-antigo` por algumas semanas. Depois de conferir tudo, apague-a para liberar espaço.
+
+### Opções do comando
+
+| Opção | Para que serve |
+|---|---|
+| `--pasta=` | Pasta do site antigo (onde estão `editor/midia` e `img`) |
+| `--url=https://portalhs.com` | Se a pasta não existir mais, baixa as fotos do site antigo ainda no ar |
+| `--limite=20` | Importa só algumas notícias, para testar |
+| `--a-partir-de=3000` | Continua a partir da notícia de número 3000 |
+| `--autor=email@...` | Quem assina as matérias "Portal Hs" (padrão: o super administrador) |
+| `--rascunho` | Importa como rascunho, para revisar antes de publicar |
+| `--atualizar` | Atualiza as matérias já importadas |
+| `--sem-fotos`, `--sem-banners`, `--sem-equipe`, `--sem-logos` | Pula essa parte |
+
+### Problemas comuns
+
+| Sintoma | Solução |
+|---|---|
+| `Could not open input file: artisan` | Rode o comando dentro da `public_html` (onde está o arquivo `artisan`). |
+| "fotos não achadas" alto no final | Confira o caminho de `--pasta`: dentro dela tem de existir `editor/midia`. |
+| O terminal fechou no meio | Rode de novo com `--a-partir-de=` a última notícia do log. Nada é duplicado. |
+| Matéria aparece sem foto | A foto não estava na pasta antiga. Envie pela tela da matéria. |
+| Banner na posição errada | Publicidade › Anúncios › Editar › Posição. |

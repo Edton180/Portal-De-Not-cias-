@@ -253,6 +253,8 @@ Route::get('publicidade/{ad}/clique', [Site\AdClickController::class, 'click'])-
 // Link curto de cada matéria (botão "Copiar link"): /n/123
 Route::get('n/{id}', [Site\PostController::class, 'short'])->whereNumber('id')->name('post.short');
 
+// links do site antigo (index.php, noticia.php?id=..., noticias.php?id=...)
+Route::get('{page}.php', Site\LegacyRedirectController::class)->where('page', '[A-Za-z0-9_\-]+')->name('legacy.redirect');
 Route::get('{category}', [Site\ListController::class, 'category'])->where('category', '[a-z0-9\-]+')->name('category.show');
 Route::get('{category}/{slug}', [Site\PostController::class, 'show'])->where(['category' => '[a-z0-9\-]+', 'slug' => '[a-z0-9\-]+'])->name('post.show');
 Route::get('{category}/{slug}/atualizacoes', [Site\PostController::class, 'liveUpdates'])->where(['category' => '[a-z0-9\-]+', 'slug' => '[a-z0-9\-]+'])->name('post.live');

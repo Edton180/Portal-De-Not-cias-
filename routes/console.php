@@ -16,6 +16,9 @@ use App\Models\Post;
 use App\Models\User;
 use App\Services\BackupService;
 use App\Services\Importer;
+use App\Services\Legado\PortalHsImporter;
+use App\Services\Legado\SqlDumpReader;
+use App\Services\MediaService;
 use App\Services\SourceImporter;
 use App\Services\UpdateService;
 use App\Support\MailConfig;
@@ -71,6 +74,77 @@ Artisan::command('portal:import {arquivo} {--tipo=} {--editoria=} {--autor=} {--
 
     return 0;
 })->purpose('Importa matérias de WordPress (XML), CSV ou RSS mantendo as datas originais');
+
+// Migração do sistema antigo do Portal HS (PHP próprio): editorias, notícias com fotos, banners, equipe e logos.
+Artisan::command('portal:importar-portalhs {sql : arquivo .sql exportado do phpMyAdmin}
+    {--pasta= : pasta do site antigo no servidor (onde ficam editor/midia e img)}
+    {--url= : endereço do site antigo, para baixar as fotos quando a pasta não existe (ex.: https://portalhs.com)}
+    {--autor= : e-mail de quem assina as matérias "Portal HS" (padrão: o super admin)}
+    {--limite= : importa só esta quantidade (teste)}
+    {--a-partir-de= : começa da notícia com este número (continuar de onde parou)}
+    {--rascunho : importa como rascunho em vez de publicada}
+    {--atualizar : atualiza as que já foram importadas}
+    {--sem-fotos} {--sem-banners} {--sem-equipe} {--sem-logos}', function (MediaService $media): int {
+    sem_limite_de_tempo(0);
+    aumentar_memoria('1024M');
+    // só uma migração por vez (o cron da Hostinger pode chamar de novo enquanto a anterior ainda roda)
+    $lock = fopen(storage_path('app/importar-portalhs.lock'), 'c');
+    if (! $lock || ! flock($lock, LOCK_EX | LOCK_NB)) {
+        $this->warn('A migração já está rodando. Acompanhe pelo log.');
+
+        return 0;
+    }
+    $sql = (string) $this->argument('sql');
+    if (! is_file($sql)) {
+        $this->error('Arquivo não encontrado: '.$sql);
+
+        return 1;
+    }
+    $pasta = (string) $this->option('pasta');
+    if ($pasta !== '' && ! is_dir(rtrim($pasta, '/').'/editor/midia')) {
+        $this->warn('A pasta '.$pasta.' não tem editor/midia. As fotos serão baixadas de --url, se informado.');
+    }
+    if ($pasta === '' && ! $this->option('url') && ! $this->option('sem-fotos')) {
+        $this->warn('Sem --pasta e sem --url: as notícias entram sem fotos.');
+    }
+    $importer = new PortalHsImporter(new SqlDumpReader($sql), $media, [
+        'pasta' => $pasta ?: null,
+        'url' => $this->option('url') ?: null,
+        'autor' => $this->option('autor') ? User::where('email', $this->option('autor'))->value('id') : null,
+        'status' => $this->option('rascunho') ? 'draft' : 'published',
+        'atualizar' => (bool) $this->option('atualizar'),
+        'sem_fotos' => (bool) $this->option('sem-fotos'),
+        'limite' => $this->option('limite') ? (int) $this->option('limite') : null,
+        'a_partir_de' => $this->option('a-partir-de') ? (int) $this->option('a-partir-de') : null,
+    ]);
+    $importer->onLog(fn (string $m) => $this->line($m));
+
+    $this->info('1/5 Editorias e regiões...');
+    $importer->categories();
+    if (! $this->option('sem-equipe')) {
+        $this->info('2/5 Equipe (só administradores do site antigo; leitores não são migrados)...');
+        $importer->users();
+    }
+    if (! $this->option('sem-logos') && ! $this->option('sem-fotos')) {
+        $this->info('3/5 Logos...');
+        $importer->logos();
+    }
+    if (! $this->option('sem-banners') && ! $this->option('sem-fotos')) {
+        $this->info('4/5 Banners...');
+        $importer->banners();
+    }
+    $this->info('5/5 Notícias (pode levar bastante tempo com fotos)...');
+    $importer->posts();
+    Cache::flush();
+
+    $r = $importer->report();
+    $this->info("Editorias novas: {$r['categorias']} · notícias: {$r['noticias']} · puladas: {$r['puladas']} · fotos: {$r['fotos']} · fotos não achadas: {$r['fotos_faltando']} · banners: {$r['banners']} · equipe: {$r['usuarios']} · matérias de teste ignoradas: {$r['testes']}");
+    foreach (array_slice($r['erros'], 0, 40) as $e) {
+        $this->warn($e);
+    }
+
+    return 0;
+})->purpose('Migra o site antigo do Portal HS (banco .sql e fotos) para este portal');
 
 // ---------------------------------------------------------------- 1.1: backup, monitoramento e fontes automáticas
 
