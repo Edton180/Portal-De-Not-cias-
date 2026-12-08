@@ -149,13 +149,13 @@ class ImportUploadController extends Controller
         return Str::limit($name !== '' ? $name : 'arquivo', 120, '');
     }
 
-    /** Tamanho de cada parte: bem abaixo do menor limite da hospedagem (e no máximo 8 MB). */
+    /** Tamanho de cada parte: bem abaixo do menor limite da hospedagem (e no máximo 4 MB; o painel ainda diminui sozinho se o servidor recusar). */
     public static function chunkSize(): int
     {
         $limits = array_filter([self::bytes((string) ini_get('upload_max_filesize')), self::bytes((string) ini_get('post_max_size'))], fn ($b) => $b > 0);
         $limit = $limits ? min($limits) : 2 * 1024 * 1024;
 
-        return (int) max(256 * 1024, min(8 * 1024 * 1024, floor($limit * 0.8)));
+        return (int) max(256 * 1024, min(4 * 1024 * 1024, floor($limit * 0.8)));
     }
 
     private static function bytes(string $v): int

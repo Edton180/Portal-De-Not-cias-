@@ -2,6 +2,15 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.6.1 — dezembro de 2026
+
+**Correções no envio do site antigo pelo painel**
+- Envio de arquivos de vários GB parava em 100% com "Too Many Attempts": o limite de requisições contava cada
+  parte. Agora as partes não têm limite e, se o servidor pedir pausa, o painel espera e continua sozinho.
+- O seletor de arquivos do Android escondia o `.sql` (filtro por extensão). O filtro saiu; a extensão é conferida
+  depois de escolher o arquivo, com aviso claro.
+- Mesmo arquivo nos dois quadros (por exemplo o `.zip` do site) é enviado uma vez só.
+
 ## 1.6.0 — dezembro de 2026
 
 **Envio de arquivos grandes pelo painel e segurança reforçada**

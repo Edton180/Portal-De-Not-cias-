@@ -53,13 +53,13 @@
             <p class="help"><b>Como fazer:</b> escolha abaixo o <b>backup do banco (.sql)</b> e o <b>.zip do site antigo</b> (com as fotos), ajuste as opções mais abaixo e clique em <b>Executar importação</b>. O painel envia os arquivos (em partes, aceita vários GB), reconhece o formato, lê as matérias e já começa a importar, sem mais cliques. Deixe esta página aberta até a barra terminar. Se a internet cair, abra de novo e escolha os mesmos arquivos: o envio continua de onde parou.</p>
             <div class="field envio" data-envio data-target="sql_path" data-start="{{ route('admin.import.upload.start') }}" data-base="{{ url('painel/importar/envio') }}">
                 <label>1) Backup do banco de dados (.sql, .zip ou .gz)</label>
-                <input type="file" accept=".sql,.zip,.gz" data-envio-file>
+                <input type="file" data-envio-file>
                 <progress value="0" max="100" style="width:100%;display:none" data-envio-bar></progress>
-                <small data-envio-status>Nenhum arquivo escolhido. Se o .zip do site tiver o .sql dentro, pode pular este.</small>
+                <small data-envio-status>Escolha o arquivo .sql (ou .zip/.gz) do banco. Se o .zip do site tiver o .sql dentro, pode pular este.</small>
             </div>
             <div class="field envio" data-envio data-target="old_folder" data-start="{{ route('admin.import.upload.start') }}" data-base="{{ url('painel/importar/envio') }}">
                 <label>2) Arquivos do site antigo (o .zip do public_html, com as fotos)</label>
-                <input type="file" accept=".zip" data-envio-file>
+                <input type="file" data-envio-file>
                 <progress value="0" max="100" style="width:100%;display:none" data-envio-bar></progress>
                 <small data-envio-status>Opcional. Sem ele, o sistema tenta baixar as fotos do endereço do site antigo.</small>
             </div>
@@ -76,7 +76,7 @@
             </details>
         </div>
     @else
-        <div class="field"><label>Arquivo do backup</label><input type="file" name="sql_file" accept=".sql,.zip,.gz">
+        <div class="field"><label>Arquivo do backup</label><input type="file" name="sql_file">
             <small>.sql, ou compactado em .zip ou .gz. Limite de envio do servidor: {{ $maxUpload }}.</small></div>
     @endif
     <div class="field"><label>Endereço do site antigo (para baixar as fotos)</label><input type="url" name="old_url" value="{{ old('old_url') }}" placeholder="https://www.sitesantigo.com.br">
