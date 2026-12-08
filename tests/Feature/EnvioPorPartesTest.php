@@ -84,6 +84,6 @@ class EnvioPorPartesTest extends TestCase
 
     public function test_the_import_screen_shows_the_upload_box_to_the_super_admin(): void
     {
-        $this->actingAs($this->user(Role::SuperAdmin))->get('/painel/importar')->assertOk()->assertSee('Enviar arquivos grandes por aqui', false)->assertSee('data-envio', false);
+        $this->actingAs($this->user(Role::SuperAdmin))->get('/painel/importar')->assertOk()->assertSee('Importar o site antigo de uma vez', false)->assertSee('Executar importação', false)->assertSee('data-envio', false);
     }
 }

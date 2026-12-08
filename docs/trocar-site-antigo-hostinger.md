@@ -23,7 +23,7 @@ em **Acessar: FTP · SSH · IP**; é algo como `u` seguido de números).
 Não. O backup da Hostinger é uma **rede de segurança**: ele guarda uma foto do site antigo (arquivos e banco) e
 devolve o site antigo do jeito que estava. Ele não transforma o site antigo em portal novo. Quem faz a
 transformação (matérias, fotos, banners, equipe, créditos) é a **importação do próprio painel**, na fase 4.
-Pelo que a tela de Backups da Hostinger informa, o backup **não inclui arquivos `.sql` soltos na pasta do
+Segundo a Hostinger, restaurar um backup (arquivos e banco de dados) **substitui** os arquivos e bancos atuais do site pela versão escolhida, e o botão **Restaurar site** devolve os dois juntos; depois de alguns minutos, arquivos e banco estão restaurados, automaticamente. Pelo que a tela de Backups da Hostinger informa, o backup **não inclui arquivos `.sql` soltos na pasta do
 site, cache e plugins de backup**, e arquivos e banco são restaurados em separado. Por isso, além dele, você
 exporta o banco por conta própria (fase 1).
 
@@ -34,7 +34,7 @@ antigo e monta tudo no padrão novo. Você escolhe **um** destes dois caminhos (
 | Caminho | Quando usar | O que você faz |
 |---|---|---|
 | **A. Pelo servidor** (o mais simples) | O site antigo e o portal novo estão **na mesma hospedagem** (o caso do Portal HS) | Nada para enviar: você só informa a pasta do site antigo. Os 4 GB de fotos não viajam pela internet. |
-| **B. Enviar pelo painel** | O site antigo está em **outra** hospedagem, ou você tem só os arquivos no computador/Drive | No painel, escolha o `.sql` e o `.zip` do site. O envio é **por partes e retomável**, aceita arquivos de vários GB e funciona em qualquer hospedagem. |
+| **B. Um clique pelo painel** | O site antigo está em **outra** hospedagem, ou você tem só os arquivos no computador/Drive | Em **Conteúdo › Importar matérias**, escolha o `.sql` e o `.zip` do site e clique em **Executar importação**. Envio **por partes e retomável**, vários GB, e a importação começa sozinha. |
 
 **E o Google Drive?**
 Use o Drive como **cópia de segurança**. O painel não lê o Drive direto. Se precisar do caminho B, baixe os
@@ -204,24 +204,30 @@ Entre em **Conteúdo › Importar matérias › Backup do banco de dados (.sql)*
 
 1. No **Gerenciador de arquivos**, dentro de `domains/portalhs.com/`, crie a pasta `importacao` (**fora** da
    `public_html`) e coloque nela o `.sql` da camada B (pode enviar pelo próprio Gerenciador de arquivos).
-2. Em **Caminho do banco no servidor**, cole:
+2. Abra **Avançado: arquivos que já estão na hospedagem** e, em **Caminho do banco no servidor**, cole:
    `/home/USUARIO/domains/portalhs.com/importacao/banco-antigo-AAAA-MM-DD.sql`
 3. Em **Pasta ou .zip do site antigo no servidor**, cole `/home/USUARIO/domains/portalhs.com/public_html`.
    O sistema acha `editor/midia` sozinho.
 
-**Caminho B: enviar pelo painel (qualquer hospedagem)**
+**Caminho B: um clique, pelo painel (qualquer hospedagem)**
 
-1. No quadro **Enviar arquivos grandes por aqui**, em **1) Backup do banco**, escolha o `.sql` (ou `.zip`/`.gz`).
-2. Espere a barra chegar a 100% e a mensagem "Pronto". O caminho do arquivo é preenchido sozinho.
-3. Em **2) Arquivos do site antigo**, escolha o `.zip` do `public_html`. Mesma espera.
-4. Internet caiu ou a página fechou? Abra a tela de novo e escolha **o mesmo arquivo**: o envio continua de onde
-   parou. Mantenha a página aberta enquanto envia.
-5. Só quem é **super administrador** vê esse quadro. Os arquivos ficam em `storage/app/importacoes`, fora da
-   pasta pública, e são apagados quando você clica em **Apagar o arquivo do backup** no fim da importação.
+Onde fica: painel do portal › menu **Conteúdo › Importar matérias**, quadro **Importar o site antigo de uma vez**
+(aparece para o super administrador).
 
-**Nos dois caminhos, depois:**
+1. Em **1) Backup do banco de dados**, escolha o `.sql` (ou `.zip`/`.gz`).
+2. Em **2) Arquivos do site antigo**, escolha o `.zip` do `public_html` (as fotos). Se esse `.zip` já tiver o
+   `.sql` dentro, você pode pular o passo 1: o sistema usa o maior `.sql` do zip.
+3. Mais abaixo, escolha a editoria padrão, o autor e se entram **publicadas** ou como **rascunho**.
+4. Clique em **Executar importação**. O painel envia os arquivos em partes (aceita vários GB), reconhece o
+   formato (Portal HS ou WordPress) e **já começa a importar as matérias**, sem outro clique.
+5. Deixe a página aberta até a barra terminar. Internet caiu ou a página fechou? Abra a tela de novo, escolha
+   **os mesmos arquivos** e clique em **Executar importação**: o envio continua de onde parou.
+6. Os arquivos ficam em `storage/app/importacoes`, fora da pasta pública, e são apagados quando você clica em
+   **Apagar o arquivo do backup** no fim.
 
-1. Clique em **Enviar e conferir**. A tela mostra o formato (Portal HS) e **quantas matérias há no backup**:
+**Caminho A, depois:**
+
+1. Clique em **Enviar e conferir (sem começar)**. A tela mostra o formato (Portal HS) e **quantas matérias há no backup**:
    anote esse número.
 2. Clique em **Começar importação**. A barra mostra o andamento. Se a página fechar, abra de novo e clique em
    **Continuar importação**. Nada é duplicado.

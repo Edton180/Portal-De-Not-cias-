@@ -5,9 +5,10 @@
 ## 1.6.0 — dezembro de 2026
 
 **Envio de arquivos grandes pelo painel e segurança reforçada**
-- Importar matérias › Backup do banco: novo quadro **Enviar arquivos grandes por aqui**. O .sql e o .zip do
-  site antigo (vários GB) sobem em partes, com barra de progresso, retomando de onde parou se a internet cair,
-  em qualquer hospedagem (sem depender do limite de envio do PHP). Só para o super administrador.
+- Importar matérias: novo quadro **Importar o site antigo de uma vez**. Escolha o .sql e o .zip do site antigo
+  (vários GB), clique em **Executar importação** e o painel envia em partes (retomável se a internet cair),
+  reconhece o formato e já começa a importar, sem mais cliques. Se o .zip tiver o .sql dentro, basta o .zip.
+  Só para o super administrador.
 - Guia de troca do site antigo mais simples: respostas rápidas (o que o backup da hospedagem faz e não faz),
   caminho A (pelo servidor) e caminho B (envio pelo painel).
 - Segurança: HSTS em https, `object-src 'none'`, painel e login sem cache no navegador, bloqueio de arquivos

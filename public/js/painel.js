@@ -700,6 +700,7 @@
   var errors = box.querySelector('[data-errors]');
   var fmt = function (n) { return Number(n || 0).toLocaleString('pt-BR'); };
   if (!btn) return;
+  if (/[?&]auto=1/.test(location.search)) setTimeout(function () { btn.click(); }, 600);
   btn.addEventListener('click', async function () {
     btn.disabled = true;
     btn.textContent = 'Importando… (pode deixar esta página aberta)';
@@ -731,66 +732,87 @@
 })();
 
 
-/* Envio de arquivos grandes em partes (Importar matérias > Backup do banco). */
+/* Importar o site antigo de uma vez: anexa o .sql e o .zip, envia em partes e começa a importação. */
 (function () {
   var boxes = document.querySelectorAll('[data-envio]');
-  if (!boxes.length) return;
+  var run = document.querySelector('[data-envio-run]');
+  if (!boxes.length || !run) return;
   var meta = document.querySelector('meta[name="csrf-token"]');
-  var token = meta ? meta.content : '';
-  var hdr = { 'X-CSRF-TOKEN': token, Accept: 'application/json' };
+  var hdr = { 'X-CSRF-TOKEN': meta ? meta.content : '', Accept: 'application/json' };
+  var form = run.closest('form');
+  var msg = document.querySelector('[data-envio-msg]');
   var fmt = function (b) { return b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : (b / 1048576).toFixed(1) + ' MB'; };
   var wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
-  boxes.forEach(function (box) {
-    var input = box.querySelector('[data-envio-file]');
+  var field = function (name) { return document.querySelector('[name="' + name + '"]'); };
+
+  async function enviar(box, file) {
     var bar = box.querySelector('[data-envio-bar]');
     var status = box.querySelector('[data-envio-status]');
-    var target = document.querySelector('[name="' + box.dataset.target + '"]');
-    input.addEventListener('change', async function () {
-      var file = input.files[0];
-      if (!file) return;
-      input.disabled = true;
-      bar.style.display = 'block';
+    bar.style.display = 'block';
+    var fd = new FormData();
+    fd.append('name', file.name);
+    fd.append('size', file.size);
+    var res = await fetch(box.dataset.start, { method: 'POST', headers: hdr, body: fd, credentials: 'same-origin' });
+    var info = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(info.message || ('erro ' + res.status));
+    var offset = info.offset, falhas = 0;
+    while (offset < file.size) {
+      var f = new FormData();
+      f.append('offset', offset);
+      f.append('chunk', file.slice(offset, offset + info.chunk), 'parte');
       try {
-        var fd = new FormData();
-        fd.append('name', file.name);
-        fd.append('size', file.size);
-        var res = await fetch(box.dataset.start, { method: 'POST', headers: hdr, body: fd, credentials: 'same-origin' });
-        var info = await res.json();
-        if (!res.ok) throw new Error(info.message || ('erro ' + res.status));
-        var offset = info.offset, falhas = 0;
-        while (offset < file.size) {
-          var part = file.slice(offset, offset + info.chunk);
-          var f = new FormData();
-          f.append('offset', offset);
-          f.append('chunk', part, 'parte');
-          try {
-            var r = await fetch(box.dataset.base + '/' + info.id, { method: 'POST', headers: hdr, body: f, credentials: 'same-origin' });
-            if (r.status === 419) throw new Error('A sessão expirou. Recarregue a página e escolha o arquivo de novo.');
-            var j = await r.json().catch(function () { return {}; });
-            if (r.status === 409 && typeof j.offset === 'number') { offset = j.offset; continue; }
-            if (!r.ok) throw new Error(j.message || ('erro ' + r.status));
-            offset = j.offset;
-            falhas = 0;
-          } catch (e) {
-            if (/sessão/.test(e.message) || ++falhas >= 8) throw e;
-            status.textContent = 'Sem resposta, tentando de novo (' + falhas + ')...';
-            await wait(3000 * falhas);
-            continue;
-          }
-          bar.value = Math.floor(offset / file.size * 100);
-          status.textContent = 'Enviando ' + file.name + ': ' + fmt(offset) + ' de ' + fmt(file.size) + ' (' + bar.value + '%)';
-        }
-        var done = await fetch(box.dataset.base + '/' + info.id + '/concluir', { method: 'POST', headers: hdr, credentials: 'same-origin' });
-        var d = await done.json();
-        if (!done.ok) throw new Error(d.message || ('erro ' + done.status));
-        bar.value = 100;
-        if (target) target.value = d.path;
-        status.textContent = 'Pronto: ' + d.name + ' (' + fmt(d.size) + ') está no servidor.';
+        var r = await fetch(box.dataset.base + '/' + info.id, { method: 'POST', headers: hdr, body: f, credentials: 'same-origin' });
+        if (r.status === 419) throw new Error('A sessão expirou. Recarregue a página e tente de novo.');
+        var j = await r.json().catch(function () { return {}; });
+        if (r.status === 409 && typeof j.offset === 'number') { offset = j.offset; continue; }
+        if (!r.ok) throw new Error(j.message || ('erro ' + r.status));
+        offset = j.offset;
+        falhas = 0;
       } catch (e) {
-        status.textContent = 'Parou: ' + e.message + ' Escolha o mesmo arquivo para continuar.';
+        if (/sessão/.test(e.message) || ++falhas >= 8) throw e;
+        status.textContent = 'Sem resposta, tentando de novo (' + falhas + ')...';
+        await wait(3000 * falhas);
+        continue;
       }
-      input.disabled = false;
-      input.value = '';
+      bar.value = Math.floor(offset / file.size * 100);
+      status.textContent = 'Enviando ' + file.name + ': ' + fmt(offset) + ' de ' + fmt(file.size) + ' (' + bar.value + '%)';
+    }
+    var done = await fetch(box.dataset.base + '/' + info.id + '/concluir', { method: 'POST', headers: hdr, credentials: 'same-origin' });
+    var d = await done.json().catch(function () { return {}; });
+    if (!done.ok) throw new Error(d.message || ('erro ' + done.status));
+    bar.value = 100;
+    status.textContent = 'Pronto: ' + d.name + ' (' + fmt(d.size) + ') está no servidor.';
+    return d.path;
+  }
+
+  boxes.forEach(function (box) {
+    var input = box.querySelector('[data-envio-file]');
+    var status = box.querySelector('[data-envio-status]');
+    input.addEventListener('change', function () {
+      if (input.files[0]) status.textContent = 'Escolhido: ' + input.files[0].name + ' (' + fmt(input.files[0].size) + '). Clique em Executar importação.';
     });
+  });
+
+  run.addEventListener('click', async function () {
+    var sqlBox = boxes[0], siteBox = boxes[1];
+    var sqlFile = sqlBox.querySelector('[data-envio-file]').files[0];
+    var siteFile = siteBox ? siteBox.querySelector('[data-envio-file]').files[0] : null;
+    if (!sqlFile && !siteFile && !field('sql_path').value) { msg.textContent = 'Escolha o backup do banco (.sql) ou o .zip do site antigo.'; return; }
+    run.disabled = true;
+    msg.textContent = 'Enviando os arquivos. Não feche esta página.';
+    try {
+      if (sqlFile) field('sql_path').value = await enviar(sqlBox, sqlFile);
+      if (siteFile) {
+        var p = await enviar(siteBox, siteFile);
+        field('old_folder').value = p;
+        if (!sqlFile && !field('sql_path').value) field('sql_path').value = p; // o .sql está dentro do .zip
+      }
+      msg.textContent = 'Arquivos enviados. Reconhecendo o banco e iniciando a importação...';
+      field('auto').value = '1';
+      form.submit();
+    } catch (e) {
+      msg.textContent = 'Parou: ' + e.message + ' Escolha os mesmos arquivos e clique em Executar para continuar.';
+      run.disabled = false;
+    }
   });
 })();

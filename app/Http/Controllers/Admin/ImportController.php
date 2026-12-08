@@ -130,7 +130,7 @@ class ImportController extends Controller
         $this->limparEnvio($source);
         ActivityLog::record('import', 'Enviou um backup do banco para importar ('.$name.')');
 
-        return redirect()->route('admin.import.sql.show', $job->id);
+        return redirect()->route('admin.import.sql.show', ['job' => $job->id] + ($request->boolean('auto') ? ['auto' => 1] : []));
     }
 
     public function sqlShow(string $job): View
