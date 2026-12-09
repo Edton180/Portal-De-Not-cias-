@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
     <title>@yield('title') · {{ setting('site.name') }}</title>
-    <link rel="icon" href="{{ setting('site.favicon') ? media_url(setting('site.favicon'), 'original') : asset('favicon.svg') }}">
+    @include('partials.favicon')
     <link rel="stylesheet" href="{{ asset('css/painel.css') }}?v={{ config('portal.version') }}">
 </head>
 <body class="auth-page">

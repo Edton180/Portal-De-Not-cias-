@@ -42,7 +42,7 @@
     @yield('meta')
     @if (setting('seo.google_verification'))<meta name="google-site-verification" content="{{ setting('seo.google_verification') }}">@endif
     @if (setting('seo.bing_verification'))<meta name="msvalidate.01" content="{{ setting('seo.bing_verification') }}">@endif
-    @if (setting('site.favicon'))<link rel="icon" href="{{ media_url(setting('site.favicon'), 'original') }}">@else<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">@endif
+    @include('partials.favicon')
     <link rel="manifest" href="{{ route('manifest') }}">
     <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
     @if (setting('ads.adsense_client'))<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>@endif
@@ -99,9 +99,12 @@
         </a>
         @if ($t['header'] === 'central')<span class="header-tagline">{{ setting('site.tagline') }}</span>@endif
         <div class="header-ad">@ad('header_side')</div>
-        <form class="header-search" action="{{ route('search') }}" method="get" role="search">
-            <input type="search" name="q" placeholder="Buscar notícias" aria-label="Buscar notícias" value="{{ request('q') }}">
-            <button type="submit" aria-label="Buscar">@include('site.partials.icon', ['n' => 'search'])</button>
+        <button class="search-toggle" type="button" aria-label="Buscar notícias" aria-expanded="false" aria-controls="busca-topo" data-search-toggle>@include('site.partials.icon', ['n' => 'search'])</button>
+    </div>
+    <div class="search-panel" id="busca-topo" data-search-panel hidden>
+        <form class="wrap search-panel-in" action="{{ route('search') }}" method="get" role="search">
+            <input type="search" name="q" placeholder="O que você procura?" aria-label="Buscar notícias" value="{{ request('q') }}" maxlength="120" autocomplete="off">
+            <button type="submit">Buscar</button>
         </form>
     </div>
     <nav class="mainnav" aria-label="Editorias" data-menu>

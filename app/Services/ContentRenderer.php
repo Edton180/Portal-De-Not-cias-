@@ -72,8 +72,12 @@ final class ContentRenderer
                 continue;
             }
             $pos = CreditTag::normalize($figure->getAttribute('data-credito-pos') ?: $defaultPos, $defaultPos);
+            $fundo = preg_match('/^#[0-9a-fA-F]{6}$/', $figure->getAttribute('data-credito-fundo')) ? $figure->getAttribute('data-credito-fundo') : '';
+            $texto = preg_match('/^#[0-9a-fA-F]{6}$/', $figure->getAttribute('data-credito-texto')) ? $figure->getAttribute('data-credito-texto') : '';
             $figure->removeAttribute('data-credito');
             $figure->removeAttribute('data-credito-pos');
+            $figure->removeAttribute('data-credito-fundo');
+            $figure->removeAttribute('data-credito-texto');
             if ($pos === 'below') {
                 $fc = $figure->getElementsByTagName('figcaption')->item(0);
                 if (! $fc) {
@@ -82,6 +86,9 @@ final class ContentRenderer
                 }
                 $span = $doc->createElement('span', ' — '.$credit);
                 $span->setAttribute('class', 'credit');
+                if ($texto !== '') {
+                    $span->setAttribute('style', 'color:'.$texto);
+                }
                 $fc->appendChild($span);
 
                 continue;
@@ -92,6 +99,9 @@ final class ContentRenderer
             $wrap->appendChild($img);
             $tag = $doc->createElement('span');
             $tag->setAttribute('class', 'etq etq-'.$pos);
+            if ($fundo !== '' || $texto !== '') {
+                $tag->setAttribute('style', ($fundo !== '' ? 'background:'.$fundo.';' : '').($texto !== '' ? 'color:'.$texto.';' : ''));
+            }
             $tag->appendChild($doc->createTextNode($credit));
             $wrap->appendChild($tag);
         }

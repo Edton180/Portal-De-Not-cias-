@@ -114,11 +114,12 @@
                         <img class="marca-foto marca-{{ setting('site.marca_foto_posicao') }}" src="{{ media_url(setting('site.marca_foto'), 'original') }}" alt="" style="width:{{ (int) setting('site.marca_foto_tamanho', 22) }}%">
                     @endif
                     @if ($sobre)
-                        <span class="etq etq-{{ $posCredito }}">{{ $post->cover_credit }}</span>
+                        @php($estiloCredito = trim(($post->cover_credit_bg ? 'background:'.$post->cover_credit_bg.';' : '').($post->cover_credit_color ? 'color:'.$post->cover_credit_color.';' : '')))
+                        <span class="etq etq-{{ $posCredito }}"{!! $estiloCredito !== '' ? ' style="'.e($estiloCredito).'"' : '' !!}>{{ $post->cover_credit }}</span>
                     @endif
                 </div>
                 @if ($post->cover_caption || ($post->cover_credit && ! $sobre))
-                    <figcaption>{{ $post->cover_caption }}@if ($post->cover_credit && ! $sobre) <span class="credit">— Foto: {{ $post->cover_credit }}</span>@endif</figcaption>
+                    <figcaption>{{ $post->cover_caption }}@if ($post->cover_credit && ! $sobre) <span class="credit">— {{ $post->cover_credit }}</span>@endif</figcaption>
                 @endif
             </figure>
         @endif

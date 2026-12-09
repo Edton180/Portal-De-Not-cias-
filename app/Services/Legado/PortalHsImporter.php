@@ -129,7 +129,7 @@ class PortalHsImporter
         }
         // guarda o mapa para redirecionar links antigos (noticias.php?id=N) e usa a faixa preta
         // embaixo da foto, como o "reprodução" do site antigo
-        Settings::set(['legado.editorias' => $this->categories, 'site.etiqueta_posicao' => 'band', 'site.etiqueta_fundo' => '#000000', 'site.etiqueta_texto' => '#ffffff']);
+        Settings::set(['legado.editorias' => $this->categories, 'site.etiqueta_posicao' => 'band']);
         foreach ($this->sql->rows('categorias_noticias_vinculos_table') as $row) {
             $this->links[(int) $row['id_noticia']][] = (int) $row['id_categoria'];
         }
@@ -717,6 +717,9 @@ class PortalHsImporter
     private function credit(string $text): ?string
     {
         $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+
+        // só o nome do crédito: tira rótulos genéricos do site antigo ("Crédito:", "Imagem:")
+        $text = trim(preg_replace('/^(cr[eé]ditos?|imagem|imagens)\s*:\s*/iu', '', $text) ?? '');
 
         return $text === '' ? null : Str::limit(Str::ucfirst($text), 150, '');
     }

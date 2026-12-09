@@ -58,7 +58,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex,nofollow">
     <title>@yield('title', 'Painel') · {{ setting('site.name') }}</title>
-    <link rel="icon" href="{{ setting('site.favicon') ? media_url(setting('site.favicon'), 'original') : asset('favicon.svg') }}">
+    @include('partials.favicon')
     <link rel="stylesheet" href="{{ asset('css/painel.css') }}?v={{ config('portal.version') }}">
 </head>
 <body class="adm">

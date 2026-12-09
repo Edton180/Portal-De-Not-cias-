@@ -2,6 +2,20 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.7.0 — dezembro de 2026
+
+**Ícone, busca, crédito das fotos e manutenção**
+- Ícone do site (favicon) igual em todas as páginas, inclusive login, painel e páginas de erro (o arquivo
+  antigo `public/favicon.ico` saiu; o ícone vem das Configurações).
+- Lupa de busca no topo do site, como nos grandes portais: abre uma barra de pesquisa de matérias (Esc fecha).
+- Crédito das fotos mostra **só o texto digitado** (sem "Crédito:" nem "Foto:"). Cor da etiqueta e da letra
+  podem ser escolhidas por foto no editor e na capa (ou ficam com a cor padrão do site). O importador do
+  site antigo tira "Crédito:/Imagem:" dos textos e não zera mais as cores.
+- Administração › Sistema: **Limpar caches** agora só apaga cache (nunca matérias, fotos ou banco);
+  novo **Limpar arquivos temporários** (envios incompletos +24 h, logs +14 dias, telas compiladas);
+  nova conferência do servidor para o envio de backup (Hostinger, cPanel, VPS, computador).
+- Novo guia: instalar na Hostinger (hPanel) direto do GitHub, pelo pacote ou por SSH, com volta se der errado.
+
 ## 1.6.1 — dezembro de 2026
 
 **Correções no envio do site antigo pelo painel**
