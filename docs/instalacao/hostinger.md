@@ -168,6 +168,11 @@ do backup; ele não converte um site antigo em portal.
 
 ## Problemas comuns
 
+- **Erro 403 ao enviar arquivos ou ao abrir o site** — no hPanel, **Desempenho › CDN**: desligue o CDN para testar ou baixe o
+  nível de segurança. Se não resolver, use **Segurança › Corrigir propriedade de arquivos** (redefine as permissões).
+- **Envio lento ou travado no Gerenciador de Arquivos** — envie por FTP ou SSH. Para o banco acima de 256 MB (limite do
+  phpMyAdmin), use o SSH. Se o `.sql.gz` falhar, descompacte para `.sql` e tente de novo.
+
 | Sintoma | Solução |
 |---|---|
 | "Your PHP version does not satisfy..." | O PHP do domínio é antigo: passo 1. No SSH, o `php` pode ser outro: use `/opt/alt/php83/usr/bin/php` ou o caminho que o hPanel mostrar. |
