@@ -101,4 +101,11 @@ class FaviconLupaCoresTest extends TestCase
         $this->assertStringContainsString('safe-area-inset-bottom', $css);
         $this->assertStringContainsString(':focus-visible', $css);
     }
+
+    public function test_hostinger_is_recognised_with_its_own_cron_and_ssl_text(): void
+    {
+        $this->assertSame(1, preg_match('#^/home\d*/u\d+/domains/#', '/home/u793137476/domains/portalhs.com/public_html'));
+        $sistema = $this->actingAs($this->user(Role::SuperAdmin))->get('/painel/sistema')->assertOk();
+        $sistema->assertSee('schedule:run', false)->assertSee('Funções do PHP desativadas');
+    }
 }

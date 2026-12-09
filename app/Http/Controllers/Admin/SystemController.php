@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\ServerMonitor;
 use App\Support\Settings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -42,6 +43,7 @@ class SystemController extends Controller
                 'Endereço (APP_URL)' => config('app.url'),
             ],
             'envio' => $this->uploadCheck(),
+            'cron' => $this->cronLine(),
             'temp' => $this->tempSize(),
             'jobs' => DB::table('jobs')->count(),
             'failed' => DB::table('failed_jobs')->count(),
@@ -86,6 +88,27 @@ class SystemController extends Controller
         return back()->with('success', $n.' arquivo(s) temporário(s) removido(s). Nada do conteúdo do site foi tocado.');
     }
 
+    /** @return array{linha: string, nota: ?string} */
+    private function cronLine(): array
+    {
+        if (str_contains(ServerMonitor::environment()['type'], 'hPanel')) {
+            // o hPanel não aceita ">>", "&&" nem "2>&1" no campo do comando, e o php do cron pode ser outro: caminho completo do PHP 8.3
+            return [
+                'linha' => '/opt/alt/php83/usr/bin/php '.base_path('artisan').' schedule:run',
+                'nota' => 'Na Hostinger: hPanel › Avançado › Cron Jobs › Personalizado, "a cada minuto". Cole só este comando, sem ">>" nem "2>&1" (o hPanel não aceita esses símbolos). Se o PHP 8.3 estiver em outro caminho, rode "ls /opt/alt" no SSH.',
+            ];
+        }
+
+        return ['linha' => '* * * * * cd '.base_path().' && php artisan schedule:run >> /dev/null 2>&1', 'nota' => null];
+    }
+
+    private function disabledFunctions(): string
+    {
+        $off = array_filter(['proc_open', 'exec', 'shell_exec', 'symlink', 'popen', 'set_time_limit', 'ini_set', 'disk_free_space'], fn (string $f): bool => ! function_exists($f));
+
+        return $off === [] ? 'nenhuma das que o portal usa' : implode(', ', $off).' (sem problema: o portal confere antes de usar e segue sem elas)';
+    }
+
     private function tempSize(): string
     {
         $bytes = 0;
@@ -122,6 +145,7 @@ class SystemController extends Controller
             ['Tamanho de cada parte do envio', number_format($parte / 1024, 0, ',', '.').' KB (o envio é feito em partes: não importa o tamanho do arquivo)', $parte >= 262144],
             ['Espaço livre para o envio', $livre ? number_format($livre / 1073741824, 1, ',', '.').' GB' : 'não informado', ! $livre || $livre > 268435456],
             ['Tempo máximo do PHP (max_execution_time)', ((int) ini_get('max_execution_time') === 0 ? 'sem limite' : ini_get('max_execution_time').' s').' — a importação continua de onde parou', true],
+            ['Funções do PHP desativadas pela hospedagem', $this->disabledFunctions(), true],
             ['Restrição de pastas (open_basedir)', ini_get('open_basedir') ? 'ativa — normal em hospedagem compartilhada, o sistema só usa a própria pasta' : 'desativada', true],
         ];
 

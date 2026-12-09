@@ -6,8 +6,11 @@ Guia passo a passo para quem nunca instalou um site. Leva de 20 a 40 minutos.
 
 ## Antes de tudo: segurança do que já existe
 
-1. **Gere um backup novo** em hPanel › **Arquivos › Backups** e espere terminar. Os backups da Hostinger
-   guardam arquivos e banco separados; **restaurar substitui** o que está no ar agora.
+1. **Gere um backup novo** em hPanel › **Arquivos › Backups** (abas **Gerenciar backups**, **Restaurar e baixar**
+   e **Histórico de restauração**) e espere terminar. A Hostinger faz backups automáticos (semanais, ou diários
+   nos planos maiores) e deixa criar backups manuais, com limite. Na aba **Restaurar e baixar** dá para restaurar
+   o **site inteiro** (arquivos e banco), **só os arquivos** ou **só o banco**. **Restaurar substitui** o que está
+   no ar agora ([ajuda da Hostinger](https://docs.hostinger.com/websites/backups)).
 2. Se já há um site no ar, **não instale por cima**. Use o guia
    [Trocar o site antigo](../trocar-site-antigo-hostinger.md): ele monta o portal num endereço provisório,
    testa e só depois faz a troca.
@@ -32,18 +35,25 @@ Guia passo a passo para quem nunca instalou um site. Leva de 20 a 40 minutos.
 ## Passos comuns aos três caminhos
 
 ### 1. PHP 8.3 ou mais novo
-hPanel › **Avançado › Configuração do PHP** › escolha **PHP 8.3** (ou superior). Em **Extensões**, confirme
-`gd`, `zip`, `fileinfo`, `pdo_mysql`, `mbstring`, `curl`. Em **Opções**, ponha `upload_max_filesize = 128M`,
-`post_max_size = 128M`, `memory_limit = 512M`, `max_execution_time = 300`.
-O envio do backup do site antigo é feito em partes, então funciona mesmo com limites menores; a tela
-**Administração › Sistema** mostra a conferência deste servidor.
+hPanel › **Websites › Gerenciar › Configuração do PHP** › escolha **PHP 8.3** (ou superior). Em **Extensões**,
+confirme `gd`, `zip`, `fileinfo`, `pdo_mysql`, `mbstring`, `curl`. A aba **Opções do PHP** guarda os limites.
+Nos planos Web da Hostinger os limites já vêm altos (envio e POST de 1024 MB ou mais, tempo de execução de
+360 s, segundo a [tabela da Hostinger](https://www.hostinger.com/support/6976044-parameters-and-limits-of-hosting-plans-in-hostinger/)),
+então normalmente não precisa mudar nada. O envio do backup do site antigo é feito em partes, e funciona mesmo
+com limites menores; a tela **Administração › Sistema** mostra a conferência deste servidor.
+
+> **O PHP do SSH e do cron pode ser diferente do PHP do site.** Se o `php -v` do Terminal mostrar versão menor
+> que 8.3, use o caminho completo `/opt/alt/php83/usr/bin/php` (rode `ls /opt/alt` para ver as versões) ou, na
+> sessão, `export PATH="/opt/alt/php83/usr/bin:$PATH"`.
 
 ### 2. Banco de dados
 hPanel › **Bancos de dados › Gerenciamento**: crie banco, usuário e senha forte. Anote os três (o nome vem
 com o prefixo `u123456789_`). Servidor: `localhost`.
 
 ### 3. https (cadeado)
-hPanel › **Segurança › SSL**: ative o SSL grátis do domínio. A Hostinger **renova sozinha**. Depois, em
+hPanel › **Segurança › SSL**: **Instalar** o SSL grátis do domínio (Let's Encrypt; a Hostinger **renova
+sozinha**, a cada ~90 dias) e ligue **Forçar HTTPS**. Se mostrar "não instalado", espere de 15 a 30 minutos
+depois de apontar o domínio e tente de novo. Depois, em
 **Configurações › Domínio e e-mail** do portal, marque **Forçar https**. A tela **Monitoramento** mostra a
 data de vencimento e avisa se faltar menos de 14 dias.
 
@@ -60,16 +70,19 @@ data de vencimento e avisa se faltar menos de 14 dias.
 
 1. hPanel › **Avançado › Git** › **Continuar com o GitHub** e autorize (na primeira vez, instale a extensão
    da Hostinger no repositório). Escolha o repositório, o branch `main` e a pasta `public_html`. **Deploy**.
-2. Abra o **Terminal SSH** (hPanel › **Avançado › Acesso SSH**, plano Business ou maior) e rode:
+2. Ative o SSH em hPanel › **Avançado › Acesso SSH** (a Hostinger usa a **porta 65002**, não a 22; o painel
+   mostra o comando pronto, algo como `ssh -p 65002 u123456789@IP`; a senha é a do FTP). O SSH não existe em todos
+   os planos: confira no seu. Depois rode:
 
 ```bash
 cd ~/domains/SEU-DOMINIO/public_html
-composer install --no-dev --optimize-autoloader
+export PATH="/opt/alt/php83/usr/bin:$PATH"      # só se o php -v mostrar versão antiga
+composer2 install --no-dev --optimize-autoloader  # na Hostinger "composer" sozinho pode ser o Composer 1
 ```
 
 3. Abra `https://seu-dominio` e conclua o instalador, como no caminho A.
 4. Para atualizar depois: **Git › Deploy** de novo (ou **Administração › Atualizações** no painel do
-   portal, que não precisa de SSH). Se a atualização trouxer bibliotecas novas, rode o `composer install`
+   portal, que não precisa de SSH). Se a atualização trouxer bibliotecas novas, rode o `composer2 install`
    outra vez.
 
 ## O que é automático e o que você faz à mão
@@ -87,23 +100,37 @@ composer install --no-dev --optimize-autoloader
 
 ```bash
 cd ~/domains/SEU-DOMINIO
+export PATH="/opt/alt/php83/usr/bin:$PATH"   # PHP 8.3 no terminal
 git clone https://github.com/SEU-USUARIO/SEU-REPOSITORIO.git portal   # repositório privado: use um token do GitHub
-cd portal && composer install --no-dev --optimize-autoloader
+cd portal && composer2 install --no-dev --optimize-autoloader
 bash instalar.sh --cpanel        # confere o PHP, ajusta permissões e .env; avisa o que ficou para fazer no hPanel
 ```
 
 Depois aponte o domínio para a pasta `portal/public` (hPanel › **Websites › Gerenciar › Avançado**), ou
 copie o conteúdo conforme o guia do cPanel. Conclua pelo instalador no navegador.
 
-## Cron (fila, newsletter, estatísticas)
+## Cron (fila, newsletter, backup automático, estatísticas)
 
-hPanel › **Avançado › Cron Jobs** › **Uma vez por minuto**, comando (troque `u123456789` e o domínio):
+hPanel › **Avançado › Cron Jobs** › **Personalizado**, a cada minuto. O campo do comando da Hostinger **não aceita
+símbolos como `>>`, `&&` ou `2>&1`**, então cole só isto (troque `u123456789` e o domínio; a tela
+**Administração › Sistema** mostra a linha pronta para o seu servidor):
 
 ```
-/usr/bin/php /home/u123456789/domains/SEU-DOMINIO/public_html/artisan schedule:run >> /dev/null 2>&1
+/opt/alt/php83/usr/bin/php /home/u123456789/domains/SEU-DOMINIO/public_html/artisan schedule:run
 ```
 
-A tela **Administração › Sistema** mostra a linha certa para o seu servidor.
+Se precisar de redirecionamento, a Hostinger manda criar um arquivo `.sh` com o comando dentro e agendar o `.sh`
+(veja a [ajuda da Hostinger](https://www.hostinger.com/support/5646919-how-to-set-up-a-cron-job-with-special-characters-at-hostinger/)).
+Se a pasta do portal não for `public_html` (caminho C), troque o caminho do `artisan`.
+
+## Limites da hospedagem que importam na importação
+
+| Limite | O que significa | O que fazer |
+|---|---|---|
+| **Inodes** (arquivos e pastas): 200 mil (Web Single), 400 mil (Premium), 600 mil (Business) | Cada foto do portal vira vários arquivos (tamanhos). Um site com 15 mil fotos pode passar de 60 mil arquivos. Ao estourar, o envio falha mesmo com disco livre. | Confira em hPanel › **Detalhes** do plano. Depois de importar, **apague o `.zip` e a pasta do site antigo** do servidor (o painel já apaga o arquivo enviado). |
+| **Processos simultâneos** (erro 508) | Muitos acessos juntos com a importação rodando. | Importe fora do horário de pico; o envio é em partes e continua de onde parou. |
+| **phpMyAdmin**: 256 MB por arquivo `.sql` | Só vale se você importar o banco pelo phpMyAdmin. | Pelo painel do portal não há esse limite. Pelo SSH: `mariadb -u USUARIO -p BANCO < arquivo.sql`. |
+| **Funções do PHP desativadas** (como `exec`, `shell_exec`, `symlink`, `popen`) | A Hostinger desliga por segurança. | O portal confere antes de usar e funciona sem elas. A tela **Sistema** lista as desativadas. |
 
 ## Depois de instalar: trazer o site antigo
 
