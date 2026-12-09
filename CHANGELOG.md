@@ -2,6 +2,15 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.0 — dezembro de 2026
+
+**Rádio própria (AutoDJ): você coloca as músicas**
+- Novo item **Rádio** no painel: envie várias músicas de uma vez (MP3, M4A, AAC, OGG, WAV), organize em listas de reprodução e escolha a lista padrão.
+- Cada programa da grade pode ter a sua lista; ao entrar no ar, ela passa a tocar.
+- As músicas tocam em sequência, 24 horas, sincronizadas pelo relógio do servidor: todo ouvinte escuta a mesma faixa no mesmo ponto. Não precisa de servidor de streaming.
+- Envio seguro (confere o tipo real do arquivo, limite de 60 MB, pasta sem execução de scripts) e preservado em todas as atualizações.
+- Documentação e capturas de tela de todo o sistema atualizadas, com guia novo de Rádio e TV ao vivo.
+
 ## 1.8.1 — dezembro de 2026
 
 **Correção do ícone da aba (favicon)**

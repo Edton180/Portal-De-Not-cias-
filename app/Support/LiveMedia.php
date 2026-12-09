@@ -37,7 +37,11 @@ final class LiveMedia
 
     public static function radioOn(): bool
     {
-        return (bool) setting('radio.enabled') && self::safeUrl((string) setting('radio.stream')) !== null;
+        if (! (bool) setting('radio.enabled')) {
+            return false;
+        }
+
+        return AutoDj::isOn() ? AutoDj::available() : self::safeUrl((string) setting('radio.stream')) !== null;
     }
 
     public static function radioAt(string $place): bool
@@ -139,10 +143,10 @@ final class LiveMedia
             if ($days === [] || $from > 1439 || $to > 1440) {
                 continue;
             }
-            $rows[] = ['days' => $days, 'from' => $from, 'to' => $to, 'name' => trim((string) $g['name']), 'label' => self::daysLabel($days), 'host' => trim((string) ($g['host'] ?? '')), 'desc' => trim((string) ($g['desc'] ?? ''))];
+            $rows[] = ['days' => $days, 'from' => $from, 'to' => $to, 'name' => trim((string) $g['name']), 'label' => self::daysLabel($days), 'host' => trim((string) ($g['host'] ?? '')), 'desc' => trim((string) ($g['desc'] ?? '')), 'playlist' => ((int) ($g['playlist'] ?? 0)) ?: null];
         }
         foreach (self::parseSchedule((string) setting('radio.schedule')) as $r) {
-            $rows[] = $r + ['host' => '', 'desc' => ''];
+            $rows[] = $r + ['host' => '', 'desc' => '', 'playlist' => null];
         }
 
         return $rows;

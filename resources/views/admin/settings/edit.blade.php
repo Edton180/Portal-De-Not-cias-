@@ -246,7 +246,18 @@
 
             <h2>Rádio online</h2>
             <label class="check"><input type="checkbox" name="radio[enabled]" value="1" @checked($chk('radio.enabled'))> Ativar a rádio online</label>
-            <div class="row"><div class="field"><label>Nome da rádio</label><input type="text" name="radio[name]" value="{{ $v('radio.name') }}" maxlength="80" placeholder="Rádio do Portal 104,7"></div><div class="field"><label>Link do áudio (stream)</label><input type="url" name="radio[stream]" value="{{ $v('radio.stream') }}" placeholder="https://servidor.com:8000/radio"><small>É o endereço que a sua plataforma de rádio (Icecast, Shoutcast, Radios.com.br, Zeno...) fornece. Use <strong>https://</strong>: o navegador bloqueia áudio http em site seguro.</small></div></div>
+                        <div class="field"><label>De onde vem o áudio</label>
+                <select name="radio[mode]" data-radio-mode>
+                    <option value="stream" @selected($v('radio.mode') !== 'autodj')>Link de uma rádio no ar (Icecast, Shoutcast, AzuraCast, etc.)</option>
+                    <option value="autodj" @selected($v('radio.mode') === 'autodj')>Rádio própria: toca as músicas que eu enviei (AutoDJ)</option>
+                </select>
+                <small>Na rádio própria você não precisa de servidor de streaming: envie as músicas em <a href="{{ route('admin.radio.index') }}">Rádio e músicas</a> e o site toca tudo sozinho, 24 horas, igual para todos os ouvintes.</small></div>
+            @php($listas = \App\Models\RadioPlaylist::orderBy('name')->get())
+            <div class="row">
+                <div class="field"><label>Lista padrão (rádio própria)</label><select name="radio[playlist]"><option value="">Todas as músicas</option>@foreach ($listas as $l)<option value="{{ $l->id }}" @selected((int) $v('radio.playlist') === $l->id)>{{ $l->name }}</option>@endforeach</select></div>
+                <div class="field"><label class="check"><input type="checkbox" name="radio[shuffle]" value="1" @checked($chk('radio.shuffle'))> Ordem aleatória quando toca "todas as músicas"</label></div>
+            </div>
+<div class="row"><div class="field"><label>Nome da rádio</label><input type="text" name="radio[name]" value="{{ $v('radio.name') }}" maxlength="80" placeholder="Rádio do Portal 104,7"></div><div class="field"><label>Link do áudio (stream) — só no modo "link de uma rádio"</label><input type="url" name="radio[stream]" value="{{ $v('radio.stream') }}" placeholder="https://servidor.com:8000/radio"><small>É o endereço que a sua plataforma de rádio (Icecast, Shoutcast, Radios.com.br, Zeno...) fornece. Use <strong>https://</strong>: o navegador bloqueia áudio http em site seguro.</small></div></div>
             <div class="row"><div class="field"><label>Programa no ar (texto fixo)</label><input type="text" name="radio[program]" value="{{ $v('radio.program') }}" maxlength="120" placeholder="Comando da Madrugada"><small>Usado quando nenhum horário da programação estiver valendo.</small></div>
             <div class="field"><label>Logo da rádio (opcional)</label>@if (setting('radio.logo'))<img src="{{ media_url(setting('radio.logo'), 'original') }}" alt="" style="height:36px;display:block;margin-bottom:4px"><label class="check"><input type="checkbox" name="remove_radio_logo" value="1"> remover</label>@endif<input type="file" name="radio[logo_file]" accept="image/*"></div></div>
             <h3 style="margin-top:16px">Visual do player</h3>

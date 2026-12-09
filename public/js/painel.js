@@ -876,3 +876,50 @@
     if (del) { var row = del.closest('[data-grade-row]'); if (row) row.remove(); }
   });
 })();
+
+// Rádio própria: envio de várias músicas, uma por vez, lendo a duração no navegador
+(function () {
+  var box = document.querySelector('[data-radio-upload]');
+  if (!box) return;
+  var input = box.querySelector('[data-radio-files]'), list = box.querySelector('[data-radio-upload-list]');
+  var token = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+  var maxBytes = parseInt(box.getAttribute('data-max'), 10) || 0;
+  var duration = function (file) {
+    return new Promise(function (ok, fail) {
+      var a = document.createElement('audio'), url = URL.createObjectURL(file);
+      a.preload = 'metadata';
+      a.onloadedmetadata = function () { var d = a.duration; URL.revokeObjectURL(url); isFinite(d) && d > 0 ? ok(d) : fail(); };
+      a.onerror = function () { URL.revokeObjectURL(url); fail(); };
+      a.src = url;
+    });
+  };
+  var send = function (file, li) {
+    // se o navegador não conseguir ler a duração, o servidor calcula
+    return duration(file).catch(function () { return 0; }).then(function (d) {
+      return new Promise(function (ok, fail) {
+        var fd = new FormData(); fd.append('file', file); if (d) fd.append('duration', String(d)); fd.append('_token', token);
+        var x = new XMLHttpRequest(); x.open('POST', box.getAttribute('data-url')); x.setRequestHeader('Accept', 'application/json');
+        x.upload.onprogress = function (e) { if (e.lengthComputable) li.textContent = file.name + ' — enviando ' + Math.round(e.loaded / e.total * 100) + '%'; };
+        x.onload = function () {
+          if (x.status === 200) return ok();
+          var m = 'erro ' + x.status; try { var j = JSON.parse(x.responseText); m = j.message || (j.errors && Object.values(j.errors)[0][0]) || m; } catch (e) {}
+          fail(new Error(m));
+        };
+        x.onerror = function () { fail(new Error('falha de conexão')); };
+        x.send(fd);
+      });
+    });
+  };
+  input.addEventListener('change', async function () {
+    var files = Array.prototype.slice.call(input.files), done = 0;
+    input.disabled = true;
+    for (var i = 0; i < files.length; i++) {
+      var li = document.createElement('li'); li.textContent = files[i].name + ' — aguardando'; list.appendChild(li);
+      if (maxBytes && files[i].size > maxBytes) { li.textContent = files[i].name + ' — maior que o limite do servidor (' + Math.round(maxBytes / 1048576) + ' MB)'; continue; }
+      try { await send(files[i], li); li.textContent = files[i].name + ' — enviada ✓'; done++; }
+      catch (e) { li.textContent = files[i].name + ' — não enviada: ' + e.message; }
+    }
+    input.disabled = false; input.value = '';
+    if (done) { var b = document.createElement('li'); b.innerHTML = '<b>' + done + ' música(s) enviada(s).</b> <a href="">Atualizar a lista</a>'; list.appendChild(b); }
+  });
+})();

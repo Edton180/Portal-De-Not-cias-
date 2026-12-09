@@ -3,10 +3,11 @@
 @php
     use App\Support\LiveMedia;
     $variant = $variant ?? 'block';
-    $stream = LiveMedia::radioStream();
+    $auto = \App\Support\AutoDj::isOn();
+    $stream = $auto ? 'autodj' : LiveMedia::radioStream();
     $radioName = setting('radio.name') ?: 'Rádio ao vivo';
     $air = LiveMedia::radioOnAir();
-    $now = LiveMedia::radioNow();
+    $now = $auto ? (\App\Support\AutoDj::now()['track']->label() ?? LiveMedia::radioNow()) : LiveMedia::radioNow();
     $next = $variant === 'block' ? LiveMedia::radioNext() : null;
     $skin = LiveMedia::radioSkin();
     $color = LiveMedia::radioColor();
@@ -16,7 +17,7 @@
     $full = $variant === 'block';
 @endphp
 @if ($stream)
-<div class="radio radio-{{ $variant }} skin-{{ $skin }}" data-radio data-stream="{{ $stream }}" data-now-url="{{ route('radio.now') }}" data-name="{{ $radioName }}" data-logo="{{ $logo }}" data-state="idle" @if ($color) style="--rc:{{ $color }}" @endif>
+<div class="radio radio-{{ $variant }} skin-{{ $skin }}" data-radio data-mode="{{ $auto ? 'autodj' : 'stream' }}" data-stream="{{ $auto ? '' : $stream }}" data-now-url="{{ route('radio.now') }}" data-name="{{ $radioName }}" data-logo="{{ $logo }}" data-state="idle" @if ($color) style="--rc:{{ $color }}" @endif>
     @if ($variant === 'float')
         <button type="button" class="radio-fab" data-radio-fab aria-label="Abrir a rádio ao vivo" aria-expanded="false">@include('site.partials.icon', ['n' => 'radio', 'size' => 24])<span class="radio-fab-dot" aria-hidden="true"></span></button>
         <div class="radio-panel" data-radio-panel hidden>

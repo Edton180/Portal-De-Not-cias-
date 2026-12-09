@@ -121,6 +121,9 @@ class SettingController extends Controller
             'radio.stream' => ['nullable', 'url', 'max:500'],
             'radio.program' => ['nullable', 'string', 'max:120'],
             'radio.schedule' => ['nullable', 'string', 'max:4000'],
+            'radio.mode' => ['nullable', 'in:stream,autodj'],
+            'radio.playlist' => ['nullable', 'integer', 'exists:radio_playlists,id'],
+            'radio.grade.*.playlist' => ['nullable', 'integer', 'exists:radio_playlists,id'],
             'radio.skin' => ['nullable', 'in:'.implode(',', array_keys(LiveMedia::RADIO_SKINS))],
             'radio.color' => ['nullable', 'regex:/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/'],
             'radio.slogan' => ['nullable', 'string', 'max:120'],
@@ -172,6 +175,7 @@ class SettingController extends Controller
             'from' => (string) ($g['from'] ?? ''),
             'to' => (string) ($g['to'] ?? ''),
             'days' => array_values(array_unique(array_map('intval', (array) ($g['days'] ?? [])))),
+            'playlist' => ((int) ($g['playlist'] ?? 0)) ?: null,
         ], (array) ($data['radio']['grade'] ?? [])), fn ($g) => $g['name'] !== '' && $g['from'] !== '' && $g['to'] !== '' && $g['days'] !== []));
         $data['tv']['places'] = array_values((array) ($data['tv']['places'] ?? []));
 
@@ -181,7 +185,8 @@ class SettingController extends Controller
         return $out + [
             'radio.logo' => $logo,
             'radio.request' => $request->boolean('radio.request'),
-            'radio.enabled' => $request->boolean('radio.enabled') && ! empty($data['radio']['stream']),
+            'radio.shuffle' => $request->boolean('radio.shuffle'),
+            'radio.enabled' => $request->boolean('radio.enabled') && (! empty($data['radio']['stream']) || ($data['radio']['mode'] ?? 'stream') === 'autodj'),
             'tv.enabled' => $request->boolean('tv.enabled') && ! empty($data['tv']['source']),
             'weather.enabled' => $request->boolean('weather.enabled') && ! empty($data['weather']['url']),
             'podcast.enabled' => $request->boolean('podcast.enabled'),

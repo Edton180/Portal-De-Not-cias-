@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Support\AutoDj;
 use App\Support\LiveMedia;
 use App\Support\RadioNowPlaying;
 use Illuminate\Contracts\View\View;
@@ -34,8 +35,16 @@ class LiveController extends Controller
         $air = LiveMedia::radioOnAir();
         $next = LiveMedia::radioNext();
 
+        $auto = AutoDj::isOn() ? AutoDj::now() : null;
+        $track = $auto ? [
+            'id' => $auto['track']->id, 'url' => $auto['track']->url(), 'offset' => $auto['offset'], 'duration' => $auto['track']->duration,
+            'next' => $auto['next'] && $auto['next']->id !== $auto['track']->id ? $auto['next']->url() : null,
+        ] : null;
+
         return response()->json([
-            'song' => RadioNowPlaying::current(),
+            'mode' => AutoDj::mode(),
+            'track' => $track,
+            'song' => $auto ? ['title' => $auto['track']->title, 'artist' => (string) $auto['track']->artist, 'art' => null] : RadioNowPlaying::current(),
             'program' => LiveMedia::radioNow(),
             'host' => $air['host'] ?? '',
             'next' => $next ? ['name' => $next['name'], 'when' => $next['when']] : null,

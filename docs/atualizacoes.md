@@ -31,9 +31,10 @@ mostra um aviso e o super admin recebe um e-mail.
 ### O que nunca é tocado
 
 - O arquivo `.env` (domínio, banco, chave do sistema, e-mail);
-- `public/uploads` (fotos e vídeos), `storage` (backups, registros, sessões) e o banco SQLite;
+- `public/uploads` (fotos, vídeos e **músicas da rádio própria**), `public/storage`, `bootstrap/cache`, `storage` (backups, registros, sessões) e o banco SQLite;
 - arquivos de configuração do servidor alterados pela hospedagem (`.htaccess`, `.user.ini`, `php.ini`,
   `robots.txt`): se foram mudados no seu servidor, ficam como estão e o painel avisa;
+- **suas configurações, notícias, favicon e logo**: ficam no banco de dados, que a atualização só estende (novas tabelas e colunas), nunca apaga. Um teste automático garante isso a cada versão;
 - arquivos que você criou (temas próprios, por exemplo): só saem arquivos que vieram na versão anterior e
   não foram mexidos.
 

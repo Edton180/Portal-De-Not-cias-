@@ -21,7 +21,7 @@ feito em Laravel 13 com PHP 8.3+.
 - [Proposta comercial](PROPOSTA-COMERCIAL.md) ([PDF](docs/Proposta-Comercial-Portal-de-Noticias.pdf)) · [Novidades da versão](CHANGELOG.md)
 - [Atualizações pelo painel](docs/atualizacoes.md) · [Backup e restauração](docs/backup.md) · [Monitoramento do servidor](docs/monitoramento.md) ·
   [Fontes automáticas e adicionar em massa](docs/importacao-automatica.md)
-- [Anúncios](docs/anuncios.md) · [Google e SEO](docs/google-e-seo.md) · [Temas](docs/temas.md) ·
+- [Rádio própria, TV, clima e podcast](docs/radio-tv-ao-vivo.md) · [Anúncios](docs/anuncios.md) · [Google e SEO](docs/google-e-seo.md) · [Temas](docs/temas.md) ·
   [Migração de outro site](docs/migracao.md) · [Trocar o site antigo pelo portal na Hostinger (com backup e volta)](docs/trocar-site-antigo-hostinger.md) ·
   [Segurança e LGPD](docs/seguranca-e-lgpd.md)
 - [Requisitos](#requisitos)
@@ -33,6 +33,15 @@ feito em Laravel 13 com PHP 8.3+.
 - [Licença e autoria](#licença-e-autoria)
 
 ## O que o sistema faz
+
+**Rádio, TV e extras (tudo opcional, só aparece se configurado)**
+- **Rádio própria (AutoDJ)**: envie suas músicas no painel, monte listas e ligue cada lista a um programa da
+  grade; o portal toca 24 horas, sincronizado para todos os ouvintes, **sem servidor de streaming**.
+  Ou use o modo Stream com o link de uma rádio (Icecast, Shoutcast, AzuraCast) e "tocando agora".
+- Player profissional com **5 estilos** (Moderno, Vinil, Neon, Claro, Faixa), grade com "no ar agora",
+  "Peça sua música" pelo WhatsApp, timer para desligar e controles na tela bloqueada do celular.
+- **TV ao vivo** (YouTube, m3u8 ou iframe), **clima**, **podcast**, botão flutuante e tema **Copa Verde**.
+- Detalhes em [Rádio e TV ao vivo](docs/radio-tv-ao-vivo.md).
 
 **Site de notícias**
 - Página inicial montada por seções, em qualquer ordem: manchetes (4 formatos), destaques, últimas
@@ -176,6 +185,15 @@ No celular:
 
 <img src="docs/screenshots/site/12-celular-inicio.png" alt="Início no celular" width="260"> <img src="docs/screenshots/site/13-celular-materia.png" alt="Matéria no celular" width="260"> <img src="docs/screenshots/site/14-celular-menu.png" alt="Menu no celular" width="260">
 
+**Rádio no site**
+
+| | |
+|---|---|
+| ![Rádio moderno](docs/screenshots/site/radio-moderno.png) | ![Rádio vinil](docs/screenshots/site/radio-vinil.png) |
+| ![Rádio neon](docs/screenshots/site/radio-neon.png) | ![Rádio faixa](docs/screenshots/site/radio-faixa.png) |
+| ![Página da rádio](docs/screenshots/site/22-pagina-da-radio.png) | ![TV ao vivo](docs/screenshots/site/23-tv-ao-vivo.png) |
+| ![Rádio e músicas (painel)](docs/screenshots/painel/52-radio-e-musicas.png) | ![Configuração da rádio](docs/screenshots/painel/53-config-radio-tv-extras.png) |
+
 **Temas prontos**
 
 | | |
@@ -184,7 +202,7 @@ No celular:
 | ![Horizonte](docs/screenshots/temas/horizonte.png) | ![Noturno](docs/screenshots/temas/noturno.png) |
 | ![Amazônia](docs/screenshots/temas/amazonia.png) | ![Arena](docs/screenshots/temas/arena.png) |
 | ![Essencial](docs/screenshots/temas/essencial.png) | ![Tribuna](docs/screenshots/temas/tribuna.png) |
-| ![Carajás](docs/screenshots/temas/carajas.png) | |
+| ![Carajás](docs/screenshots/temas/carajas.png) | ![Copa Verde](docs/screenshots/temas/canopy.png) |
 
 **Painel**
 

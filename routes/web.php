@@ -108,6 +108,16 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
         Route::resource('editorias', Admin\CategoryController::class)->except('show')->parameters(['editorias' => 'category'])->names('categories');
     });
 
+    Route::middleware('can.do:radio.manage')->prefix('radio')->name('radio.')->group(function () {
+        Route::get('/', [Admin\RadioStudioController::class, 'index'])->name('index');
+        Route::post('faixas', [Admin\RadioStudioController::class, 'upload'])->name('upload');
+        Route::put('faixas/{track}', [Admin\RadioStudioController::class, 'updateTrack'])->name('track.update');
+        Route::delete('faixas/{track}', [Admin\RadioStudioController::class, 'destroyTrack'])->name('track.destroy');
+        Route::post('listas', [Admin\RadioStudioController::class, 'storePlaylist'])->name('playlist.store');
+        Route::put('listas/{playlist}', [Admin\RadioStudioController::class, 'updatePlaylist'])->name('playlist.update');
+        Route::delete('listas/{playlist}', [Admin\RadioStudioController::class, 'destroyPlaylist'])->name('playlist.destroy');
+    });
+
     Route::middleware('can.do:tags.manage')->group(function () {
         Route::get('tags', [Admin\TagController::class, 'index'])->name('tags.index');
         Route::post('tags', [Admin\TagController::class, 'store'])->name('tags.store');

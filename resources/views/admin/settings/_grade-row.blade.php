@@ -13,6 +13,10 @@
             <label class="check" style="display:inline-flex;margin-right:10px"><input type="checkbox" name="radio[grade][{{ $i }}][days][]" value="{{ $d }}" @checked(in_array($d, $days))> {{ $label }}</label>
         @endforeach
     </div>
+    @php($listas = \App\Models\RadioPlaylist::orderBy('name')->get())
+    @if ($listas->isNotEmpty())
+    <div class="field"><label>Lista de músicas deste programa (rádio própria)</label><select name="radio[grade][{{ $i }}][playlist]"><option value="">Lista padrão</option>@foreach ($listas as $l)<option value="{{ $l->id }}" @selected((int) ($g['playlist'] ?? 0) === $l->id)>{{ $l->name }}</option>@endforeach</select></div>
+    @endif
     <div class="field"><label>Descrição (opcional)</label><input type="text" name="radio[grade][{{ $i }}][desc]" value="{{ $g['desc'] ?? '' }}" maxlength="200"></div>
     <button type="button" class="btn btn-sm" data-grade-del>Remover este programa</button>
     <hr>

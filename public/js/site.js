@@ -237,20 +237,49 @@
       });
       document.documentElement.classList.toggle('radio-on', state === 'playing');
     };
+    var auto = radios[0].getAttribute('data-mode') === 'autodj';
+    var nowUrl = radios[0].getAttribute('data-now-url');
+    var curTrack = null;
+    var bind = function (a) {
+      a.addEventListener('playing', function () { setState('playing', ''); });
+      a.addEventListener('waiting', function () { setState('loading', 'Carregando...'); });
+      a.addEventListener('pause', function () { if (a === audio && !(auto && a.ended)) setState('idle', ''); });
+      a.addEventListener('error', function () { if (a !== audio) return; setState('error', 'Não foi possível tocar agora. Toque para tentar de novo.'); try { sessionStorage.removeItem(KEY); } catch (e) {} });
+      if (auto) a.addEventListener('ended', function () { if (a === audio) syncAuto(); });
+    };
     var make = function () {
       if (audio) return audio;
       audio = new Audio();
       audio.preload = 'none';
-      audio.src = radios[0].getAttribute('data-stream');
-      audio.addEventListener('playing', function () { setState('playing', ''); });
-      audio.addEventListener('waiting', function () { setState('loading', 'Carregando...'); });
-      audio.addEventListener('pause', function () { setState('idle', ''); });
-      audio.addEventListener('error', function () { setState('error', 'Não foi possível tocar agora. Toque para tentar de novo.'); try { sessionStorage.removeItem(KEY); } catch (e) {} });
+      if (!auto) audio.src = radios[0].getAttribute('data-stream');
+      bind(audio);
       return audio;
     };
-    var play = function () {
+    // Rádio própria (AutoDJ): pergunta ao portal qual faixa está no ar e em que segundo, e toca daquele ponto
+    var startTrack = function (t) {
       var a = make();
+      curTrack = t.id;
+      var go = function () { try { if (t.offset > 0 && isFinite(a.duration) && t.offset < a.duration - 1) a.currentTime = t.offset; } catch (e) {} };
+      a.addEventListener('loadedmetadata', go, { once: true });
+      a.src = t.url;
+      var p = a.play();
+      if (p && p.catch) p.catch(function (e) {
+        if (e && e.name === 'NotAllowedError') setState('idle', 'Toque em ouvir para começar.');
+        else setState('error', 'Não foi possível tocar agora. Toque para tentar de novo.');
+      });
+    };
+    var syncAuto = function () {
+      if (!window.fetch) return;
+      fetch(nowUrl, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d) applyNow(d);
+        if (d && d.track) startTrack(d.track); else setState('error', 'A rádio está sem músicas no momento.');
+      }).catch(function () { setState('error', 'Sem conexão. Toque para tentar de novo.'); });
+    };
+    var play = function () {
       setState('loading', 'Carregando...');
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+      if (auto) { make(); syncAuto(); return; }
+      var a = make();
       var p = a.play();
       if (p && p.catch) p.catch(function (e) {
         if (e && e.name === 'NotAllowedError') setState('idle', 'Toque em ouvir para começar.');
@@ -262,7 +291,7 @@
       if (!audio) return;
       audio.pause();
       // para de baixar o áudio ao vivo, para não gastar internet à toa
-      audio.removeAttribute('src'); audio.load(); audio = null;
+      audio.removeAttribute('src'); audio.load(); audio = null; curTrack = null;
       try { sessionStorage.removeItem(KEY); } catch (e) {}
       setState('idle', '');
     };
@@ -286,7 +315,6 @@
       });
     });
     // "Tocando agora": consulta o portal a cada 20 s (só com a aba aberta) e atualiza todos os players
-    var nowUrl = radios[0].getAttribute('data-now-url');
     var applyNow = function (d) {
       if (!d) return;
       var song = d.song ? ((d.song.artist ? d.song.artist + ' — ' : '') + d.song.title) : (d.program || '');
@@ -315,7 +343,11 @@
     };
     var pollNow = function () {
       if (!nowUrl || document.hidden || !window.fetch) return;
-      fetch(nowUrl, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(applyNow).catch(function () {});
+      fetch(nowUrl, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        applyNow(d);
+        // programa novo com outra lista de músicas: troca a faixa na hora
+        if (auto && d && d.track && audio && !audio.paused && curTrack !== null && d.track.id !== curTrack) startTrack(d.track);
+      }).catch(function () {});
     };
     pollNow();
     setInterval(pollNow, 20000);

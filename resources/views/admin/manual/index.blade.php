@@ -49,6 +49,7 @@
     <li><a href="#menus">Menus e abas</a></li>
     <li><a href="#temas">Temas e cores</a></li>
     <li><a href="#aovivo">Rádio, TV ao vivo, clima, podcast e botões</a></li>
+    <li><a href="#radio-musicas">Rádio própria: músicas e listas (AutoDJ)</a></li>
     <li><a href="#anuncios">Anúncios</a></li>
     <li><a href="#posicoes">Posições e carrossel</a></li>
     <li><a href="#relatorio">Relatório de anúncios</a></li>
@@ -417,7 +418,8 @@
 <p><b>Regra de ouro:</b> tudo aqui é opcional e <b>só aparece no site se você preencher</b>. Rádio sem link do stream, TV sem link, clima sem endereço, rede social sem link: nada disso aparece em menu, topo, rodapé ou página inicial. Para esconder de novo, desligue a chave ou apague o link.</p>
 <h3>Rádio online</h3>
 <ul class="help">
-    <li><b>Link do stream</b>: digite à mão o endereço do áudio da sua rádio. Use <b>https</b>: navegadores bloqueiam áudio http em site seguro.</li>
+    <li><b>Modo</b>: <b>Stream</b> (link de outra rádio) ou <b>Rádio própria</b> (músicas enviadas em Rádio, veja a seção seguinte).</li>
+    <li><b>Link do stream</b> (modo Stream): digite à mão o endereço do áudio da sua rádio. Use <b>https</b>: navegadores bloqueiam áudio http em site seguro.</li>
     <li><b>Estilo do player</b>: Moderno, Vinil (disco girando), Neon, Claro ou Faixa. Mais a <b>cor de destaque</b> e uma <b>frase da rádio</b>. Vale para todos os players do site.</li>
     <li><b>Tocando agora</b> (opcional): cole o link de status do seu servidor (Icecast <code>status-json.xsl</code>, Shoutcast 2 <code>stats?json=1</code> ou AzuraCast <code>/api/nowplaying/nome</code>). O player passa a mostrar artista, música e capa, e atualiza sozinho. Sem esse link, mostra o programa no ar.</li>
     <li><b>Grade de programação</b>: monte aqui mesmo, programa por programa (nome, locutor, começa, termina, dias e descrição) com "+ Adicionar programa". O site mostra "no ar agora", "a seguir" e a grade da semana em abas. A caixa de texto avançada (<code>Seg-Sex 06:00-09:00 Nome</code>) continua funcionando junto.</li>
@@ -439,6 +441,18 @@
 </ul>
 <p>O tema <b>Copa Verde</b> (verde e lima, formato revista) foi criado para combinar com esses recursos.</p>
 <p><b>Atualizações:</b> se "Baixar e conferir" demorar, o sistema agora desiste sozinho se a conexão com o GitHub parar e mostra o motivo. Nesse caso confira internet, antivírus ou firewall, ou use "Enviar pacote do computador".</p>
+
+<h2 id="radio-musicas">Rádio própria: músicas e listas (AutoDJ)</h2>
+<p class="tela">Tela: Rádio (barra lateral). Quem vê: quem gerencia a rádio.</p>
+<p>Com a rádio própria, você <b>não precisa de servidor de streaming nem de site de terceiro</b>: envia as músicas aqui e o portal as toca em sequência, 24 horas por dia. Para usar, vá em Configurações › Rádio, TV e extras e escolha o modo <b>Rádio própria (AutoDJ)</b>.</p>
+<ul class="help">
+    <li><b>Enviar músicas</b>: escolha vários arquivos de uma vez (MP3, M4A, AAC, OGG ou WAV, até 60 MB cada). O sistema confere o tipo do arquivo e calcula a duração sozinho.</li>
+    <li><b>Listas de reprodução</b>: crie listas (ex.: Manhã, Sertanejo, Madrugada), marque as músicas de cada uma e escolha a <b>lista padrão</b>.</li>
+    <li><b>Lista por programa</b>: na grade de programação, ligue um programa a uma lista. Quando ele entra no ar, a lista dele passa a tocar.</li>
+    <li><b>Ativar ou desativar</b> uma música sem apagar, editar título e artista, ou remover.</li>
+    <li><b>Como toca</b>: o relógio do servidor decide qual faixa e qual segundo estão no ar. Todo ouvinte escuta a mesma música no mesmo ponto, como numa rádio de verdade.</li>
+</ul>
+<p><b>Atenção:</b> (1) não é transmissão ao vivo de verdade; para locução ao vivo use o modo Stream. (2) O navegador exige um toque no play para começar o som. (3) Músicas de terceiros exigem licença (ECAD e associações): use músicas próprias, livres ou licenciadas. (4) O limite de envio depende do PHP da hospedagem (<code>upload_max_filesize</code>); na Hostinger, aumente para 64 MB em Avançado › Configuração do PHP. (5) Os arquivos ficam em <code>public/uploads/radio</code> e são preservados nas atualizações.</p>
 
 <h2 id="anuncios">Anúncios</h2>
 <p class="tela">Tela: Publicidade › Anúncios. Quem vê: quem gerencia anúncios (Comercial ou Administrador).</p>
