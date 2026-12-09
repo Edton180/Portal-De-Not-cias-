@@ -859,3 +859,20 @@
     }
   });
 })();
+
+// Editor da grade da rádio: adicionar e remover programas
+(function () {
+  var ed = document.querySelector('[data-grade-editor]');
+  if (!ed) return;
+  var rows = ed.querySelector('[data-grade-rows]'), tpl = ed.querySelector('[data-grade-template]');
+  var next = rows.querySelectorAll('[data-grade-row]').length + 1000;
+  ed.querySelector('[data-grade-add]').addEventListener('click', function () {
+    var div = document.createElement('div');
+    div.innerHTML = tpl.innerHTML.replace(/__I__/g, String(next++));
+    while (div.firstElementChild) rows.appendChild(div.firstElementChild);
+  });
+  ed.addEventListener('click', function (e) {
+    var del = e.target.closest('[data-grade-del]');
+    if (del) { var row = del.closest('[data-grade-row]'); if (row) row.remove(); }
+  });
+})();

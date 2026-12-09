@@ -2,6 +2,23 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.8.1 — dezembro de 2026
+
+**Correção do ícone da aba (favicon)**
+- A janela da rádio e as páginas de erro (403, 419, 429, 500, 503) mostravam um ícone antigo ou o padrão. Agora todas as páginas usam o mesmo ícone atual, com versão no endereço para o navegador trocar o antigo.
+- O endereço /favicon.ico passa a ser guardado por 5 minutos (antes 1 hora), então trocar o ícone aparece bem mais rápido.
+- Teste novo garante que atualizar nunca apaga nem troca favicon, configurações, notícias e uploads.
+
+**Site cortado nas laterais e busca**
+- Anúncios com imagem larga empurravam a página além da tela (no celular, tablet e computador) e o excesso era cortado. Agora o anúncio se ajusta à largura.
+- A busca virou um campo visível no cabeçalho (computador e tablet); no celular, a lupa grande abre o campo de busca.
+
+**Rádio profissional, tudo dentro do sistema**
+- Cinco estilos de player (Moderno, Vinil, Neon, Claro, Faixa) com cor própria, capa, equalizador, timer para desligar, compartilhar e controles na tela bloqueada do celular.
+- Grade de programação montada no painel (programa, locutor, horário, dias), com "no ar agora", "a seguir" e abas por dia na página da rádio.
+- "Tocando agora" (artista, música e capa) para Icecast, Shoutcast 2 e AzuraCast, com cache e proteção contra endereços internos.
+- Botão "Peça sua música" pelo WhatsApp.
+
 ## 1.8.0 — dezembro de 2026
 
 **Rádio, TV ao vivo e extras, tudo opcional**

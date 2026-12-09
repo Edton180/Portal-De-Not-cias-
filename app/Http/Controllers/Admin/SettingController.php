@@ -121,6 +121,19 @@ class SettingController extends Controller
             'radio.stream' => ['nullable', 'url', 'max:500'],
             'radio.program' => ['nullable', 'string', 'max:120'],
             'radio.schedule' => ['nullable', 'string', 'max:4000'],
+            'radio.skin' => ['nullable', 'in:'.implode(',', array_keys(LiveMedia::RADIO_SKINS))],
+            'radio.color' => ['nullable', 'regex:/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/'],
+            'radio.slogan' => ['nullable', 'string', 'max:120'],
+            'radio.nowplaying_url' => ['nullable', 'url', 'max:500'],
+            'radio.request_text' => ['nullable', 'string', 'max:160'],
+            'radio.grade' => ['nullable', 'array', 'max:80'],
+            'radio.grade.*.name' => ['nullable', 'string', 'max:80'],
+            'radio.grade.*.host' => ['nullable', 'string', 'max:80'],
+            'radio.grade.*.desc' => ['nullable', 'string', 'max:200'],
+            'radio.grade.*.from' => ['nullable', 'regex:/^\d{1,2}:\d{2}$/'],
+            'radio.grade.*.to' => ['nullable', 'regex:/^\d{1,2}:\d{2}$/'],
+            'radio.grade.*.days' => ['nullable', 'array'],
+            'radio.grade.*.days.*' => ['integer', 'between:0,6'],
             'radio.places' => ['nullable', 'array'],
             'radio.places.*' => ['in:'.implode(',', $radioPlaces)],
             'radio.logo_file' => ['nullable', 'image', 'max:2048'],
@@ -151,6 +164,15 @@ class SettingController extends Controller
         }
         unset($data['radio']['logo_file']);
         $data['radio']['places'] = array_values((array) ($data['radio']['places'] ?? []));
+        // grade montada no painel: só entram linhas com nome, horário e pelo menos um dia
+        $data['radio']['grade'] = array_values(array_filter(array_map(fn ($g) => [
+            'name' => trim((string) ($g['name'] ?? '')),
+            'host' => trim((string) ($g['host'] ?? '')),
+            'desc' => trim((string) ($g['desc'] ?? '')),
+            'from' => (string) ($g['from'] ?? ''),
+            'to' => (string) ($g['to'] ?? ''),
+            'days' => array_values(array_unique(array_map('intval', (array) ($g['days'] ?? [])))),
+        ], (array) ($data['radio']['grade'] ?? [])), fn ($g) => $g['name'] !== '' && $g['from'] !== '' && $g['to'] !== '' && $g['days'] !== []));
         $data['tv']['places'] = array_values((array) ($data['tv']['places'] ?? []));
 
         $out = $this->flatten($data);
@@ -158,6 +180,7 @@ class SettingController extends Controller
         // o interruptor "ativar" só liga se o link foi digitado: sem link, nada aparece
         return $out + [
             'radio.logo' => $logo,
+            'radio.request' => $request->boolean('radio.request'),
             'radio.enabled' => $request->boolean('radio.enabled') && ! empty($data['radio']['stream']),
             'tv.enabled' => $request->boolean('tv.enabled') && ! empty($data['tv']['source']),
             'weather.enabled' => $request->boolean('weather.enabled') && ! empty($data['weather']['url']),

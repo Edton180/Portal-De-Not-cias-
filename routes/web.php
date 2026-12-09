@@ -249,6 +249,7 @@ Route::get('ultimas-noticias', [Site\ListController::class, 'latest'])->name('la
 Route::get('mais-lidas', [Site\ListController::class, 'mostRead'])->name('most-read');
 Route::get('videos', [Site\ListController::class, 'videos'])->name('videos');
 Route::get('radio', [Site\LiveController::class, 'radio'])->name('radio');
+Route::get('radio/agora', [Site\LiveController::class, 'radioNow'])->middleware('throttle:60,1')->name('radio.now');
 Route::get('radio/janela', [Site\LiveController::class, 'radioWindow'])->name('radio.window');
 Route::get('tv-ao-vivo', [Site\LiveController::class, 'tv'])->name('tv');
 Route::get('opiniao', [Site\ListController::class, 'opinion'])->name('opinion');

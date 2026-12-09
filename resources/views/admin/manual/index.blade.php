@@ -418,8 +418,12 @@
 <h3>Rádio online</h3>
 <ul class="help">
     <li><b>Link do stream</b>: digite à mão o endereço do áudio da sua rádio. Use <b>https</b>: navegadores bloqueiam áudio http em site seguro.</li>
-    <li><b>Onde mostrar</b>: marque os lugares (barra do topo, botão flutuante, cabeçalho, rodapé, barra lateral). Também dá para usar a seção "Rádio" na página inicial ou escrever <code>[radio]</code> sozinho em uma linha de uma página ou notícia.</li>
-    <li><b>Programação</b>: uma linha por programa, como <code>Seg-Sex 06:00-09:00 Nome do programa</code>, <code>Sab,Dom 10:00-12:00 Nome</code> ou <code>Todos 20:00-22:00 Nome</code>. O player mostra "no ar agora" e a página /radio lista a grade.</li>
+    <li><b>Estilo do player</b>: Moderno, Vinil (disco girando), Neon, Claro ou Faixa. Mais a <b>cor de destaque</b> e uma <b>frase da rádio</b>. Vale para todos os players do site.</li>
+    <li><b>Tocando agora</b> (opcional): cole o link de status do seu servidor (Icecast <code>status-json.xsl</code>, Shoutcast 2 <code>stats?json=1</code> ou AzuraCast <code>/api/nowplaying/nome</code>). O player passa a mostrar artista, música e capa, e atualiza sozinho. Sem esse link, mostra o programa no ar.</li>
+    <li><b>Grade de programação</b>: monte aqui mesmo, programa por programa (nome, locutor, começa, termina, dias e descrição) com "+ Adicionar programa". O site mostra "no ar agora", "a seguir" e a grade da semana em abas. A caixa de texto avançada (<code>Seg-Sex 06:00-09:00 Nome</code>) continua funcionando junto.</li>
+    <li><b>Onde mostrar</b>: barra do topo, botão flutuante, cabeçalho, rodapé, barra lateral, seção "Rádio" da página inicial, <code>[radio]</code> sozinho em uma linha de uma matéria ou página, página <code>/radio</code> e janela própria.</li>
+    <li><b>Peça sua música</b>: botão que abre o WhatsApp do portal (cadastrado em Dados do site) com o texto que você definir. Sem WhatsApp, não aparece.</li>
+    <li><b>No celular</b>: o player mostra os controles do aparelho (tela bloqueada) com nome e capa. Também há timer para desligar sozinho e botão de compartilhar.</li>
     <li><b>Janela do player</b>: o botão de abrir em janela mantém a rádio tocando enquanto a pessoa navega. Entre páginas, o retorno automático do áudio pode exigir um toque (regra do navegador).</li>
 </ul>
 <h3>TV ao vivo</h3>

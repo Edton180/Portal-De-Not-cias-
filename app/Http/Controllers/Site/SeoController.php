@@ -105,7 +105,7 @@ class SeoController extends Controller
     {
         $icon = setting('site.favicon');
         if ($icon) {
-            return redirect()->away(media_url($icon, 'original'), 302)->header('Cache-Control', 'public, max-age=3600');
+            return redirect()->away(media_url($icon, 'original'), 302)->header('Cache-Control', 'public, max-age=300');
         }
 
         return response()->file(public_path('favicon.svg'), ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'public, max-age=86400']);
