@@ -46,6 +46,14 @@ if (! function_exists('media_url')) {
     }
 }
 
+if (! function_exists('favicon_version')) {
+    /** Código que muda quando o ícone muda OU quando o sistema é atualizado: obriga o navegador a buscar o ícone de novo (ele guarda ícones por muito tempo). */
+    function favicon_version(): string
+    {
+        return substr(md5((string) setting('site.favicon').'|'.config('portal.version')), 0, 8);
+    }
+}
+
 if (! function_exists('theme')) {
     /** Valor do tema ativo (cores, fontes, formato da página inicial...). */
     function theme(?string $key = null, mixed $default = null): mixed

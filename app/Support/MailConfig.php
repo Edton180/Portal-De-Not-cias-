@@ -47,6 +47,16 @@ final class MailConfig
             if ((bool) setting('site.force_https') && ! app()->runningUnitTests()) {
                 URL::forceScheme('https');
             }
+            // CSS, JS, imagens e ícones sempre do MESMO endereço em que a página foi aberta. Sem isso, com o "Endereço do site" (ou
+            // APP_URL) apontando para outro domínio (teste no computador, www, domínio temporário), o navegador carregava
+            // o visual e o favicon do outro site, que pode estar numa versão antiga.
+            if (! app()->runningInConsole() || app()->runningUnitTests()) {
+                $origin = request()->getSchemeAndHttpHost();
+                if ((bool) setting('site.force_https')) {
+                    $origin = preg_replace('#^http://#', 'https://', $origin);
+                }
+                URL::useAssetOrigin($origin);
+            }
 
             $mailer = (string) setting('mail.mailer');
             if ($mailer === 'smtp' && setting('mail.host')) {

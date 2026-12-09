@@ -150,6 +150,12 @@ Precisa de: extensão `zip` do PHP, uns 300 MB livres e permissão de escrita na
 
 Os portais conferem a cada 6 horas (ou na hora, em **Verificar agora**).
 
+## Depois de atualizar: o navegador ainda mostra o visual ou o ícone antigo?
+
+1. Aperte **Ctrl+F5** (ou, no celular, feche a aba e abra de novo). O sistema já muda o endereço do ícone e do CSS a cada versão, mas cada navegador guarda arquivos por conta própria.
+2. Confira que o **Endereço do site** (Configurações › Domínio e e-mail) é o do próprio portal. Desde a 1.9.2 o visual, os scripts e o ícone vêm sempre do endereço aberto no navegador; mesmo assim, o campo errado afeta links de e-mail e do mapa do site.
+3. Se testa no computador (127.0.0.1) com o banco copiado do portal no ar, nada vem mais do portal no ar.
+
 ## Não apareceu atualização?
 
 Confira nesta ordem (em **Atualizações**, o botão **Verificar agora** mostra a mensagem exata do GitHub):

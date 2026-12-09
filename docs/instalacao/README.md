@@ -70,6 +70,7 @@ mudar de servidor:
 |---|---|
 | Página "Falta instalar as bibliotecas" | Envie o pacote `portal-de-noticias.zip` (já com `vendor/`) ou rode `composer install --no-dev`. |
 | Erro 500 logo depois de enviar os arquivos | Dê permissão de escrita a `storage/`, `bootstrap/cache/` e `public/uploads/` (755 ou 775). |
+| Visual antigo, ícone antigo ou site "colado" na borda da tela depois de atualizar | Atualize para a 1.9.2 ou mais nova (o visual e o ícone passam a vir sempre do endereço aberto, não do "Endereço do site"). Depois aperte Ctrl+F5 ou feche e abra a aba. Confira também se o "Endereço do site" (Configurações › Domínio e e-mail) é o domínio real do portal. |
 | Erro 419 (página expirou) no instalador | Abra o site pelo mesmo endereço do campo "Endereço do site" (com ou sem `www`, `http` ou `https`). |
 | Imagens não aparecem | Confira se a pasta `public/uploads` existe e tem permissão de escrita. |
 | E-mails não chegam | Em **Configurações › Domínio e e-mail**, troque "Não enviar (log)" por SMTP e use **Enviar teste**. No Gmail, use uma senha de app. |

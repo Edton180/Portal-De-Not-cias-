@@ -143,7 +143,7 @@ class SeoController extends Controller
             'display' => 'standalone',
             'background_color' => theme('colors.bg'),
             'theme_color' => theme('colors.header_bg'),
-            'icons' => $icon ? [['src' => route('favicon', [], false).'?v='.substr(md5($icon), 0, 8), 'sizes' => '512x512', 'type' => 'image/png']] : [],
+            'icons' => $icon ? [['src' => route('favicon', [], false).'?v='.favicon_version(), 'sizes' => '512x512', 'type' => 'image/png']] : [],
         ], 200, [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 

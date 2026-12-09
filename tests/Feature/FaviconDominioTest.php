@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Role;
 use App\Models\Media;
+use App\Support\MailConfig;
 use App\Support\Settings;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -69,5 +69,18 @@ class FaviconDominioTest extends TestCase
         $this->actingAs($admin)->delete(route('admin.media.destroy', $media))->assertSessionHas('error');
         $this->assertDatabaseHas('media', ['id' => $media->id]);
         $this->assertFileExists($this->file);
+    }
+
+    public function test_css_js_and_images_come_from_the_same_address_as_the_page_even_with_another_site_url(): void
+    {
+        Settings::set(['site.url' => 'https://dominio-antigo.example.com']);
+        URL::forceRootUrl('https://dominio-antigo.example.com');
+        MailConfig::apply();
+        $html = $this->get('/')->getContent();
+        preg_match_all('#(?:href|src)="([^"]*/(?:css|js)/[^"]+)"#', $html, $m);
+        $this->assertNotEmpty($m[1]);
+        foreach ($m[1] as $url) {
+            $this->assertStringNotContainsString('dominio-antigo', $url);
+        }
     }
 }

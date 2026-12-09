@@ -2,6 +2,14 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.2 — dezembro de 2026
+
+**Visual antigo, ícone antigo e site "cortado" mesmo depois de atualizar**
+- Causa principal: CSS, JS e imagens eram carregados do "Endereço do site" (ou APP_URL). Quando esse endereço era de outro domínio (por exemplo, o portal no ar enquanto você testa no computador, ou www / domínio temporário), a página pegava o visual e o ícone da outra instalação, que podia estar numa versão antiga. Agora CSS, JS, imagens e ícones vêm sempre do mesmo endereço em que a página foi aberta.
+- Margem lateral: uma regra do CSS zerava o espaçamento do conteúdo (texto, menu e o link "Painel" encostavam na borda da tela em tablet e computador). Corrigido: 16 px nas laterais (12 px no celular, 10 px em telas muito pequenas), respeitando o entalhe do iPhone.
+- O endereço do ícone agora muda a cada atualização do sistema, para o navegador não segurar o ícone antigo.
+- Testes novos cobrem as duas situações (endereço do site diferente do endereço aberto).
+
 ## 1.9.1 — dezembro de 2026
 
 **Favicon que não aparecia mesmo depois de atualizar e salvar de novo**

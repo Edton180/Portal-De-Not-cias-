@@ -26,7 +26,7 @@ class FaviconEverywhereTest extends TestCase
     {
         $this->seed(DemoSeeder::class);
         Settings::set(['site.favicon' => 'media/novo-icone.png', 'radio.enabled' => true, 'radio.stream' => 'https://exemplo.com/live']);
-        $v = substr(md5('media/novo-icone.png'), 0, 8);
+        $v = favicon_version();
 
         foreach (['/', '/radio', '/radio/janela', '/entrar', '/pagina-que-nao-existe'] as $url) {
             $html = $this->get($url)->getContent();
@@ -37,7 +37,7 @@ class FaviconEverywhereTest extends TestCase
     public function test_error_views_use_the_versioned_favicon(): void
     {
         Settings::set(['site.favicon' => 'media/novo-icone.png']);
-        $v = substr(md5('media/novo-icone.png'), 0, 8);
+        $v = favicon_version();
         foreach (['403', '419', '429', '500', '503'] as $code) {
             $html = view('errors.'.$code, ['exception' => new HttpException((int) $code)])->render();
             $this->assertStringContainsString('?v='.$v, $this->href($html), 'erro '.$code);
