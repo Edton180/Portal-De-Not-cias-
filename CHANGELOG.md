@@ -11,6 +11,10 @@
 - Novo tema "Copa Verde".
 - Atualizador mais robusto (aborta conexão parada, mensagem clara, indicador de progresso) e pacote do GitHub cerca de 30 vezes menor.
 
+## 1.7.4 — dezembro de 2026
+
+- Guia da Hostinger: erro 403 por CDN/permissões, envio lento e banco acima de 256 MB.
+
 ## 1.7.3 — dezembro de 2026
 
 **Instalar na Hostinger direto do GitHub, sem SSH**
