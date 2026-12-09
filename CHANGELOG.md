@@ -2,6 +2,14 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.7.1 — dezembro de 2026
+
+**Créditos antigos e todos os aparelhos**
+- Matérias já importadas: ao atualizar, o "Crédito:/Foto:/Imagem:" dos créditos antigos é tirado automaticamente
+  (só o texto do crédito; o resto da matéria não é tocado).
+- Todos os aparelhos: tela inteira no iPhone com notch, áreas seguras, foco visível para controle remoto de TV,
+  campos sem zoom no iOS, vídeos e tabelas que não estouram a tela, TVs 4K e telas pequenas (360 px).
+
 ## 1.7.0 — dezembro de 2026
 
 **Ícone, busca, crédito das fotos e manutenção**

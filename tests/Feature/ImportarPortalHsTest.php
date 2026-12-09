@@ -68,7 +68,7 @@ class ImportarPortalHsTest extends TestCase
         $this->assertStringContainsString('alt="Publicidade"', $post->body, 'banner próprio da matéria vem junto');
         $this->assertMatchesRegularExpression('#<img src="/uploads/#', $post->body, 'foto do texto sem o domínio de quem importou');
         $this->assertStringNotContainsString('http://localhost', $post->body);
-        $this->assertStringContainsString('data-credito="Foto: Prefeitura"', $post->body);
+        $this->assertStringContainsString('data-credito="Prefeitura"', $post->body);
         $this->assertStringContainsString("aspas 'simples' e barra \\ invertida", $post->body);
         $this->assertStringContainsString('data-embed-url="https://www.youtube.com/watch?v=blnfpEB6TOg"', $post->body);
         $this->assertStringContainsString('data-embed-url="https://www.instagram.com/reel/CbAzG1oAd-Y/"', $post->body);
@@ -169,7 +169,7 @@ class ImportarPortalHsTest extends TestCase
 
         $post = Post::where('legacy_ref', 'portalhs:10')->firstOrFail();
         $this->assertNotNull($post->cover_path, 'foto de capa saiu de dentro do zip');
-        $this->assertStringContainsString('data-credito="Foto: Prefeitura"', $post->body);
+        $this->assertStringContainsString('data-credito="Prefeitura"', $post->body);
         $this->assertSame(2, Ad::count());
         $this->assertSame([], glob(sys_get_temp_dir().'/antigo*') ?: [], 'temporários apagados');
     }

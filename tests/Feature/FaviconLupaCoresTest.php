@@ -13,6 +13,7 @@ namespace Tests\Feature;
 
 use App\Enums\Role;
 use App\Services\ContentRenderer;
+use App\Support\CreditCleaner;
 use App\Support\HtmlSanitizer;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Support\Facades\File;
@@ -76,5 +77,28 @@ class FaviconLupaCoresTest extends TestCase
         $this->assertDirectoryExists($recente);
         $this->assertDatabaseHas('posts', ['id' => $post->id]);
         File::deleteDirectory($recente);
+    }
+
+    public function test_existing_credits_lose_the_generic_labels_and_nothing_else(): void
+    {
+        $this->seed(DemoSeeder::class);
+        $a = $this->makePost(['cover_credit' => 'Crédito: Agência Brasil', 'body' => '<p>Texto Crédito: fica</p><figure data-credito="Imagem: Reprodução"><img src="/uploads/a.jpg" alt=""></figure>']);
+        $b = $this->makePost(['cover_credit' => 'Globo']);
+        $this->assertSame(1, CreditCleaner::run());
+        $a->refresh();
+        $this->assertSame('Agência Brasil', $a->cover_credit);
+        $this->assertStringContainsString('data-credito="Reprodução"', $a->body);
+        $this->assertStringContainsString('Texto Crédito: fica', $a->body);
+        $this->assertSame('Globo', $b->fresh()->cover_credit);
+        $this->assertSame(0, CreditCleaner::run());
+    }
+
+    public function test_viewport_covers_notch_and_tv_focus_rules_exist(): void
+    {
+        $this->seed(DemoSeeder::class);
+        $this->get('/')->assertSee('viewport-fit=cover', false);
+        $css = file_get_contents(public_path('css/site.css'));
+        $this->assertStringContainsString('safe-area-inset-bottom', $css);
+        $this->assertStringContainsString(':focus-visible', $css);
     }
 }

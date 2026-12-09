@@ -22,8 +22,12 @@ Guia passo a passo para quem nunca instalou um site. Leva de 20 a 40 minutos.
 | **C. Terminal (SSH) com `git clone`** | Plano Business ou maior; quer controle total. | Sim |
 
 > A "Git" do hPanel (Avançado › Git) copia o repositório para a pasta que você escolher (padrão
-> `public_html`) usando o login do GitHub, sem chaves SSH. Ela **não roda o Composer**, então a pasta
-> `vendor/` não vem. Por isso o caminho B pede um passo extra por SSH.
+> `public_html`) usando o login do GitHub, sem chaves SSH. **Ela só copia arquivos:** não cria o banco de
+> dados (você cria no passo 2) e a Hostinger não informa que rode o Composer, então a pasta `vendor/` (que o
+> GitHub não guarda) não vem. Por isso o caminho B pede um passo extra por SSH. Depois do primeiro deploy,
+> **cada envio (push) para o branch publica de novo sozinho**: use um branch estável (por exemplo `main`
+> só com versões prontas). Trocar o repositório ligado ao deploy sobrescreve arquivos da pasta de destino;
+> o `.env` e a pasta `public/uploads` não estão no GitHub, então um deploy normal não os apaga.
 
 ## Passos comuns aos três caminhos
 
@@ -45,8 +49,8 @@ data de vencimento e avisa se faltar menos de 14 dias.
 
 ## Caminho A: pacote pronto
 
-1. No GitHub do projeto, abra **Actions › Testes e pacote para instalação** (ou **Releases**) e baixe
-   `portal-de-noticias.zip`.
+1. No GitHub do projeto, abra **Releases** e baixe `portal-de-noticias.zip` da versão mais nova (o pacote
+   também aparece em **Actions**, dentro da execução, como arquivo anexo).
 2. hPanel › **Arquivos › Gerenciador de arquivos** › `public_html` › **Carregar** o ZIP › **Extrair**.
    Ative **mostrar arquivos ocultos** e confira `.htaccess`, `artisan`, `app`, `public`, `vendor`.
 3. Abra `https://seu-dominio`: o instalador aparece. Preencha servidor (✔), nome do portal, banco (passo 2)
@@ -68,13 +72,24 @@ composer install --no-dev --optimize-autoloader
    portal, que não precisa de SSH). Se a atualização trouxer bibliotecas novas, rode o `composer install`
    outra vez.
 
+## O que é automático e o que você faz à mão
+
+| Item | Pacote (A) | Git do hPanel (B) | SSH + `instalar.sh --cpanel` (C) |
+|---|---|---|---|
+| Arquivos no servidor | você envia o ZIP | automático | `git clone` |
+| Pasta `vendor/` | já vem no ZIP | **Composer por SSH** | **Composer por SSH** |
+| Banco de dados | **você cria no hPanel** | **você cria no hPanel** | **você cria no hPanel** (o script só cria banco em cPanel com UAPI) |
+| Permissões, `.htaccess`, `.env` | instalador do navegador | instalador do navegador | script faz |
+| Cron | você cria no hPanel | você cria no hPanel | o script tenta; se não gravar, ele mostra a linha para colar no hPanel |
+| https | hPanel (SSL grátis) | hPanel (SSL grátis) | hPanel (o script avisa que não consegue acionar) |
+
 ## Caminho C: SSH com git clone
 
 ```bash
 cd ~/domains/SEU-DOMINIO
 git clone https://github.com/SEU-USUARIO/SEU-REPOSITORIO.git portal   # repositório privado: use um token do GitHub
 cd portal && composer install --no-dev --optimize-autoloader
-bash instalar.sh --cpanel        # cria permissões, .htaccess e o cron; mostra os dados do banco
+bash instalar.sh --cpanel        # confere o PHP, ajusta permissões e .env; avisa o que ficou para fazer no hPanel
 ```
 
 Depois aponte o domínio para a pasta `portal/public` (hPanel › **Websites › Gerenciar › Avançado**), ou
