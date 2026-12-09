@@ -14,6 +14,10 @@
 - Administração › Sistema: **Limpar caches** agora só apaga cache (nunca matérias, fotos ou banco);
   novo **Limpar arquivos temporários** (envios incompletos +24 h, logs +14 dias, telas compiladas);
   nova conferência do servidor para o envio de backup (Hostinger, cPanel, VPS, computador).
+- Matérias já importadas: ao atualizar, o "Crédito:/Foto:/Imagem:" dos créditos antigos é tirado automaticamente
+  (só o texto do crédito; o resto da matéria não é tocado).
+- Todos os aparelhos: tela inteira no iPhone com notch, áreas seguras, foco visível para controle remoto de TV,
+  campos sem zoom no iOS, vídeos e tabelas que não estouram a tela, TVs 4K e telas pequenas (360 px).
 - Novo guia: instalar na Hostinger (hPanel) direto do GitHub, pelo pacote ou por SSH, com volta se der errado.
 
 ## 1.6.1 — dezembro de 2026

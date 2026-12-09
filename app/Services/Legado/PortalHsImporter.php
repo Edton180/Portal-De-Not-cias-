@@ -20,6 +20,7 @@ use App\Models\Tag;
 use App\Models\User;
 use App\Services\Importer;
 use App\Services\MediaService;
+use App\Support\CreditCleaner;
 use App\Support\Embed;
 use App\Support\HtmlSanitizer;
 use App\Support\Settings;
@@ -719,7 +720,7 @@ class PortalHsImporter
         $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
 
         // só o nome do crédito: tira rótulos genéricos do site antigo ("Crédito:", "Imagem:")
-        $text = trim(preg_replace('/^(cr[eé]ditos?|imagem|imagens)\s*:\s*/iu', '', $text) ?? '');
+        $text = (string) CreditCleaner::text($text);
 
         return $text === '' ? null : Str::limit(Str::ucfirst($text), 150, '');
     }
