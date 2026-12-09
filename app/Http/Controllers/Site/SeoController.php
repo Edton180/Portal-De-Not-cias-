@@ -100,15 +100,36 @@ class SeoController extends Controller
         return response(view('site.seo.feed', ['posts' => $posts, 'category' => $category])->render(), 200, ['Content-Type' => 'application/rss+xml; charset=UTF-8']);
     }
 
-    /** Ícone do site: o que foi enviado em Configurações; se não houver, o padrão. Serve também o /favicon.ico que o navegador pede sozinho. */
+    /**
+     * Ícone do site: o que foi enviado em Configurações; se não houver (ou o arquivo sumiu), o padrão.
+     * Entrega os bytes da imagem direto, sem redirecionar para outro endereço: assim o ícone vem sempre do mesmo
+     * domínio da página que está aberta, mesmo que o "Endereço do site" ou o APP_URL estejam com outro domínio,
+     * com/sem www ou http/https (era isso que fazia a aba mostrar o ícone errado ou nenhum).
+     */
     public function favicon(): \Symfony\Component\HttpFoundation\Response
     {
-        $icon = setting('site.favicon');
-        if ($icon) {
-            return redirect()->away(media_url($icon, 'original'), 302)->header('Cache-Control', 'public, max-age=300');
+        $icon = (string) setting('site.favicon');
+        if ($icon !== '') {
+            if (preg_match('#^https?://#i', $icon)) {
+                return redirect()->away($icon, 302)->header('Cache-Control', 'public, max-age=300');
+            }
+            $file = public_path('uploads/'.ltrim($icon, '/'));
+            if (is_file($file) && ! str_contains($icon, '..')) {
+                $mime = match (strtolower(pathinfo($file, PATHINFO_EXTENSION))) {
+                    'png' => 'image/png',
+                    'jpg', 'jpeg' => 'image/jpeg',
+                    'webp' => 'image/webp',
+                    'gif' => 'image/gif',
+                    'svg' => 'image/svg+xml',
+                    'ico' => 'image/x-icon',
+                    default => 'application/octet-stream',
+                };
+
+                return response()->file($file, ['Content-Type' => $mime, 'Cache-Control' => 'public, max-age=3600']);
+            }
         }
 
-        return response()->file(public_path('favicon.svg'), ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'public, max-age=86400']);
+        return response()->file(public_path('favicon.svg'), ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'public, max-age=300']);
     }
 
     public function manifest(): JsonResponse
@@ -122,7 +143,7 @@ class SeoController extends Controller
             'display' => 'standalone',
             'background_color' => theme('colors.bg'),
             'theme_color' => theme('colors.header_bg'),
-            'icons' => $icon ? [['src' => media_url($icon, 'original'), 'sizes' => '512x512', 'type' => 'image/png']] : [],
+            'icons' => $icon ? [['src' => route('favicon', [], false).'?v='.substr(md5($icon), 0, 8), 'sizes' => '512x512', 'type' => 'image/png']] : [],
         ], 200, [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
