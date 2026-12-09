@@ -7,7 +7,7 @@ Nunca instalou um site? Sem problema: os guias explicam cada clique, e os comand
 | | Guia | Para quem |
 |---|---|---|
 | 1️⃣ | [Antes de começar](antes-de-comecar.md) | Todos: o que você precisa e como baixar o sistema |
-| 🟣 | [Instalar na Hostinger (hPanel / GitHub)](hostinger.md) | Hostinger: pacote pronto, deploy do GitHub ou SSH, com volta se der errado |
+| 🟣 | [Instalar na Hostinger (hPanel / GitHub)](hostinger.md) | Hostinger: pacote pronto, Git do hPanel (branch `hospedagem`) ou SSH, com volta se der errado |
 | 🌐 | [Instalar no cPanel](cpanel.md) | Hospedagem compartilhada (Hostinger, HostGator, KingHost, Locaweb...) |
 | 🖥️ | [Instalar na VPS](vps.md) | Servidor próprio com Ubuntu (Contabo, DigitalOcean, Vultr, Hetzner, AWS...) |
 | 💻 | [Instalar no computador](computador.md) | Testar no Windows, Linux ou macOS (localhost) |
