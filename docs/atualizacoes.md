@@ -35,6 +35,7 @@ mostra um aviso e o super admin recebe um e-mail.
 - arquivos de configuração do servidor alterados pela hospedagem (`.htaccess`, `.user.ini`, `php.ini`,
   `robots.txt`): se foram mudados no seu servidor, ficam como estão e o painel avisa;
 - **suas configurações, notícias, favicon e logo**: ficam no banco de dados, que a atualização só estende (novas tabelas e colunas), nunca apaga. Um teste automático garante isso a cada versão;
+- o **favicon**, os logos e a imagem padrão: nunca são trocados por uma atualização, e a biblioteca de imagens não deixa excluir os que estão em uso;
 - arquivos que você criou (temas próprios, por exemplo): só saem arquivos que vieram na versão anterior e
   não foram mexidos.
 

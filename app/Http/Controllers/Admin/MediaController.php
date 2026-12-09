@@ -87,6 +87,12 @@ class MediaController extends Controller
     public function destroy(Request $request, Media $media, MediaService $service): RedirectResponse
     {
         $this->authorizeOwner($request, $media);
+        // logo, ícone e imagem padrão do portal não podem sumir por engano (o ícone da aba e a marca do site quebrariam)
+        foreach (['site.logo', 'site.logo_footer', 'site.favicon', 'site.marca_foto', 'seo.og_image'] as $key) {
+            if ((string) setting($key) !== '' && ltrim((string) setting($key), '/') === ltrim((string) $media->path, '/')) {
+                return back()->with('error', 'Esta imagem é o logo ou o ícone do portal (em uso em Configurações › Logo e ícone). Troque lá antes de excluir.');
+            }
+        }
         $service->delete($media);
 
         return back()->with('success', 'Imagem excluída.');

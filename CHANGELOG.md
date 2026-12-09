@@ -2,6 +2,14 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.1 — dezembro de 2026
+
+**Favicon que não aparecia mesmo depois de atualizar e salvar de novo**
+- Causa: o ícone da aba era entregue com o endereço completo do "Endereço do site" (ou do APP_URL) e por redirecionamento. Quando o domínio da página era outro (teste local, com ou sem www, http/https, domínio temporário), o navegador buscava o ícone no lugar errado, ou recebia o ícone antigo.
+- Agora o ícone usa endereço relativo (`/favicon.ico`), sempre do mesmo domínio da página, e é entregue direto como imagem, sem redirecionar. Vale para o site, o painel, o login, a janela da rádio, as páginas de erro e o manifesto do app. Se o arquivo do ícone sumir, cai no ícone padrão em vez de quebrar.
+- Proteção: o logo, o ícone e a imagem padrão em uso não podem mais ser excluídos pela biblioteca de imagens.
+- Testes novos garantem que o ícone continua certo mesmo com o endereço do site configurado errado.
+
 ## 1.9.0 — dezembro de 2026
 
 **Rádio própria (AutoDJ): você coloca as músicas**
