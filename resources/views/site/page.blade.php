@@ -5,7 +5,7 @@
 <div class="wrap narrow">
     <article class="post page">
         <h1 class="post-title">{{ $page->title }}</h1>
-        <div class="post-body richtext">{!! \App\Support\HtmlSanitizer::clean($page->body) !!}</div>
+        <div class="post-body richtext">{!! \App\Support\LiveMedia::shortcodes(\App\Support\HtmlSanitizer::clean($page->body)) !!}</div>
     </article>
 </div>
 @endsection

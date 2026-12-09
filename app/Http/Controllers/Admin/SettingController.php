@@ -17,6 +17,7 @@ use App\Models\ActivityLog;
 use App\Models\Page;
 use App\Services\MediaService;
 use App\Support\CreditTag;
+use App\Support\LiveMedia;
 use App\Support\Settings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -33,6 +34,8 @@ class SettingController extends Controller
         'marca' => 'Logo e ícone',
         'dominio' => 'Domínio e e-mail',
         'redes' => 'Redes sociais',
+        'aovivo' => 'Rádio, TV e extras',
+        'botoes' => 'Botões e menus',
         'contato' => 'Formulário de contato',
         'seo' => 'SEO e Google',
         'anuncios' => 'Anúncios',
@@ -67,6 +70,8 @@ class SettingController extends Controller
                 'site.cnpj' => ['nullable', 'string', 'max:30'],
             ]),
             'redes' => $this->socialValues($request, $media),
+            'aovivo' => $this->liveValues($request, $media),
+            'botoes' => $this->buttonValues($request),
             'seo' => $request->validate([
                 'seo.description' => ['nullable', 'string', 'max:300'],
                 'seo.keywords' => ['nullable', 'string', 'max:300'],
@@ -104,6 +109,72 @@ class SettingController extends Controller
         ActivityLog::record('settings', 'Alterou as configurações: '.self::TABS[$tab]);
 
         return back()->with('success', 'Configurações salvas.');
+    }
+
+    /** Rádio online, TV ao vivo, clima, podcast e botão flutuante: nada aparece até o link ser digitado. */
+    private function liveValues(Request $request, MediaService $media): array
+    {
+        $radioPlaces = array_keys(LiveMedia::RADIO_PLACES);
+        $tvPlaces = array_keys(LiveMedia::TV_PLACES);
+        $data = $request->validate([
+            'radio.name' => ['nullable', 'string', 'max:80'],
+            'radio.stream' => ['nullable', 'url', 'max:500'],
+            'radio.program' => ['nullable', 'string', 'max:120'],
+            'radio.schedule' => ['nullable', 'string', 'max:4000'],
+            'radio.places' => ['nullable', 'array'],
+            'radio.places.*' => ['in:'.implode(',', $radioPlaces)],
+            'radio.logo_file' => ['nullable', 'image', 'max:2048'],
+            'tv.name' => ['nullable', 'string', 'max:80'],
+            'tv.source' => ['nullable', 'string', 'max:2000'],
+            'tv.schedule' => ['nullable', 'string', 'max:4000'],
+            'tv.places' => ['nullable', 'array'],
+            'tv.places.*' => ['in:'.implode(',', $tvPlaces)],
+            'weather.city' => ['nullable', 'string', 'max:80'],
+            'weather.url' => ['nullable', 'url', 'max:500'],
+            'podcast.title' => ['nullable', 'string', 'max:80'],
+            'podcast.spotify' => ['nullable', 'url', 'max:500'],
+            'podcast.apple' => ['nullable', 'url', 'max:500'],
+            'podcast.youtube' => ['nullable', 'url', 'max:500'],
+            'podcast.other_url' => ['nullable', 'url', 'max:500'],
+            'podcast.other_label' => ['nullable', 'string', 'max:30'],
+            'float.whatsapp_text' => ['nullable', 'string', 'max:200'],
+            'float.side' => ['required', 'in:left,right'],
+            'float.notifications_url' => ['nullable', 'url', 'max:500'],
+        ]);
+
+        $logo = setting('radio.logo');
+        if ($request->boolean('remove_radio_logo')) {
+            $logo = null;
+        }
+        if ($request->hasFile('radio.logo_file')) {
+            $logo = $media->store($request->file('radio.logo_file'), $request->user(), 'radio', null, 'marca')->path;
+        }
+        unset($data['radio']['logo_file']);
+        $data['radio']['places'] = array_values((array) ($data['radio']['places'] ?? []));
+        $data['tv']['places'] = array_values((array) ($data['tv']['places'] ?? []));
+
+        $out = $this->flatten($data);
+
+        // o interruptor "ativar" só liga se o link foi digitado: sem link, nada aparece
+        return $out + [
+            'radio.logo' => $logo,
+            'radio.enabled' => $request->boolean('radio.enabled') && ! empty($data['radio']['stream']),
+            'tv.enabled' => $request->boolean('tv.enabled') && ! empty($data['tv']['source']),
+            'weather.enabled' => $request->boolean('weather.enabled') && ! empty($data['weather']['url']),
+            'podcast.enabled' => $request->boolean('podcast.enabled'),
+            'float.whatsapp' => $request->boolean('float.whatsapp'),
+        ];
+    }
+
+    /** Liga e desliga partes do site (data, busca, "Entrar", links do rodapé). */
+    private function buttonValues(Request $request): array
+    {
+        return [
+            'ui.show_date' => $request->boolean('ui.show_date'),
+            'ui.show_login' => $request->boolean('ui.show_login'),
+            'ui.show_search' => $request->boolean('ui.show_search'),
+            'ui.footer_extra' => $request->boolean('ui.footer_extra'),
+        ];
     }
 
     /** Domínio do site e servidor de e-mail (Gmail, Google Workspace, Outlook, SMTP da hospedagem). */
@@ -224,7 +295,15 @@ class SettingController extends Controller
             $extra[] = ['name' => mb_substr((string) $row['name'], 0, 40), 'url' => (string) $row['url'], 'icon' => $icon];
         }
 
-        return $out + ['social.icons' => $icons, 'social.extra' => $extra];
+        $counts = [];
+        foreach ($nets as $k) {
+            $c = trim((string) $request->input("counts.$k", ''));
+            if ($c !== '') {
+                $counts[$k] = mb_substr($c, 0, 14);
+            }
+        }
+
+        return $out + ['social.icons' => $icons, 'social.extra' => $extra, 'social.counts' => $counts];
     }
 
     public const SOCIALS = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'x' => 'X (Twitter)', 'youtube' => 'YouTube', 'tiktok' => 'TikTok', 'telegram' => 'Telegram', 'whatsapp_channel' => 'Canal do WhatsApp', 'linkedin' => 'LinkedIn', 'threads' => 'Threads', 'kwai' => 'Kwai'];

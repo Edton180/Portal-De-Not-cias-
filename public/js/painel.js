@@ -50,6 +50,20 @@
     b.addEventListener('click', function (e) { if (!window.confirm(b.getAttribute('data-confirm-click'))) e.preventDefault(); });
   });
 
+  // Operações demoradas (baixar atualização, instalar...): trava o botão e mostra o tempo, para não parecer travado
+  $$('form[data-busy]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      if (e.defaultPrevented) return;
+      var btn = form.querySelector('button[type="submit"], button:not([type])');
+      if (!btn || btn.disabled) return;
+      var label = btn.textContent, msg = form.getAttribute('data-busy') || 'Trabalhando...', t0 = Date.now();
+      var tick = function () { var s = Math.floor((Date.now() - t0) / 1000); btn.textContent = msg + ' ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
+      setTimeout(function () { btn.disabled = true; tick(); setInterval(tick, 1000); }, 0);
+      var note = document.createElement('p'); note.className = 'help'; note.textContent = 'Não feche esta página. Se passar de 3 minutos, a conexão com o GitHub pode estar parada: a tela mostrará o motivo.';
+      form.appendChild(note);
+    });
+  });
+
   // Selecionar todos (ações em lote)
   $$('[data-check-all]').forEach(function (all) {
     all.addEventListener('change', function () { $$('[data-check-item]').forEach(function (c) { c.checked = all.checked; }); });

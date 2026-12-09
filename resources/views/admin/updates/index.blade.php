@@ -48,7 +48,7 @@
             <li>Se algo der errado, tudo volta a como estava automaticamente.</li>
             <li>Nunca são tocados: <code>.env</code>, fotos e vídeos (<code>public/uploads</code>), backups e registros (<code>storage</code>).</li>
         </ul>
-        <form method="post" action="{{ route('admin.updates.apply') }}" class="row" style="align-items:flex-end" data-confirm="Instalar a versão {{ $plan['version'] }} agora?">
+        <form method="post" action="{{ route('admin.updates.apply') }}" class="row" style="align-items:flex-end" data-busy="Instalando..." data-confirm="Instalar a versão {{ $plan['version'] }} agora?">
             @csrf
             <input type="hidden" name="dir" value="{{ $plan['dir'] }}">
             <div class="field"><label>Confirme com a sua senha</label><input type="password" name="password" required autocomplete="current-password"></div>
@@ -60,7 +60,7 @@
         <h2>Nova versão {{ $check['latest'] }} disponível</h2>
         @if ($check['source'] === 'branch')<p class="help">Vem direto do código da branch <b>{{ $check['branch'] }}</b> no GitHub. As bibliotecas do servidor (pasta vendor) são mantidas; se a versão nova trocar bibliotecas, o sistema avisa e pede o pacote pronto da release.</p>@endif
         @if ($check['notes'])<div class="logline" style="font-family:inherit;font-size:13.5px;white-space:pre-wrap;max-height:320px;overflow:auto;margin-top:10px">{{ $check['notes'] }}</div>@endif
-        <form method="post" action="{{ route('admin.updates.prepare') }}" style="margin-top:12px">@csrf<button class="btn" @disabled(! $zip)>Baixar e conferir o que muda</button></form>
+        <form method="post" action="{{ route('admin.updates.prepare') }}" style="margin-top:12px" data-busy="Baixando e conferindo...">@csrf<button class="btn" @disabled(! $zip)>Baixar e conferir o que muda</button></form>
         <p class="help">Nada é alterado neste passo: o pacote é baixado, conferido e a lista do que muda aparece antes de você confirmar.</p>
     </div>
 @endif

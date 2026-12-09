@@ -15,7 +15,7 @@
     <div class="field" data-show-when="type:featured"><label>Colunas</label><select name="options[columns]">@foreach ([2, 3, 4] as $n)<option value="{{ $n }}" @selected((int) $s?->option('columns', 3) === $n)>{{ $n }}</option>@endforeach</select></div>
     <div class="field" data-show-when="type:ad"><label>Posição de anúncio</label><select name="options[position]">@foreach (config('ads.positions') as $k => $p)@if (str_starts_with($k, 'home_') || in_array($k, ['list_inside', 'footer_top'], true))<option value="{{ $k }}" @selected($s?->option('position') === $k)>{{ $p['label'] }}</option>@endif @endforeach</select><small>Cadastre os banners em Anúncios. O carrossel passa todos sozinho.</small></div>
     <div class="field" data-show-when="type:tag"><label>Cor do bloco</label><div class="color-row" data-color><input type="color" value="{{ $s?->option('color', '#0b57d0') ?? '#0b57d0' }}"><input type="text" name="options[color]" value="{{ $s?->option('color') }}"></div></div>
-    <div class="field" data-show-when="type:tips"><label>Texto da chamada</label><input type="text" name="options[text]" value="{{ $s?->option('text') }}" maxlength="300"></div>
+    <div class="field" data-show-when="type:tips,whatsapp,podcast,notifications"><label>Texto da chamada</label><input type="text" name="options[text]" value="{{ $s?->option('text') }}" maxlength="300"></div>
 </div>
 <div class="field" data-show-when="type:html"><label>Conteúdo</label><textarea name="options[html]" rows="4">{{ $s?->option('html') }}</textarea><small>HTML simples: parágrafos, links, listas e imagens.</small></div>
 <label class="check"><input type="checkbox" name="options[hide_title]" value="1" @checked($s?->option('hide_title'))> Esconder o título da seção</label>

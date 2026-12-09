@@ -48,6 +48,7 @@
     <li><a href="#home">Página inicial</a></li>
     <li><a href="#menus">Menus e abas</a></li>
     <li><a href="#temas">Temas e cores</a></li>
+    <li><a href="#aovivo">Rádio, TV ao vivo, clima, podcast e botões</a></li>
     <li><a href="#anuncios">Anúncios</a></li>
     <li><a href="#posicoes">Posições e carrossel</a></li>
     <li><a href="#relatorio">Relatório de anúncios</a></li>
@@ -410,6 +411,30 @@
     <li><b>Restaurar original</b>: volta o tema às cores e opções de fábrica.</li>
     <li><b>Salvar personalização</b>: guarda as mudanças.</li>
 </ul>
+
+<h2 id="aovivo">Rádio, TV ao vivo, clima, podcast e botões</h2>
+<p class="tela">Tela: Configurações › Rádio, TV e extras, e Configurações › Botões e menus. Quem vê: quem gerencia configurações.</p>
+<p><b>Regra de ouro:</b> tudo aqui é opcional e <b>só aparece no site se você preencher</b>. Rádio sem link do stream, TV sem link, clima sem endereço, rede social sem link: nada disso aparece em menu, topo, rodapé ou página inicial. Para esconder de novo, desligue a chave ou apague o link.</p>
+<h3>Rádio online</h3>
+<ul class="help">
+    <li><b>Link do stream</b>: digite à mão o endereço do áudio da sua rádio. Use <b>https</b>: navegadores bloqueiam áudio http em site seguro.</li>
+    <li><b>Onde mostrar</b>: marque os lugares (barra do topo, botão flutuante, cabeçalho, rodapé, barra lateral). Também dá para usar a seção "Rádio" na página inicial ou escrever <code>[radio]</code> sozinho em uma linha de uma página ou notícia.</li>
+    <li><b>Programação</b>: uma linha por programa, como <code>Seg-Sex 06:00-09:00 Nome do programa</code>, <code>Sab,Dom 10:00-12:00 Nome</code> ou <code>Todos 20:00-22:00 Nome</code>. O player mostra "no ar agora" e a página /radio lista a grade.</li>
+    <li><b>Janela do player</b>: o botão de abrir em janela mantém a rádio tocando enquanto a pessoa navega. Entre páginas, o retorno automático do áudio pode exigir um toque (regra do navegador).</li>
+</ul>
+<h3>TV ao vivo</h3>
+<p>Cole o link do YouTube (vídeo ou live), um link .m3u8 ou o código de incorporação (iframe) de outro serviço. Só endereços https são aceitos. Aparece em /tv-ao-vivo, nos lugares marcados e com <code>[tv]</code>.</p>
+<h3>Clima, podcast e botões</h3>
+<ul class="help">
+    <li><b>Clima</b>: digite o link do site de previsão que você prefere (ex.: forecast7.com). O site mostra um atalho para ele.</li>
+    <li><b>Podcast</b>: links do Spotify, Apple, YouTube ou outro; só os preenchidos aparecem.</li>
+    <li><b>Botão flutuante</b> de WhatsApp, rádio e TV, com lado esquerdo ou direito.</li>
+    <li><b>Seguidores</b>: em Redes sociais, o número digitado aparece junto ao ícone (opcional).</li>
+    <li><b>Botões e menus</b>: liga e desliga data, busca, entrar e extras do rodapé.</li>
+    <li><b>Blocos da página inicial</b>: em Página inicial há os blocos Rádio, TV, Clima, Redes, "Você que manda" (WhatsApp), Podcast e Avisos.</li>
+</ul>
+<p>O tema <b>Copa Verde</b> (verde e lima, formato revista) foi criado para combinar com esses recursos.</p>
+<p><b>Atualizações:</b> se "Baixar e conferir" demorar, o sistema agora desiste sozinho se a conexão com o GitHub parar e mostra o motivo. Nesse caso confira internet, antivírus ou firewall, ou use "Enviar pacote do computador".</p>
 
 <h2 id="anuncios">Anúncios</h2>
 <p class="tela">Tela: Publicidade › Anúncios. Quem vê: quem gerencia anúncios (Comercial ou Administrador).</p>

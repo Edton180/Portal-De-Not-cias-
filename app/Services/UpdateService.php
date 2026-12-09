@@ -242,10 +242,13 @@ final class UpdateService
         // codeload.github.com não conta na cota da API; a API (zipball) fica de reserva
         $refPath = implode('/', array_map('rawurlencode', explode('/', $branch)));
         $res = null;
+        $conexao = null;
         foreach (['https://codeload.github.com/'.$this->repository().'/zip/refs/heads/'.$refPath, $this->api('/zipball/'.rawurlencode($branch))] as $url) {
             try {
-                $res = $this->github(600, false)->sink($file)->get($url);
-            } catch (ConnectionException) {
+                $res = $this->github(300, false)->sink($file)->get($url);
+            } catch (ConnectionException $e) {
+                $conexao = $e->getMessage();
+
                 continue;
             }
             if ($res->successful() && is_file($file) && filesize($file) >= 1024) {
@@ -254,7 +257,10 @@ final class UpdateService
         }
         if (! $res || ! $res->successful() || ! is_file($file) || filesize($file) < 1024) {
             @unlink($file);
-            throw new RuntimeException('Não foi possível baixar o código da branch '.$branch.' (erro '.($res?->status() ?? 'sem resposta').').');
+            if (! $res) {
+                throw new RuntimeException('A conexão com o GitHub falhou ou ficou parada ('.Str::limit((string) ($conexao ?? 'sem resposta'), 160).'). Confira a internet, o antivírus/firewall e tente de novo; se persistir, baixe o pacote da página de versões e envie em "Enviar pacote do computador".');
+            }
+            throw new RuntimeException('Não foi possível baixar o código da branch '.$branch.' (erro '.$res->status().').');
         }
 
         return $file;
@@ -710,6 +716,19 @@ final class UpdateService
             'X-GitHub-Api-Version' => $api ? '2022-11-28' : null,
             'User-Agent' => 'PortalDeNoticias-Atualizador/'.$this->currentVersion(),
         ]));
+
+        // Aborta se a conexão ficar parada (em vez de esperar minutos "carregando") e prefere IPv4,
+        // que evita travas em redes e computadores com IPv6 mal configurado.
+        $curl = [];
+        if (defined('CURLOPT_LOW_SPEED_LIMIT') && defined('CURLOPT_LOW_SPEED_TIME')) {
+            $curl[CURLOPT_LOW_SPEED_LIMIT] = 1024;
+            $curl[CURLOPT_LOW_SPEED_TIME] = 30;
+        }
+        $opcoes = ['force_ip_resolve' => 'v4'];
+        if ($curl !== []) {
+            $opcoes['curl'] = $curl;
+        }
+        $req = $req->withOptions($opcoes);
 
         return ($t = $this->token()) ? $req->withToken($t) : $req;
     }
