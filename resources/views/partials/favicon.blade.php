@@ -2,7 +2,7 @@
      Usado em TODAS as páginas (site, painel, login, janela da rádio e páginas de erro); se o banco estiver fora do ar, cai no endereço simples. --}}
 @php
     try {
-        $favHref = route('favicon', [], false).'?v='.substr(md5((string) setting('site.favicon')), 0, 8);
+        $favHref = route('favicon', [], false).'?v='.favicon_version();
     } catch (\Throwable) {
         $favHref = '/favicon.ico';
     }
