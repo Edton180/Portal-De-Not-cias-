@@ -1,3 +1,11 @@
-{{-- Ícone da aba: sempre o mesmo endereço (/favicon.ico), que entrega o ícone escolhido em Configurações. O ?v= força o navegador a trocar o antigo. --}}
-<link rel="icon" href="{{ route('favicon') }}?v={{ substr(md5((string) setting('site.favicon')), 0, 8) }}">
-<link rel="apple-touch-icon" href="{{ route('favicon') }}?v={{ substr(md5((string) setting('site.favicon')), 0, 8) }}">
+{{-- Ícone da aba: sempre o mesmo endereço (/favicon.ico), que entrega o ícone escolhido em Configurações. O ?v= força o navegador a trocar o antigo.
+     Usado em TODAS as páginas (site, painel, login, janela da rádio e páginas de erro); se o banco estiver fora do ar, cai no endereço simples. --}}
+@php
+    try {
+        $favHref = route('favicon').'?v='.substr(md5((string) setting('site.favicon')), 0, 8);
+    } catch (\Throwable) {
+        $favHref = '/favicon.ico';
+    }
+@endphp
+<link rel="icon" href="{{ $favHref }}">
+<link rel="apple-touch-icon" href="{{ $favHref }}">

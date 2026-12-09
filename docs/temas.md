@@ -19,6 +19,9 @@ Em **Painel › Temas e cores**, clique em **Ativar**. O site muda na hora.
 | **Essencial** | Minimalista, foco no texto | Compacto | Logo centralizado |
 | **Tribuna** | Azul-marinho e dourado; política e economia | Jornal | Logo centralizado |
 
+| **Carajás** | Tema regional de cores quentes | Revista | Logo à esquerda |
+| **Copa Verde** | Verde e lima, formato revista; combina com rádio, TV, clima e podcast | Revista | Logo à esquerda |
+
 ![Temas](screenshots/painel/13-temas.png)
 
 ## Personalizar

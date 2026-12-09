@@ -34,7 +34,17 @@
       lupa.setAttribute('aria-expanded', abrir ? 'true' : 'false');
       if (abrir) { var campo = $('input', painelBusca); if (campo) { campo.focus(); campo.select(); } }
     };
-    lupa.addEventListener('click', function () { abrirBusca(painelBusca.hidden); });
+    lupa.addEventListener('click', function (e) {
+      var campoTopo = $('.hsearch-input');
+      // computador/tablet: o campo está visível; sem texto, a lupa só leva o cursor para ele
+      if (campoTopo && campoTopo.offsetParent !== null) {
+        if (!campoTopo.value.trim()) { e.preventDefault(); campoTopo.focus(); }
+        return;
+      }
+      // celular: a lupa abre o campo de busca em tela cheia
+      e.preventDefault();
+      abrirBusca(painelBusca.hidden);
+    });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !painelBusca.hidden) { abrirBusca(false); lupa.focus(); } });
   }
 
@@ -227,20 +237,49 @@
       });
       document.documentElement.classList.toggle('radio-on', state === 'playing');
     };
+    var auto = radios[0].getAttribute('data-mode') === 'autodj';
+    var nowUrl = radios[0].getAttribute('data-now-url');
+    var curTrack = null;
+    var bind = function (a) {
+      a.addEventListener('playing', function () { setState('playing', ''); });
+      a.addEventListener('waiting', function () { setState('loading', 'Carregando...'); });
+      a.addEventListener('pause', function () { if (a === audio && !(auto && a.ended)) setState('idle', ''); });
+      a.addEventListener('error', function () { if (a !== audio) return; setState('error', 'Não foi possível tocar agora. Toque para tentar de novo.'); try { sessionStorage.removeItem(KEY); } catch (e) {} });
+      if (auto) a.addEventListener('ended', function () { if (a === audio) syncAuto(); });
+    };
     var make = function () {
       if (audio) return audio;
       audio = new Audio();
       audio.preload = 'none';
-      audio.src = radios[0].getAttribute('data-stream');
-      audio.addEventListener('playing', function () { setState('playing', ''); });
-      audio.addEventListener('waiting', function () { setState('loading', 'Carregando...'); });
-      audio.addEventListener('pause', function () { setState('idle', ''); });
-      audio.addEventListener('error', function () { setState('error', 'Não foi possível tocar agora. Toque para tentar de novo.'); try { sessionStorage.removeItem(KEY); } catch (e) {} });
+      if (!auto) audio.src = radios[0].getAttribute('data-stream');
+      bind(audio);
       return audio;
     };
-    var play = function () {
+    // Rádio própria (AutoDJ): pergunta ao portal qual faixa está no ar e em que segundo, e toca daquele ponto
+    var startTrack = function (t) {
       var a = make();
+      curTrack = t.id;
+      var go = function () { try { if (t.offset > 0 && isFinite(a.duration) && t.offset < a.duration - 1) a.currentTime = t.offset; } catch (e) {} };
+      a.addEventListener('loadedmetadata', go, { once: true });
+      a.src = t.url;
+      var p = a.play();
+      if (p && p.catch) p.catch(function (e) {
+        if (e && e.name === 'NotAllowedError') setState('idle', 'Toque em ouvir para começar.');
+        else setState('error', 'Não foi possível tocar agora. Toque para tentar de novo.');
+      });
+    };
+    var syncAuto = function () {
+      if (!window.fetch) return;
+      fetch(nowUrl, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d) applyNow(d);
+        if (d && d.track) startTrack(d.track); else setState('error', 'A rádio está sem músicas no momento.');
+      }).catch(function () { setState('error', 'Sem conexão. Toque para tentar de novo.'); });
+    };
+    var play = function () {
       setState('loading', 'Carregando...');
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+      if (auto) { make(); syncAuto(); return; }
+      var a = make();
       var p = a.play();
       if (p && p.catch) p.catch(function (e) {
         if (e && e.name === 'NotAllowedError') setState('idle', 'Toque em ouvir para começar.');
@@ -252,7 +291,7 @@
       if (!audio) return;
       audio.pause();
       // para de baixar o áudio ao vivo, para não gastar internet à toa
-      audio.removeAttribute('src'); audio.load(); audio = null;
+      audio.removeAttribute('src'); audio.load(); audio = null; curTrack = null;
       try { sessionStorage.removeItem(KEY); } catch (e) {}
       setState('idle', '');
     };
@@ -275,9 +314,81 @@
         if (w) { stop(); w.focus(); } else { window.location.href = pop.href; }
       });
     });
+    // "Tocando agora": consulta o portal a cada 20 s (só com a aba aberta) e atualiza todos os players
+    var applyNow = function (d) {
+      if (!d) return;
+      var song = d.song ? ((d.song.artist ? d.song.artist + ' — ' : '') + d.song.title) : (d.program || '');
+      radios.forEach(function (r) {
+        var n = $('[data-radio-now]', r); if (n && song) n.textContent = song;
+        var p = $('[data-radio-program]', r);
+        if (p) { p.textContent = ''; if (d.program) { p.appendChild(document.createTextNode('No ar: ')); var b = document.createElement('b'); b.textContent = d.program; p.appendChild(b); if (d.host) p.appendChild(document.createTextNode(' com ' + d.host)); } }
+        var nx = $('[data-radio-next]', r); if (nx) nx.textContent = d.next ? 'A seguir: ' + d.next.name + ' · ' + d.next.when : '';
+        var art = $('[data-radio-art]', r);
+        if (art) {
+          var fb = art.getAttribute('data-fallback');
+          var src = d.song && d.song.art ? d.song.art : fb;
+          if (src) { art.src = src; art.hidden = false; } else { art.hidden = true; }
+        }
+      });
+      if ('mediaSession' in navigator && window.MediaMetadata) {
+        var first = radios[0], logo = first.getAttribute('data-logo');
+        var art2 = d.song && d.song.art ? d.song.art : logo;
+        navigator.mediaSession.metadata = new window.MediaMetadata({
+          title: d.song ? d.song.title : (d.program || first.getAttribute('data-name')),
+          artist: d.song && d.song.artist ? d.song.artist : first.getAttribute('data-name'),
+          album: first.getAttribute('data-name'),
+          artwork: art2 ? [{ src: art2 }] : []
+        });
+      }
+    };
+    var pollNow = function () {
+      if (!nowUrl || document.hidden || !window.fetch) return;
+      fetch(nowUrl, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        applyNow(d);
+        // programa novo com outra lista de músicas: troca a faixa na hora
+        if (auto && d && d.track && audio && !audio.paused && curTrack !== null && d.track.id !== curTrack) startTrack(d.track);
+      }).catch(function () {});
+    };
+    pollNow();
+    setInterval(pollNow, 20000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) pollNow(); });
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('play', function () { play(); });
+      navigator.mediaSession.setActionHandler('pause', function () { stop(); });
+    }
+    // Timer para desligar sozinha
+    var sleepTimer = null;
+    $$('[data-radio-sleep]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        clearTimeout(sleepTimer);
+        var min = parseInt(sel.value, 10) || 0;
+        radios.forEach(function (r) { var o = $('[data-radio-sleep]', r); if (o && o !== sel) o.value = sel.value; });
+        if (min > 0) sleepTimer = setTimeout(function () { stop(); sel.value = '0'; }, min * 60000);
+      });
+    });
+    // Compartilhar
+    $$('[data-radio-share]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var data = { title: b.getAttribute('data-title'), url: b.getAttribute('data-url') };
+        if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+        if (navigator.clipboard) { navigator.clipboard.writeText(data.url).then(function () { var t = b.textContent; b.textContent = 'Link copiado!'; setTimeout(function () { b.textContent = t; }, 2000); }); }
+        else window.prompt('Copie o link da rádio:', data.url);
+      });
+    });
     // se o leitor estava ouvindo na página anterior, tenta continuar (o navegador pode exigir um toque)
     try { if (sessionStorage.getItem(KEY) === '1') play(); } catch (e) {}
   }
+
+  // Grade de programação: abas por dia da semana
+  $$('[data-grade]').forEach(function (g) {
+    var tabs = $$('[data-grade-tab]', g), days = $$('[data-grade-day]', g);
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (o) { o.setAttribute('aria-selected', o === t ? 'true' : 'false'); });
+        days.forEach(function (d) { d.hidden = d.getAttribute('data-grade-day') !== t.getAttribute('data-grade-tab'); });
+      });
+    });
+  });
 
   // TV ao vivo em HLS (.m3u8): Safari toca direto; os demais carregam a biblioteca hls.js só quando preciso
   $$('video[data-hls]').forEach(function (v) {

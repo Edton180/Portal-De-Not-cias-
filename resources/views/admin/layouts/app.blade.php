@@ -28,6 +28,9 @@
             ['admin.menus.index', 'Menus e abas', 'menu', $can('menus.manage'), 0],
             ['admin.themes.index', 'Temas e cores', 'brush', $can('themes.manage'), 0],
         ]],
+        ['Rádio', null, [
+            ['admin.radio.index', 'Rádio e músicas', 'radio', $can('radio.manage'), 0],
+        ]],
         ['Publicidade', null, [
             ['admin.ads.index', 'Anúncios', 'megaphone', $can('ads.manage'), 0],
             ['admin.ads.positions', 'Posições e carrossel', 'grid', $can('ads.manage'), 0],

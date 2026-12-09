@@ -120,6 +120,7 @@ enum Role: string
             'newsletter.manage' => 'Newsletter',
             'messages.manage' => 'Contatos e sugestões de pauta',
             'ads.manage' => 'Anúncios e anunciantes',
+            'radio.manage' => 'Rádio: músicas, listas e programação',
             'themes.manage' => 'Temas e aparência',
             'settings.manage' => 'Configurações',
             'users.manage' => 'Usuários',

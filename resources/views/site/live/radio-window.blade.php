@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
+    @include('partials.favicon')
     <title>{{ setting('radio.name') ?: 'Rádio ao vivo' }}</title>
     <style>{!! \App\Support\Theme::cssVariables() !!}</style>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ config('portal.version') }}">

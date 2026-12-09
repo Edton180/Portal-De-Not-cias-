@@ -37,7 +37,11 @@ final class LiveMedia
 
     public static function radioOn(): bool
     {
-        return (bool) setting('radio.enabled') && self::safeUrl((string) setting('radio.stream')) !== null;
+        if (! (bool) setting('radio.enabled')) {
+            return false;
+        }
+
+        return AutoDj::isOn() ? AutoDj::available() : self::safeUrl((string) setting('radio.stream')) !== null;
     }
 
     public static function radioAt(string $place): bool
@@ -94,10 +98,137 @@ final class LiveMedia
         return self::safeUrl((string) setting('radio.stream'));
     }
 
+    /** Estilos do player (cada um tem cores, formato e capa próprios). */
+    public const RADIO_SKINS = [
+        'moderno' => 'Moderno (capa grande e botão redondo)',
+        'vinil' => 'Vinil (disco girando)',
+        'neon' => 'Neon (escuro com equalizador colorido)',
+        'claro' => 'Claro e limpo (minimalista)',
+        'faixa' => 'Faixa (horizontal, bom para o topo)',
+    ];
+
+    public static function radioSkin(): string
+    {
+        $skin = (string) setting('radio.skin', 'moderno');
+
+        return array_key_exists($skin, self::RADIO_SKINS) ? $skin : 'moderno';
+    }
+
+    /** Cor de destaque do player (só aceita #rgb ou #rrggbb). */
+    public static function radioColor(): ?string
+    {
+        $c = trim((string) setting('radio.color'));
+
+        return preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $c) === 1 ? $c : null;
+    }
+
+    /**
+     * Grade da rádio: a lista montada no painel (programa, locutor, horário, dias) mais as linhas de texto antigas.
+     *
+     * @return list<array{days: list<int>, from: int, to: int, name: string, label: string, host: string, desc: string}>
+     */
+    public static function radioRows(): array
+    {
+        $rows = [];
+        foreach ((array) setting('radio.grade', []) as $g) {
+            if (! is_array($g) || trim((string) ($g['name'] ?? '')) === '') {
+                continue;
+            }
+            $days = array_values(array_unique(array_filter(array_map('intval', (array) ($g['days'] ?? [])), fn ($d) => $d >= 0 && $d <= 6)));
+            if (! preg_match('/^(\d{1,2}):(\d{2})$/', (string) ($g['from'] ?? ''), $a) || ! preg_match('/^(\d{1,2}):(\d{2})$/', (string) ($g['to'] ?? ''), $b)) {
+                continue;
+            }
+            $from = (int) $a[1] * 60 + (int) $a[2];
+            $to = (int) $b[1] * 60 + (int) $b[2];
+            if ($days === [] || $from > 1439 || $to > 1440) {
+                continue;
+            }
+            $rows[] = ['days' => $days, 'from' => $from, 'to' => $to, 'name' => trim((string) $g['name']), 'label' => self::daysLabel($days), 'host' => trim((string) ($g['host'] ?? '')), 'desc' => trim((string) ($g['desc'] ?? '')), 'playlist' => ((int) ($g['playlist'] ?? 0)) ?: null];
+        }
+        foreach (self::parseSchedule((string) setting('radio.schedule')) as $r) {
+            $rows[] = $r + ['host' => '', 'desc' => '', 'playlist' => null];
+        }
+
+        return $rows;
+    }
+
+    /** @param list<int> $days */
+    public static function daysLabel(array $days): string
+    {
+        $names = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        sort($days);
+        if (count($days) === 7) {
+            return 'Todos os dias';
+        }
+        if ($days === [1, 2, 3, 4, 5]) {
+            return 'Seg a Sex';
+        }
+
+        return implode(', ', array_map(fn ($d) => $names[$d], $days));
+    }
+
+    /** Programa no ar agora (linha completa) ou null. */
+    public static function radioOnAir(): ?array
+    {
+        return self::rowNow(self::radioRows());
+    }
+
+    /** Próximo programa (nas próximas 48 h): nome, locutor e quando começa. */
+    public static function radioNext(): ?array
+    {
+        $now = now();
+        $minute = $now->hour * 60 + $now->minute;
+        $best = null;
+        foreach (self::radioRows() as $row) {
+            foreach ([0, 1, 2] as $offset) {
+                $dow = ($now->dayOfWeek + $offset) % 7;
+                if (! in_array($dow, $row['days'], true)) {
+                    continue;
+                }
+                $start = $offset * 1440 + $row['from'];
+                if ($start <= $minute) {
+                    continue;
+                }
+                if ($best === null || $start < $best['start']) {
+                    $when = ($offset === 0 ? 'Hoje' : ($offset === 1 ? 'Amanhã' : 'Depois')).' às '.sprintf('%02d:%02d', intdiv($row['from'], 60), $row['from'] % 60);
+                    $best = ['start' => $start, 'name' => $row['name'], 'host' => $row['host'], 'when' => $when];
+                }
+                break;
+            }
+        }
+
+        return $best;
+    }
+
+    /** Grade da semana para a página da rádio: dia (0-6) => programas por horário. */
+    public static function radioWeek(): array
+    {
+        $week = [];
+        foreach (self::radioRows() as $row) {
+            foreach ($row['days'] as $d) {
+                $week[$d][] = $row;
+            }
+        }
+        foreach ($week as &$list) {
+            usort($list, fn ($a, $b) => $a['from'] <=> $b['from']);
+        }
+        unset($list);
+        ksort($week);
+
+        return $week;
+    }
+
+    public static function fmtMinute(int $m): string
+    {
+        return sprintf('%02d:%02d', intdiv($m, 60) % 24, $m % 60);
+    }
+
     /** Programa no ar agora: pela programação por horário; se não houver, o texto digitado. */
     public static function radioNow(): ?string
     {
-        return self::nowIn((string) setting('radio.schedule')) ?? (setting('radio.program') ?: null);
+        $row = self::radioOnAir();
+
+        return $row['name'] ?? (setting('radio.program') ?: null);
     }
 
     public static function tvNow(): ?string
@@ -132,14 +263,20 @@ final class LiveMedia
 
     private static function nowIn(string $text): ?string
     {
+        return self::rowNow(self::parseSchedule($text))['name'] ?? null;
+    }
+
+    /** @param list<array<string, mixed>> $rows */
+    private static function rowNow(array $rows): ?array
+    {
         $now = now();
         $minute = $now->hour * 60 + $now->minute;
-        foreach (self::parseSchedule($text) as $row) {
+        foreach ($rows as $row) {
             $inDay = in_array($now->dayOfWeek, $row['days'], true);
             // programa que passa da meia-noite (ex.: 22:00-02:00)
             $inTime = $row['to'] > $row['from'] ? ($minute >= $row['from'] && $minute < $row['to']) : ($minute >= $row['from'] || $minute < $row['to']);
             if ($inDay && $inTime) {
-                return $row['name'];
+                return $row;
             }
         }
 

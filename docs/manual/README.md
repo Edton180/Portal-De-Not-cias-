@@ -5,6 +5,8 @@
 
 Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
 
+> **Rádio, TV, clima, podcast e botões:** veja o guia [Rádio e TV ao vivo](../radio-tv-ao-vivo.md), incluindo a **rádio própria (AutoDJ)**, em que você envia as músicas e o portal as toca sozinho.
+
 Este manual percorre a barra lateral do painel, item por item, na ordem em que aparece. Cada item tem uma
 captura de tela, para que serve, como usar e quem vê. Cada pessoa só vê os itens que o perfil dela permite
 (veja [Usuários e acessos](#usuários-e-acessos)).

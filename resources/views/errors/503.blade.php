@@ -1,2 +1,2 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><link rel="icon" href="/favicon.ico"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="20"><title>Voltamos em instantes</title>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">@include('partials.favicon')<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="20"><title>Voltamos em instantes</title>
 <body style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:14vh auto;padding:0 16px;line-height:1.55;color:#1f2937;text-align:center"><h1 style="font-size:26px">Voltamos em instantes</h1><p>O portal está sendo atualizado. A página vai recarregar sozinha em alguns segundos.</p></body></html>

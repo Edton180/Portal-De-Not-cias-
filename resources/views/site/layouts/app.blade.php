@@ -108,7 +108,12 @@
         <div class="header-ad">@ad('header_side')</div>
         @if (\App\Support\LiveMedia::tvAt('header'))<a class="header-live header-tv" href="{{ route('tv') }}">@include('site.partials.icon', ['n' => 'tv', 'size' => 18])<span>TV ao vivo</span></a>@endif
         @if (\App\Support\LiveMedia::radioAt('header'))<a class="header-live header-radio" href="{{ route('radio') }}">@include('site.partials.icon', ['n' => 'radio', 'size' => 18])<span>Ouça ao vivo</span></a>@endif
-        @if (setting('ui.show_search', true))<button class="search-toggle" type="button" aria-label="Buscar notícias" aria-expanded="false" aria-controls="busca-topo" data-search-toggle>@include('site.partials.icon', ['n' => 'search'])</button>@endif
+        @if (setting('ui.show_search', true))
+        <form class="hsearch" action="{{ route('search') }}" method="get" role="search">
+            <input class="hsearch-input" type="search" name="q" placeholder="Buscar notícias" aria-label="Buscar notícias" maxlength="120" autocomplete="off" value="{{ request('q') }}">
+            <button class="search-toggle" type="submit" aria-label="Buscar notícias" aria-expanded="false" aria-controls="busca-topo" data-search-toggle>@include('site.partials.icon', ['n' => 'search'])</button>
+        </form>
+        @endif
     </div>
     @if (setting('ui.show_search', true))
     <div class="search-panel" id="busca-topo" data-search-panel hidden>
