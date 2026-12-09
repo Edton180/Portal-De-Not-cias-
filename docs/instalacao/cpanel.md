@@ -102,7 +102,7 @@ admin. O endereço `/install` deixa de funcionar.
 cd /home/CONTA/public_html && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Se o `php` do cron for antigo, use o caminho completo, por exemplo `/opt/cpanel/ea-php83/root/usr/bin/php`.
+Na **Hostinger (hPanel)** o campo do comando não aceita `>>` nem `2>&1`: veja o [guia da Hostinger](hostinger.md#cron-fila-newsletter-backup-automático-estatísticas). Se o `php` do cron for antigo, use o caminho completo, por exemplo `/opt/cpanel/ea-php83/root/usr/bin/php`.
 
 ## Passo 7: e-mail e teste
 

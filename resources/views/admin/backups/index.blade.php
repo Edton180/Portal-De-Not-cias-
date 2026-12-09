@@ -4,7 +4,7 @@
 @section('content')
 @php($M = \App\Support\ServerMonitor::class)
 @if (! $available)
-    <div class="alert err"><strong>A extensão zip do PHP não está ativa.</strong> Ative-a no painel da hospedagem (cPanel › Selecionar versão do PHP › Extensões › zip) ou instale o pacote <code>php-zip</code> no servidor.</div>
+    <div class="alert err"><strong>A extensão zip do PHP não está ativa.</strong> Ative-a no painel da hospedagem (cPanel › Selecionar versão do PHP › Extensões › zip; Hostinger: Configuração do PHP › Extensões › zip) ou instale o pacote <code>php-zip</code> no servidor.</div>
 @endif
 @if (! $cron || $cron->lt(now()->subMinutes(5)))
     <div class="alert warn">O agendador (cron) não está rodando: o backup automático só funciona com ele. Veja a linha para cadastrar em <a href="{{ route('admin.system.index') }}">Sistema</a>.</div>

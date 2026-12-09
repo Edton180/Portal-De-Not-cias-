@@ -18,7 +18,8 @@
         <p class="help">Deixa o site mais rápido em produção.</p>
         <h2 style="margin-top:18px">Cron</h2>
         <p class="help">Uma linha no agendador do servidor faz a fila (newsletter), limpeza do "Urgente" e estatísticas funcionarem:</p>
-        <pre style="background:var(--bg);padding:10px;border-radius:8px;white-space:pre-wrap;font-size:12px">* * * * * cd {{ base_path() }} && php artisan schedule:run >> /dev/null 2>&1</pre>
+        <pre style="background:var(--bg);padding:10px;border-radius:8px;white-space:pre-wrap;font-size:12px">{{ $cron['linha'] }}</pre>
+        @if ($cron['nota'])<p class="help">{{ $cron['nota'] }}</p>@endif
     </div>
 </div>
 <div class="card" style="margin-top:16px">

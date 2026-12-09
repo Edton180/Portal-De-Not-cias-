@@ -235,7 +235,9 @@ Onde fica: painel do portal › menu **Conteúdo › Importar matérias**, quadr
 
 ### 4.2 Pelo terminal (SSH), mais rápido e sem limite de tempo
 
-hPanel › **Avançado › Acesso SSH** (ou o terminal do navegador). Rode `php -v` e confirme PHP 8.3 ou mais novo.
+hPanel › **Avançado › Acesso SSH** (ou o terminal do navegador). Na Hostinger a porta do SSH é a **65002**
+(`ssh -p 65002 u123456789@IP`). Rode `php -v` e confirme PHP 8.3 ou mais novo; se aparecer versão menor, use
+`export PATH="/opt/alt/php83/usr/bin:$PATH"` e rode de novo. O SSH não existe em todos os planos.
 
 ```bash
 cd ~/domains/portalhs.com/public_html/novo
@@ -333,8 +335,11 @@ junto), dentro de `domains/portalhs.com/`:
 hPanel › **Avançado › Cron Jobs** › crie um cron **a cada minuto** (ele roda os agendamentos, backup automático
 e newsletter):
 
+O campo de comando do hPanel **não aceita `>>`, `&&` nem `2>&1`**. Use o caminho completo do PHP e só o comando
+(a tela **Administração › Sistema** mostra a linha pronta):
+
 ```
-cd /home/USUARIO/domains/portalhs.com/public_html && php artisan schedule:run >> /dev/null 2>&1
+/opt/alt/php83/usr/bin/php /home/USUARIO/domains/portalhs.com/public_html/artisan schedule:run
 ```
 
 ### 6.6 Teste de cinco minutos

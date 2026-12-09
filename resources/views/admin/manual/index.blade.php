@@ -730,7 +730,7 @@
 </ul>
 
 <h2 id="automatico">O que roda sozinho</h2>
-<p>O servidor precisa de uma tarefa agendada (cron) que roda o comando <code>php artisan schedule:run</code> a cada minuto. Sem ela, nada automático acontece. A tela <b>Sistema</b> mostra a linha exata.</p>
+<p>O servidor precisa de uma tarefa agendada (cron) que roda o comando <code>php artisan schedule:run</code> a cada minuto. Sem ela, nada automático acontece. A tela <b>Sistema</b> mostra a linha exata para o seu servidor (na Hostinger, sem os símbolos <code>&gt;&gt;</code> e <code>2&gt;&amp;1</code>, que o hPanel não aceita).</p>
 <table class="t">
 <tr><td>Fontes automáticas</td><td>A cada 5 minutos, busca as fontes cujo intervalo já passou.</td></tr>
 <tr><td>Backup automático</td><td>De hora em hora, cria o backup conforme a configuração.</td></tr>

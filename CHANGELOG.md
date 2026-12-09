@@ -2,6 +2,16 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.7.2 — dezembro de 2026
+
+**Conferido com a documentação oficial da Hostinger (hPanel)**
+- Cron: o hPanel não aceita `>>`, `&&` nem `2>&1` no comando. A tela **Sistema** agora mostra a linha certa para
+  a Hostinger (PHP 8.3 com caminho completo, só o comando).
+- O portal reconhece a Hostinger (hPanel): Monitoramento e certificado mostram que o SSL grátis é renovado pela
+  própria Hostinger, e a tela Sistema lista as funções do PHP que a hospedagem desligou.
+- Guia da Hostinger: SSH na porta 65002, `composer2`, PHP do terminal diferente do do site, limites reais do
+  plano, phpMyAdmin (256 MB), limite de arquivos (inodes) na importação, backups por abas (site, arquivos ou banco).
+
 ## 1.7.1 — dezembro de 2026
 
 **Créditos antigos e todos os aparelhos**

@@ -54,10 +54,12 @@ final class ServerMonitor
         $cpanel = @is_dir('/usr/local/cpanel')
             || (preg_match('#^(/home\d*/[^/]+)/#', base_path(), $mm) === 1 && @is_dir($mm[1].'/public_html'));
         $docker = is_file('/.dockerenv');
+        $hostinger = preg_match('#^/home\d*/u\d+/domains/#', str_replace('\\', '/', base_path())) === 1;
 
         $type = match (true) {
             $local => 'Computador local (localhost)',
             PHP_OS_FAMILY === 'Windows' => 'Servidor Windows',
+            $hostinger => 'Hospedagem Hostinger (hPanel)',
             $cpanel => 'Hospedagem compartilhada (cPanel)',
             $docker => 'Contêiner Docker',
             default => 'Servidor VPS / dedicado',

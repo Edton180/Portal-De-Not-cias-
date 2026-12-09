@@ -19,6 +19,7 @@ use Throwable;
  * Certificado de segurança (https) do site: lê o certificado que o servidor está entregando, mostra
  * emissor e vencimento, e diz como a renovação automática funciona em cada tipo de instalação:
  *  - VPS (instalar.sh): Let's Encrypt renovado pelo certbot (agendador + cron), Nginx recarregado sozinho;
+ *  - Hostinger (hPanel): SSL grátis (Let's Encrypt) renovado pela própria Hostinger;
  *  - hospedagem cPanel: AutoSSL da própria hospedagem renova sozinho;
  *  - Cloudflare/outros: o certificado é da Cloudflare ou do provedor, que renova sozinho.
  */
@@ -103,6 +104,7 @@ final class SslCertificate
 
         return match (true) {
             self::vpsRenewal() => ['renewal' => 'Automática na VPS: Let\'s Encrypt renovado pelo certbot duas vezes por dia (só quando faltam 30 dias), com o Nginx recarregado sozinho.', 'auto' => true],
+            str_contains($env, 'hPanel') => ['renewal' => 'Automática pela Hostinger (certificado grátis Let\'s Encrypt, renovado sozinho). Se o cadeado sumir, abra hPanel › Segurança › SSL e clique em Instalar; ligue também "Forçar HTTPS".', 'auto' => true],
             str_contains($env, 'cPanel') => ['renewal' => 'Automática pela hospedagem (AutoSSL do cPanel). Se vencer, abra SSL/TLS Status no cPanel e clique em Run AutoSSL.', 'auto' => true],
             str_contains($env, 'local') => ['renewal' => 'Não se aplica no computador local.', 'auto' => false],
             default => ['renewal' => 'Não encontrei a renovação automática do instalador neste servidor. Na VPS rode: sudo bash instalar.sh --ssl (emite o certificado e liga a renovação). Se o site usa Cloudflare, ela renova sozinha.', 'auto' => false],
