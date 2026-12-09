@@ -68,6 +68,8 @@ arquivos grandes do site antigo.
    pastas `app`, `public`, `vendor` (ative **Configurações › Mostrar arquivos ocultos** para ver o `.htaccess`).
 4. Apague o ZIP.
 
+> **Hostinger (hPanel):** a pasta raiz do site não pode ser trocada; instale direto em `public_html` e use o `.htaccess` da raiz ([guia da Hostinger](hostinger.md)).
+
 **O ideal** é o domínio apontar para a pasta `public/` (em **Domínios**, edite a "Raiz do documento" para
 `public_html/public`). Se a hospedagem não deixar, tudo bem: o `.htaccess` da raiz encaminha o site para
 `public/` e bloqueia o acesso ao resto (`.env`, `storage`, `vendor`).

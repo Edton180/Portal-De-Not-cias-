@@ -3,6 +3,8 @@
 # Roda os testes a cada mudança e gera o pacote pronto para instalação (com a pasta vendor/).
 # - Push na main: testes + pacote para baixar na aba Actions (artefato portal-de-noticias).
 # - Tag vX.Y.Z: testes + release com o portal-de-noticias.zip anexado.
+# - Push na main também atualiza o branch "hospedagem": o mesmo pacote, com vendor/, pronto para o Git do hPanel
+#   da Hostinger (que só copia arquivos e não roda o Composer).
 name: Testes e pacote para instalação
 
 on:
@@ -59,3 +61,30 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" portal-de-noticias.zip --title "Portal de Notícias $GITHUB_REF_NAME" --notes "Pacote pronto para instalação e para a atualização pelo painel (Administração › Atualizações). Veja docs/instalacao e docs/atualizacoes.md."
           fi
+
+  ramo-hospedagem:
+    needs: testes
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+      - run: bash docs/ferramentas/empacotar.sh portal-de-noticias.zip
+      - name: Publica o branch hospedagem (pacote com vendor/)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf /tmp/hosp && mkdir /tmp/hosp && unzip -q portal-de-noticias.zip -d /tmp/hosp
+          cd /tmp/hosp
+          VERSAO="$(grep -oP "'version' => '\K[^']+" config/portal.php || echo '?')"
+          git init -q -b hospedagem
+          git config core.autocrlf false
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git add -A -f
+          git commit -q -m "Pacote pronto (com vendor/) da versão ${VERSAO} - ${GITHUB_SHA}"
+          git push -q --force origin hospedagem

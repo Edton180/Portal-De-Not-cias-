@@ -2,6 +2,14 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.7.3 — dezembro de 2026
+
+**Instalar na Hostinger direto do GitHub, sem SSH**
+- Novo branch `hospedagem`, gerado sozinho a cada versão: é o pacote completo (com `vendor/`). O Git do hPanel só
+  copia arquivos e não roda Composer, então é este branch que ele deve puxar.
+- Guia da Hostinger conferido com a ajuda oficial: pasta raiz fixa em `public_html`, auto-deploy desligado depois
+  de instalar, migração, logs de erro, erros 508/429 e limites do plano.
+
 ## 1.7.2 — dezembro de 2026
 
 **Conferido com a documentação oficial da Hostinger (hPanel)**
