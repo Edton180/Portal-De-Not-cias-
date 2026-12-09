@@ -16,7 +16,7 @@
 <html lang="pt-BR" class="{{ \App\Support\Theme::isDark() ? 'is-dark' : '' }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ $fullTitle }}</title>
     <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($description), 300) }}">
     @if (setting('seo.keywords'))<meta name="keywords" content="{{ setting('seo.keywords') }}">@endif
