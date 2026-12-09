@@ -137,7 +137,7 @@ class Post extends Model
 
     public function summary(int $limit = 180): string
     {
-        $text = $this->excerpt ?: $this->subtitle ?: strip_tags((string) $this->body);
+        $text = $this->excerpt ?: $this->subtitle ?: preg_replace('/\[(?:radio|tv)\]/i', '', strip_tags((string) $this->body));
 
         return Str::limit(trim(html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8')), $limit);
     }

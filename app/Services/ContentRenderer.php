@@ -14,6 +14,7 @@ namespace App\Services;
 use App\Models\Post;
 use App\Support\CreditTag;
 use App\Support\Embed;
+use App\Support\LiveMedia;
 use DOMDocument;
 use DOMElement;
 
@@ -146,7 +147,7 @@ final class ContentRenderer
             $out = str_replace($marker, $content, $out);
         }
 
-        return $out;
+        return LiveMedia::shortcodes($out);
     }
 
     private function insertAfter(DOMDocument $doc, DOMElement $node, string $marker): void

@@ -2,6 +2,15 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.8.0 — dezembro de 2026
+
+**Rádio, TV ao vivo e extras, tudo opcional**
+- Rádio online com player em vários lugares (topo, flutuante, cabeçalho, rodapé, lateral, página inicial, `[radio]`, janela própria) e programação com "no ar agora".
+- TV ao vivo (YouTube, .m3u8 ou iframe https), clima por link, podcast, botão flutuante de WhatsApp, contagem de seguidores e blocos novos da página inicial.
+- Nada aparece sem estar configurado; nova aba "Botões e menus" para ligar e desligar elementos.
+- Novo tema "Copa Verde".
+- Atualizador mais robusto (aborta conexão parada, mensagem clara, indicador de progresso) e pacote do GitHub cerca de 30 vezes menor.
+
 ## 1.7.4 — dezembro de 2026
 
 - Guia da Hostinger: erro 403 por CDN/permissões, envio lento e banco acima de 256 MB.

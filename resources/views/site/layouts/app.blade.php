@@ -66,11 +66,14 @@
 <body class="theme-{{ $t['key'] }} layout-{{ $t['layout'] }} header-{{ $t['header'] }} @yield('body_class')">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
+@if (\App\Support\LiveMedia::radioAt('topbar'))<div class="radio-topbar">@include('site.partials.radio-player', ['variant' => 'bar'])</div>@endif
+
 @ad('header_top')
 
 <div class="topbar">
     <div class="wrap topbar-in">
-        <span class="topbar-date">{{ ucfirst(date_long_br()) }}</span>
+        @if (setting('ui.show_date', true))<span class="topbar-date">{{ ucfirst(date_long_br()) }}</span>@endif
+        @if (\App\Support\LiveMedia::weatherOn())<a class="topbar-weather" href="{{ \App\Support\LiveMedia::safeUrl((string) setting('weather.url')) }}" target="_blank" rel="noopener">@include('site.partials.icon', ['n' => 'cloud', 'size' => 16]) {{ setting('weather.city') ?: 'Clima' }}</a>@endif
         <nav class="topbar-links" aria-label="Links rápidos">
             @foreach ($feed->menu('top') as $item)
                 <a href="{{ $item->href }}" @if ($item->new_tab) target="_blank" rel="noopener" @endif>{{ $item->label }}</a>
@@ -78,7 +81,11 @@
             @if (setting('tips.enabled', true))<a href="{{ route('tips.create') }}">Envie sua notícia</a>@endif
         </nav>
         <div class="topbar-social">@include('site.partials.social', ['size' => 16])</div>
-        @auth<a class="topbar-login" href="{{ route('admin.dashboard') }}">Painel</a>@else<a class="topbar-login" href="{{ route('login') }}">Entrar</a>@endauth
+        @if (auth()->check())
+            <a class="topbar-login" href="{{ route('admin.dashboard') }}">Painel</a>
+        @elseif (setting('ui.show_login', true))
+            <a class="topbar-login" href="{{ route('login') }}">Entrar</a>
+        @endif
     </div>
 </div>
 
@@ -99,14 +106,18 @@
         </a>
         @if ($t['header'] === 'central')<span class="header-tagline">{{ setting('site.tagline') }}</span>@endif
         <div class="header-ad">@ad('header_side')</div>
-        <button class="search-toggle" type="button" aria-label="Buscar notícias" aria-expanded="false" aria-controls="busca-topo" data-search-toggle>@include('site.partials.icon', ['n' => 'search'])</button>
+        @if (\App\Support\LiveMedia::tvAt('header'))<a class="header-live header-tv" href="{{ route('tv') }}">@include('site.partials.icon', ['n' => 'tv', 'size' => 18])<span>TV ao vivo</span></a>@endif
+        @if (\App\Support\LiveMedia::radioAt('header'))<a class="header-live header-radio" href="{{ route('radio') }}">@include('site.partials.icon', ['n' => 'radio', 'size' => 18])<span>Ouça ao vivo</span></a>@endif
+        @if (setting('ui.show_search', true))<button class="search-toggle" type="button" aria-label="Buscar notícias" aria-expanded="false" aria-controls="busca-topo" data-search-toggle>@include('site.partials.icon', ['n' => 'search'])</button>@endif
     </div>
+    @if (setting('ui.show_search', true))
     <div class="search-panel" id="busca-topo" data-search-panel hidden>
         <form class="wrap search-panel-in" action="{{ route('search') }}" method="get" role="search">
             <input type="search" name="q" placeholder="O que você procura?" aria-label="Buscar notícias" value="{{ request('q') }}" maxlength="120" autocomplete="off">
             <button type="submit">Buscar</button>
         </form>
     </div>
+    @endif
     <nav class="mainnav" aria-label="Editorias" data-menu>
         <div class="wrap mainnav-in">
             <a class="mainnav-home" href="{{ route('home') }}">Início</a>
@@ -148,13 +159,17 @@
             @endif
             <p>{{ setting('site.tagline') }}</p>
             <div class="footer-social">@include('site.partials.social', ['size' => 20])</div>
+            @if (\App\Support\LiveMedia::radioAt('footer'))@include('site.partials.radio-player', ['variant' => 'mini'])@endif
+            @if (\App\Support\LiveMedia::tvAt('footer'))<a class="footer-live" href="{{ route('tv') }}">@include('site.partials.icon', ['n' => 'tv', 'size' => 18]) {{ setting('tv.name') ?: 'TV ao vivo' }}</a>@endif
         </div>
+        @if ($feed->menu('header')->isNotEmpty())
         <div>
             <h3>Editorias</h3>
             <ul>
                 @foreach ($feed->menu('header')->take(12) as $item)<li><a href="{{ $item->href }}">{{ $item->label }}</a></li>@endforeach
             </ul>
         </div>
+        @endif
         <div>
             <h3>Institucional</h3>
             <ul>
@@ -167,11 +182,15 @@
             <h3>Interatividade</h3>
             <ul>
                 @if (setting('tips.enabled', true))<li><a href="{{ route('tips.create') }}">Envie sua notícia</a></li>@endif
+                @if (\App\Support\LiveMedia::radioOn())<li><a href="{{ route('radio') }}">Rádio ao vivo</a></li>@endif
+                @if (\App\Support\LiveMedia::tvOn())<li><a href="{{ route('tv') }}">TV ao vivo</a></li>@endif
+                @if (setting('ui.footer_extra', true))
                 <li><a href="{{ route('latest') }}">Últimas notícias</a></li>
                 <li><a href="{{ route('most-read') }}">Mais lidas</a></li>
                 <li><a href="{{ route('videos') }}">Vídeos</a></li>
                 <li><a href="{{ route('feed') }}">RSS</a></li>
-                <li><a href="#" data-cookie-settings>Preferências de cookies</a></li>
+                @endif
+                @if ($consentNeeded)<li><a href="#" data-cookie-settings>Preferências de cookies</a></li>@endif
             </ul>
             @if (setting('newsletter.enabled', true))
                 @include('site.partials.newsletter-form', ['compact' => true])
@@ -189,6 +208,8 @@
         <p class="credit">Desenvolvido por <a href="{{ config('portal.author.url') }}" target="_blank" rel="noopener">{{ config('portal.author.name') }}</a></p>
     </div>
 </footer>
+
+@if (! $isPreview)@include('site.partials.floating')@endif
 
 <div class="mobile-sticky" data-mobile-sticky>
     @ad('mobile_sticky')

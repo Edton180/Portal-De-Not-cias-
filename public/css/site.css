@@ -560,3 +560,110 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media (orientation:landscape) and (max-height:480px){.site-header{position:static}.mobile-sticky{position:static}}
 @media (min-width:2200px) and (hover:none),(min-width:3000px){html{font-size:135%}.wrap{max-width:1900px}a:focus-visible,button:focus-visible{outline-width:5px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ===== 1.8 Rádio online, TV ao vivo, clima, podcast, botões flutuantes ===== */
+.radio{display:flex;align-items:center;gap:12px;background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius);padding:10px 14px;color:var(--c-text);min-height:56px}
+.radio-live{display:inline-flex;align-items:center;gap:6px;background:#e5121b;color:#fff;font-weight:800;font-size:11px;letter-spacing:.06em;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.radio-live i{width:7px;height:7px;border-radius:50%;background:#fff;display:inline-block}
+.radio[data-state=playing] .radio-live i{animation:radio-pulse 1.2s infinite}
+@keyframes radio-pulse{50%{opacity:.25}}
+.radio-btn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--c-primary);color:#fff;display:grid;place-items:center;cursor:pointer;position:relative}
+.radio-btn:hover{background:var(--c-primary-dark)}
+.radio-ico{display:grid;place-items:center}
+.radio-ico-pause{display:none}
+.radio[data-state=playing] .radio-ico-play,.radio[data-state=loading] .radio-ico-play{display:none}
+.radio[data-state=playing] .radio-ico-pause,.radio[data-state=loading] .radio-ico-pause{display:grid}
+.radio[data-state=loading] .radio-btn{opacity:.7}
+.radio-info{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.radio-logo{height:36px;width:auto;border-radius:6px}
+.radio-text{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.radio-text strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radio-text small{color:var(--c-muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radio-status{font-size:12px;color:var(--c-muted);max-width:220px}
+.radio[data-state=error] .radio-status{color:#c4170c}
+.radio-vol input{width:90px;accent-color:var(--c-primary)}
+.radio-pop{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--c-muted)}
+.radio-pop:hover{background:var(--c-border);color:var(--c-text)}
+.radio-topbar{background:#1b1b1b;position:sticky;top:0;z-index:90}
+.radio-topbar .radio{background:transparent;border:0;border-radius:0;color:#fff;max-width:1200px;margin:0 auto;padding:6px 16px;min-height:52px}
+.radio-topbar .radio-text small{color:#cfcfcf}
+.radio-topbar .radio-btn{background:#fff;color:#1b1b1b;width:38px;height:38px}
+.radio-topbar .radio-pop{color:#ddd}
+.radio-mini{padding:6px 10px;margin-top:10px;min-height:0}
+.radio-mini .radio-live{display:none}
+.radio-mini .radio-btn{width:34px;height:34px}
+.radio-mini .radio-status{display:none}
+.radio-block{margin:12px 0}
+.radio-window{background:var(--c-bg);padding:14px}
+.radio-window .radio{margin:0}
+.radio-window-help{font-size:12.5px;color:var(--c-muted);margin:10px 2px 0}
+
+/* botões flutuantes */
+.floaters{position:fixed;bottom:18px;z-index:120;display:flex;flex-direction:column;gap:12px;align-items:flex-end}
+.floaters-right{right:16px}.floaters-left{left:16px;align-items:flex-start}
+.float-btn,.radio-fab{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;border:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28);position:relative}
+.float-wa{background:#25d366}.float-tv{background:#2b2b2b}
+.radio-float{position:relative;display:block;background:none;border:0;padding:0;min-height:0}
+.radio-fab{background:var(--c-primary)}
+.radio-fab-dot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#e5121b;border:2px solid #fff;display:none}
+.radio-float[data-state=playing] .radio-fab-dot{display:block;animation:radio-pulse 1.2s infinite}
+.radio-panel{position:absolute;bottom:66px;right:0;width:min(340px,calc(100vw - 32px));background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius);box-shadow:0 12px 36px rgba(0,0,0,.3);padding:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.floaters-left .radio-panel{right:auto;left:0}
+.radio-panel[hidden]{display:none}
+body:has(.mobile-sticky .ad) .floaters{bottom:86px}
+body:has(.cookie-bar:not([hidden])) .floaters{bottom:96px}
+@media (max-width:520px){.radio-vol{display:none}.radio-status{max-width:none;flex-basis:100%}.radio-text strong{font-size:14px}}
+
+/* TV ao vivo */
+.tv-frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:var(--radius);overflow:hidden;margin:12px 0}
+.tv-frame iframe,.tv-frame video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.live-page .page-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px}
+.now-on{font-size:14px;color:var(--c-muted);font-weight:600}
+.schedule{width:100%;border-collapse:collapse;margin:8px 0 24px}
+.schedule th,.schedule td{padding:10px 12px;border-bottom:1px solid var(--c-border);text-align:left;font-size:15px}
+.schedule th{width:110px;color:var(--c-muted);font-weight:700}
+.schedule .on-air{background:color-mix(in srgb,var(--c-primary) 10%,transparent);font-weight:700}
+.badge-air{background:#e5121b;color:#fff;border-radius:999px;font-size:11px;padding:2px 8px;margin-left:6px;text-transform:uppercase}
+.header-live{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:var(--radius);font-weight:700;font-size:13px;background:#e5121b;color:#fff;white-space:nowrap}
+.header-live:hover{filter:brightness(.92)}
+.header-radio{background:var(--c-primary)}
+@media (max-width:640px){.header-live span{display:none}.header-live{padding:9px}}
+.topbar-weather{display:inline-flex;align-items:center;gap:5px;font-size:13px}
+.footer-live{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-weight:700}
+
+/* blocos da página inicial */
+.weather-card,.wa-banner,.notify-card{display:flex;align-items:center;gap:16px;border-radius:var(--radius);padding:16px 20px;border:1px solid var(--c-border);background:var(--c-surface);color:var(--c-text)}
+.weather-card span,.wa-banner span,.notify-card span{display:flex;flex-direction:column;flex:1;min-width:0}
+.weather-card small,.wa-banner small,.notify-card small{color:var(--c-muted);font-size:14px}
+.weather-card:hover,.notify-card:hover{border-color:var(--c-primary)}
+.wa-banner{background:linear-gradient(120deg,#0b7a55,#25d366);color:#fff;border:0}
+.wa-banner small{color:#e7fff3}.wa-banner em{font-style:normal;font-weight:800;font-size:20px;white-space:nowrap}
+.notify-card em{font-style:normal;background:var(--c-primary);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;white-space:nowrap}
+.social-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.social-count{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 10px;border-radius:var(--radius);color:#fff;text-align:center}
+.social-count strong{font-size:26px;line-height:1.1}.social-count small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+.social-count.social-facebook{background:#1877f2}.social-count.social-instagram{background:#c13584}.social-count.social-youtube{background:#d62d20}
+.social-count.social-tiktok{background:#111}.social-count.social-x{background:#14171a}.social-count.social-telegram{background:#2a9fd6}
+.social-count.social-whatsapp_channel{background:#1fa855}.social-count.social-linkedin{background:#0a66c2}.social-count.social-threads,.social-count.social-kwai{background:#333}
+.podcast-band{display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--radius);padding:18px 22px}
+.podcast-band>div:nth-child(2){flex:1;min-width:200px}.podcast-band h2{margin:0 0 4px;font-size:20px}.podcast-band p{margin:0;color:var(--c-muted)}
+.podcast-links{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===== Tema Canopy (verde, cartões arredondados, manchete sobre a foto) ===== */
+body.theme-canopy{background:var(--c-bg)}
+body.theme-canopy .site-header{box-shadow:0 2px 14px rgba(8,40,24,.18)}
+body.theme-canopy .topbar{background:#06251a;color:#cfe8dc}
+body.theme-canopy .mainnav{border-top:1px solid rgba(255,255,255,.08)}
+body.theme-canopy .mainnav-item>a{text-transform:uppercase;letter-spacing:.04em;font-weight:700;font-size:13.5px}
+body.theme-canopy .mainnav-item>a:hover{color:var(--c-accent)}
+body.theme-canopy .section-head h2{font-weight:300;text-transform:uppercase;letter-spacing:.02em;border-bottom:3px solid var(--c-primary);padding-bottom:8px;display:block}
+body.theme-canopy .section-head h2 a{color:var(--c-primary)}
+body.theme-canopy .card{border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(8,40,24,.08);background:var(--c-surface);transition:transform .2s,box-shadow .2s}
+body.theme-canopy .card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(8,40,24,.16)}
+body.theme-canopy .card-img img{transition:transform .5s}
+body.theme-canopy .card:hover .card-img img{transform:scale(1.05)}
+body.theme-canopy .sidebar .box,body.theme-canopy .weather-card,body.theme-canopy .podcast-band{border-radius:14px;box-shadow:0 2px 10px rgba(8,40,24,.06)}
+body.theme-canopy .btn{border-radius:999px}
+body.theme-canopy .site-footer{border-top:6px solid var(--c-accent)}
+body.theme-canopy .radio-topbar{background:#06251a}
+body.theme-canopy .header-live{border-radius:999px}

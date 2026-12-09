@@ -33,6 +33,13 @@ class HomeSection extends Model
         'ad' => ['label' => 'Anúncio', 'hint' => 'Mostra uma posição de anúncio (banner, carrossel, AdSense...).'],
         'newsletter' => ['label' => 'Newsletter', 'hint' => 'Caixa para o leitor assinar a newsletter.'],
         'tips' => ['label' => 'Envie sua notícia', 'hint' => 'Chamada para o leitor mandar sugestão de pauta, foto ou vídeo.'],
+        'radio' => ['label' => 'Rádio online', 'hint' => 'Player da rádio ao vivo (só aparece se a rádio estiver ativa em Configurações › Rádio, TV e extras).'],
+        'tv' => ['label' => 'TV ao vivo', 'hint' => 'A transmissão de TV ao vivo (só aparece se a TV estiver ativa).'],
+        'weather' => ['label' => 'Clima', 'hint' => 'Cartão com o link da previsão do tempo da sua cidade (só aparece se o link foi digitado).'],
+        'social' => ['label' => 'Redes sociais (Fique por dentro)', 'hint' => 'Números de seguidores das suas redes. Só aparecem as redes com link e número preenchidos.'],
+        'whatsapp' => ['label' => 'Você que manda (WhatsApp)', 'hint' => 'Chamada para o leitor enviar fotos e relatos pelo WhatsApp da redação.'],
+        'podcast' => ['label' => 'Podcast', 'hint' => 'Links para ouvir o podcast no Spotify, Apple Podcasts, YouTube...'],
+        'notifications' => ['label' => 'Ative as notificações', 'hint' => 'Chamada para o canal de notificações (link em Configurações › Rádio, TV e extras).'],
         'html' => ['label' => 'Texto livre', 'hint' => 'Um aviso ou texto com links, imagens e vídeos.'],
     ];
 

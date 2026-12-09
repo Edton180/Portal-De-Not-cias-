@@ -248,6 +248,9 @@ Route::get('manifest.webmanifest', [Site\SeoController::class, 'manifest'])->nam
 Route::get('ultimas-noticias', [Site\ListController::class, 'latest'])->name('latest');
 Route::get('mais-lidas', [Site\ListController::class, 'mostRead'])->name('most-read');
 Route::get('videos', [Site\ListController::class, 'videos'])->name('videos');
+Route::get('radio', [Site\LiveController::class, 'radio'])->name('radio');
+Route::get('radio/janela', [Site\LiveController::class, 'radioWindow'])->name('radio.window');
+Route::get('tv-ao-vivo', [Site\LiveController::class, 'tv'])->name('tv');
 Route::get('opiniao', [Site\ListController::class, 'opinion'])->name('opinion');
 Route::get('busca', [Site\ListController::class, 'search'])->name('search');
 Route::get('autor/{slug}', [Site\ListController::class, 'author'])->name('author.show');

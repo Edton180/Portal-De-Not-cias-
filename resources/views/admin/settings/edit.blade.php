@@ -83,6 +83,7 @@
             @foreach (\App\Http\Controllers\Admin\SettingController::SOCIALS as $k => $l)
                 <div class="row" style="align-items:end;border-bottom:1px solid var(--bd);padding-bottom:8px;margin-bottom:8px">
                     <div class="field" style="margin:0"><label>{{ $l }}</label><input type="url" name="social[{{ $k }}]" value="{{ $v('social.'.$k) }}" placeholder="https://"></div>
+                    <div class="field" style="margin:0;max-width:150px"><label>Seguidores (opcional)</label><input type="text" name="counts[{{ $k }}]" value="{{ old('counts.'.$k, ((array) setting('social.counts', []))[$k] ?? '') }}" placeholder="44k" maxlength="14"></div>
                     <div class="field" style="margin:0;display:flex;gap:8px;align-items:center">
                         @if (! empty($icons[$k]))<img src="{{ media_url($icons[$k], 'original') }}" alt="" style="width:28px;height:28px;object-fit:contain"><label class="check" style="margin:0"><input type="checkbox" name="remove_icon[{{ $k }}]" value="1"> usar o padrão</label>@endif
                         <span style="flex:1"><small>Ícone próprio (opcional)</small><input type="file" name="icon[{{ $k }}]" accept="image/*"></span>
@@ -237,6 +238,53 @@
             <div class="field"><label>Códigos no &lt;head&gt;</label><textarea name="scripts[head]" rows="6">{{ $v('scripts.head') }}</textarea></div>
             <div class="field"><label>Códigos antes de &lt;/body&gt;</label><textarea name="scripts[body]" rows="6">{{ $v('scripts.body') }}</textarea></div>
             <p class="help">Só para super admin. Use com cuidado (scripts de terceiros, pixels extras).</p>
+            @break
+        @case('aovivo')
+            @php($rp = (array) old('radio.places', (array) setting('radio.places', [])))
+            @php($tp = (array) old('tv.places', (array) setting('tv.places', [])))
+            <p class="help" style="margin-bottom:12px"><strong>Regra do portal:</strong> o que não tem link digitado não aparece no site. Cada recurso abaixo começa desligado e só aparece para o leitor depois de você ligar <em>e</em> preencher o link.</p>
+
+            <h2>Rádio online</h2>
+            <label class="check"><input type="checkbox" name="radio[enabled]" value="1" @checked($chk('radio.enabled'))> Ativar a rádio online</label>
+            <div class="row"><div class="field"><label>Nome da rádio</label><input type="text" name="radio[name]" value="{{ $v('radio.name') }}" maxlength="80" placeholder="Rádio do Portal 104,7"></div><div class="field"><label>Link do áudio (stream)</label><input type="url" name="radio[stream]" value="{{ $v('radio.stream') }}" placeholder="https://servidor.com:8000/radio"><small>É o endereço que a sua plataforma de rádio (Icecast, Shoutcast, Radios.com.br, Zeno...) fornece. Use <strong>https://</strong>: o navegador bloqueia áudio http em site seguro.</small></div></div>
+            <div class="row"><div class="field"><label>Programa no ar (texto fixo)</label><input type="text" name="radio[program]" value="{{ $v('radio.program') }}" maxlength="120" placeholder="Comando da Madrugada"><small>Usado quando nenhum horário da programação estiver valendo.</small></div>
+            <div class="field"><label>Logo da rádio (opcional)</label>@if (setting('radio.logo'))<img src="{{ media_url(setting('radio.logo'), 'original') }}" alt="" style="height:36px;display:block;margin-bottom:4px"><label class="check"><input type="checkbox" name="remove_radio_logo" value="1"> remover</label>@endif<input type="file" name="radio[logo_file]" accept="image/*"></div></div>
+            <div class="field"><label>Programação da rádio (opcional)</label><textarea name="radio[schedule]" rows="5" placeholder="Seg-Sex 06:00-09:00 Comando da Madrugada&#10;Seg-Sex 12:00-13:00 Hora do Almoço&#10;Sab,Dom 10:00-12:00 Domingo Total">{{ $v('radio.schedule') }}</textarea><small>Uma linha por programa: <code>dias horário-horário nome</code>. Dias: Seg, Ter, Qua, Qui, Sex, Sab, Dom, em lista (<code>Sab,Dom</code>), em faixa (<code>Seg-Sex</code>) ou <code>Todos</code>. O programa que estiver no ar aparece no player e fica destacado na página da rádio.</small></div>
+            <div class="field"><label>Onde o player da rádio aparece</label>
+                @foreach (\App\Support\LiveMedia::RADIO_PLACES as $k => $l)<label class="check"><input type="checkbox" name="radio[places][]" value="{{ $k }}" @checked(in_array($k, $rp, true))> {{ $l }}</label>@endforeach
+                <small>A página própria da rádio (<code>/radio</code>) existe sempre que a rádio está ativa. Você também pode colocar o player dentro de uma matéria ou página escrevendo <code>[radio]</code> numa linha, ou na página inicial pela seção "Rádio online" em Página inicial.</small></div>
+
+            <h2 style="margin-top:20px">TV ao vivo</h2>
+            <label class="check"><input type="checkbox" name="tv[enabled]" value="1" @checked($chk('tv.enabled'))> Ativar a TV ao vivo</label>
+            <div class="row"><div class="field"><label>Nome da TV</label><input type="text" name="tv[name]" value="{{ $v('tv.name') }}" maxlength="80" placeholder="TV do Portal ao vivo"></div></div>
+            <div class="field"><label>Link ou código da transmissão</label><textarea name="tv[source]" rows="3" placeholder="https://www.youtube.com/watch?v=...  ou  https://servidor/live.m3u8  ou  &lt;iframe src=&quot;...&quot;&gt;&lt;/iframe&gt;">{{ $v('tv.source') }}</textarea><small>Aceita: link do YouTube (vídeo ao vivo ou canal), endereço <code>.m3u8</code> (HLS), o código <code>&lt;iframe&gt;</code> de qualquer plataforma de transmissão (livepush, Restream, Vimeo...) ou o link da página de incorporação.</small></div>
+            <div class="field"><label>Programação da TV (opcional)</label><textarea name="tv[schedule]" rows="4" placeholder="Seg-Sex 12:00-13:00 Jornal do Meio-Dia">{{ $v('tv.schedule') }}</textarea><small>Mesmo formato da rádio.</small></div>
+            <div class="field"><label>Onde a TV aparece</label>
+                @foreach (\App\Support\LiveMedia::TV_PLACES as $k => $l)<label class="check"><input type="checkbox" name="tv[places][]" value="{{ $k }}" @checked(in_array($k, $tp, true))> {{ $l }}</label>@endforeach
+                <small>Página própria: <code>/tv-ao-vivo</code>. Também há <code>[tv]</code> para matérias e a seção "TV ao vivo" na página inicial.</small></div>
+
+            <h2 style="margin-top:20px">Clima</h2>
+            <label class="check"><input type="checkbox" name="weather[enabled]" value="1" @checked($chk('weather.enabled'))> Mostrar o link do clima</label>
+            <div class="row"><div class="field"><label>Cidade</label><input type="text" name="weather[city]" value="{{ $v('weather.city') }}" maxlength="80" placeholder="Tucuruí"></div><div class="field"><label>Link da previsão do tempo</label><input type="url" name="weather[url]" value="{{ $v('weather.url') }}" placeholder="https://forecast7.com/pt/n3d77n49d67/tucurui/"><small>Cole o endereço do site de previsão que você prefere (forecast7, Climatempo, INMET...). O leitor abre nele. Sem link, o clima não aparece.</small></div></div>
+
+            <h2 style="margin-top:20px">Podcast</h2>
+            <label class="check"><input type="checkbox" name="podcast[enabled]" value="1" @checked($chk('podcast.enabled'))> Mostrar os links do podcast</label>
+            <div class="row"><div class="field"><label>Nome do podcast</label><input type="text" name="podcast[title]" value="{{ $v('podcast.title') }}" maxlength="80"></div><div class="field"><label>Spotify</label><input type="url" name="podcast[spotify]" value="{{ $v('podcast.spotify') }}" placeholder="https://open.spotify.com/..."></div></div>
+            <div class="row"><div class="field"><label>Apple Podcasts</label><input type="url" name="podcast[apple]" value="{{ $v('podcast.apple') }}"></div><div class="field"><label>YouTube</label><input type="url" name="podcast[youtube]" value="{{ $v('podcast.youtube') }}"></div></div>
+            <div class="row"><div class="field"><label>Outro link (nome)</label><input type="text" name="podcast[other_label]" value="{{ $v('podcast.other_label') }}" maxlength="30" placeholder="Deezer"></div><div class="field"><label>Outro link (endereço)</label><input type="url" name="podcast[other_url]" value="{{ $v('podcast.other_url') }}"></div></div>
+
+            <h2 style="margin-top:20px">Botões flutuantes</h2>
+            <label class="check"><input type="checkbox" name="float[whatsapp]" value="1" @checked($chk('float.whatsapp'))> Botão flutuante do WhatsApp (usa o WhatsApp da redação, em Geral)</label>
+            <div class="row"><div class="field"><label>Mensagem inicial (opcional)</label><input type="text" name="float[whatsapp_text]" value="{{ $v('float.whatsapp_text') }}" maxlength="200" placeholder="Olá! Vim pelo site."></div><div class="field"><label>Lado da tela</label><select name="float[side]"><option value="right" @selected($v('float.side') === 'right')>Direito</option><option value="left" @selected($v('float.side') === 'left')>Esquerdo</option></select></div></div>
+            <div class="field"><label>Link de notificações (opcional)</label><input type="url" name="float[notifications_url]" value="{{ $v('float.notifications_url') }}" placeholder="https://whatsapp.com/channel/..."><small>Mostra o bloco "Ative as notificações" na página inicial (use o link do seu canal do WhatsApp, Telegram ou push).</small></div>
+            @break
+        @case('botoes')
+            <p class="help" style="margin-bottom:12px">Ligue ou desligue partes fixas do site. Menus, redes sociais, rádio, TV, clima e podcast já somem sozinhos enquanto não forem configurados.</p>
+            <label class="check"><input type="checkbox" name="ui[show_date]" value="1" @checked($chk('ui.show_date'))> Mostrar a data no topo</label>
+            <label class="check"><input type="checkbox" name="ui[show_search]" value="1" @checked($chk('ui.show_search'))> Mostrar a lupa de busca</label>
+            <label class="check"><input type="checkbox" name="ui[show_login]" value="1" @checked($chk('ui.show_login'))> Mostrar o link "Entrar / Painel" no topo</label>
+            <label class="check"><input type="checkbox" name="ui[footer_extra]" value="1" @checked($chk('ui.footer_extra'))> Mostrar a coluna "Interatividade" no rodapé (Últimas, Mais lidas, Vídeos, RSS)</label>
+            <p class="help" style="margin-top:12px">Newsletter, "Envie sua notícia" e comentários têm o seu próprio interruptor em Conteúdo e comentários e nas seções da página inicial.</p>
             @break
     @endswitch
     <button class="btn" type="submit" style="margin-top:8px">Salvar</button>

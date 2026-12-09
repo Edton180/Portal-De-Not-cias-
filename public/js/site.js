@@ -214,4 +214,80 @@
     window.addEventListener('scroll', upd, { passive: true });
     upd();
   }
+  // Rádio online: um único áudio por página; todos os players (barra, flutuante, bloco) ficam sincronizados.
+  var radios = $$('[data-radio]');
+  if (radios.length) {
+    var audio = null;
+    var KEY = 'portal-radio';
+    var setState = function (state, msg) {
+      radios.forEach(function (r) {
+        r.setAttribute('data-state', state);
+        var st = $('[data-radio-status]', r); if (st) st.textContent = msg || '';
+        var b = $('[data-radio-toggle]', r); if (b) b.setAttribute('aria-pressed', state === 'playing' ? 'true' : 'false');
+      });
+      document.documentElement.classList.toggle('radio-on', state === 'playing');
+    };
+    var make = function () {
+      if (audio) return audio;
+      audio = new Audio();
+      audio.preload = 'none';
+      audio.src = radios[0].getAttribute('data-stream');
+      audio.addEventListener('playing', function () { setState('playing', ''); });
+      audio.addEventListener('waiting', function () { setState('loading', 'Carregando...'); });
+      audio.addEventListener('pause', function () { setState('idle', ''); });
+      audio.addEventListener('error', function () { setState('error', 'Não foi possível tocar agora. Toque para tentar de novo.'); try { sessionStorage.removeItem(KEY); } catch (e) {} });
+      return audio;
+    };
+    var play = function () {
+      var a = make();
+      setState('loading', 'Carregando...');
+      var p = a.play();
+      if (p && p.catch) p.catch(function (e) {
+        if (e && e.name === 'NotAllowedError') setState('idle', 'Toque em ouvir para começar.');
+        else setState('error', 'Não foi possível tocar agora. Toque para tentar de novo.');
+      });
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    };
+    var stop = function () {
+      if (!audio) return;
+      audio.pause();
+      // para de baixar o áudio ao vivo, para não gastar internet à toa
+      audio.removeAttribute('src'); audio.load(); audio = null;
+      try { sessionStorage.removeItem(KEY); } catch (e) {}
+      setState('idle', '');
+    };
+    radios.forEach(function (r) {
+      var btn = $('[data-radio-toggle]', r);
+      if (btn) btn.addEventListener('click', function () {
+        if (audio && !audio.paused) stop();
+        else { if (audio) { audio.removeAttribute('src'); audio = null; } play(); }
+      });
+      var vol = $('[data-radio-vol]', r);
+      if (vol) vol.addEventListener('input', function () { make().volume = parseFloat(vol.value); radios.forEach(function (o) { var v = $('[data-radio-vol]', o); if (v && v !== vol) v.value = vol.value; }); });
+      var fab = $('[data-radio-fab]', r), panel = $('[data-radio-panel]', r);
+      if (fab && panel) fab.addEventListener('click', function () {
+        var open = panel.hidden; panel.hidden = !open; fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      var pop = $('[data-radio-popup]', r);
+      if (pop) pop.addEventListener('click', function (e) {
+        e.preventDefault();
+        var w = window.open(pop.href, 'portal-radio', 'width=420,height=260,menubar=no,toolbar=no,location=no,status=no');
+        if (w) { stop(); w.focus(); } else { window.location.href = pop.href; }
+      });
+    });
+    // se o leitor estava ouvindo na página anterior, tenta continuar (o navegador pode exigir um toque)
+    try { if (sessionStorage.getItem(KEY) === '1') play(); } catch (e) {}
+  }
+
+  // TV ao vivo em HLS (.m3u8): Safari toca direto; os demais carregam a biblioteca hls.js só quando preciso
+  $$('video[data-hls]').forEach(function (v) {
+    var src = v.getAttribute('data-hls');
+    if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = src; return; }
+    var s2 = document.createElement('script');
+    s2.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+    s2.onload = function () {
+      if (window.Hls && window.Hls.isSupported()) { var h = new window.Hls(); h.loadSource(src); h.attachMedia(v); }
+    };
+    document.head.appendChild(s2);
+  });
 })();

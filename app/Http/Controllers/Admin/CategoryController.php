@@ -26,7 +26,7 @@ use Illuminate\Validation\Rule;
 class CategoryController extends Controller
 {
     /** Endereços que não podem virar editoria porque já são telas do site. */
-    public const RESERVED = ['painel', 'entrar', 'sair', 'install', 'busca', 'feed', 'tag', 'autor', 'pagina', 'contato', 'videos', 'opiniao', 'n', 'publicidade', 'newsletter', 'ultimas-noticias', 'mais-lidas', 'envie-sua-noticia', 'up', 'uploads', 'css', 'js', 'esqueci-a-senha', 'redefinir-senha', 'robots', 'sitemap'];
+    public const RESERVED = ['painel', 'entrar', 'sair', 'install', 'busca', 'feed', 'tag', 'autor', 'pagina', 'contato', 'videos', 'opiniao', 'n', 'publicidade', 'newsletter', 'ultimas-noticias', 'radio', 'tv-ao-vivo', 'mais-lidas', 'envie-sua-noticia', 'up', 'uploads', 'css', 'js', 'esqueci-a-senha', 'redefinir-senha', 'robots', 'sitemap'];
 
     public function index(): View
     {

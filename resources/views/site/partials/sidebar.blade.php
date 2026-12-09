@@ -10,6 +10,8 @@
             </ol>
         </section>
     @endif
+    @if (\App\Support\LiveMedia::radioAt('sidebar'))<section class="box">@include('site.partials.radio-player', ['variant' => 'block'])</section>@endif
+    @if (\App\Support\LiveMedia::tvAt('sidebar'))<section class="box"><h2 class="box-title">{{ setting('tv.name') ?: 'TV ao vivo' }}</h2>@include('site.partials.tv-embed')</section>@endif
     @if (setting('newsletter.enabled', true))
         <section class="box">@include('site.partials.newsletter-form')</section>
     @endif
