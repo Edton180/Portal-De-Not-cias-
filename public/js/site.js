@@ -25,6 +25,19 @@
     b.addEventListener('click', function (e) { e.preventDefault(); b.parentNode.classList.toggle('open'); });
   });
 
+  // Lupa do topo: abre e fecha o campo de busca (Esc fecha)
+  var lupa = $('[data-search-toggle]');
+  var painelBusca = $('[data-search-panel]');
+  if (lupa && painelBusca) {
+    var abrirBusca = function (abrir) {
+      painelBusca.hidden = !abrir;
+      lupa.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+      if (abrir) { var campo = $('input', painelBusca); if (campo) { campo.focus(); campo.select(); } }
+    };
+    lupa.addEventListener('click', function () { abrirBusca(painelBusca.hidden); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !painelBusca.hidden) { abrirBusca(false); lupa.focus(); } });
+  }
+
   // Faixa "Urgente": passa uma manchete por vez
   $$('[data-ticker]').forEach(function (t) {
     var items = $$('a', t);

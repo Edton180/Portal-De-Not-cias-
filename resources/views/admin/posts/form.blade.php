@@ -139,7 +139,16 @@
                 <div class="field"><label>Onde aparece o crédito</label>
                     @php($pos = (string) old('cover_credit_position', $post->cover_credit_position ? \App\Support\CreditTag::normalize($post->cover_credit_position) : ''))
                     <select name="cover_credit_position"><option value="" @selected($pos === '')>Padrão do site ({{ \App\Support\CreditTag::POSITIONS[\App\Support\CreditTag::default()] }})</option>@foreach (\App\Support\CreditTag::POSITIONS as $code => $rotulo)<option value="{{ $code }}" @selected($pos === $code)>{{ $rotulo }}</option>@endforeach</select>
-                    <small>O crédito aparece numa etiqueta em cima da foto. A cor da etiqueta e da letra e a posição padrão ficam em Configurações › Logo e ícone.</small>
+                    <small>O crédito aparece numa etiqueta em cima da foto, só com o texto que você escrever.</small>
+                </div>
+                <div class="field">
+                    @php($custom = (bool) old('cover_credit_custom', $post->cover_credit_bg || $post->cover_credit_color))
+                    <label class="check"><input type="checkbox" name="cover_credit_custom" value="1" @checked($custom) data-credit-custom> Usar cores próprias nesta etiqueta</label>
+                    <div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap">
+                        <label style="margin:0">Cor da etiqueta <input type="color" name="cover_credit_bg" value="{{ old('cover_credit_bg', $post->cover_credit_bg ?: setting('site.etiqueta_fundo', '#000000')) }}"></label>
+                        <label style="margin:0">Cor da letra <input type="color" name="cover_credit_color" value="{{ old('cover_credit_color', $post->cover_credit_color ?: setting('site.etiqueta_texto', '#ffffff')) }}"></label>
+                    </div>
+                    <small>Sem marcar, vale a cor padrão do site (Configurações › Logo e ícone).</small>
                 </div>
                 <div class="field"><label>Vídeo principal (no lugar da capa)</label><input type="url" name="video_url" value="{{ old('video_url', $post->video_url) }}" placeholder="Link do YouTube, TikTok, Instagram, Facebook..."><small>Sem foto de capa, a imagem do vídeo vira a capa (YouTube, TikTok e Vimeo).</small></div>
                 <div class="field"><label>Ao clicar no vídeo</label>

@@ -303,6 +303,6 @@ legend{font-weight:800;padding:0 6px}
 /* crédito das fotos dentro do editor: clique na foto para criar ou editar */
 .editor-area figure{position:relative}
 .editor-area figure img{cursor:pointer}
-.editor-area figure[data-credito]::before{content:"Crédito: " attr(data-credito);position:absolute;left:8px;top:8px;background:rgba(0,0,0,.75);color:#fff;font-size:12px;padding:3px 8px;border-radius:4px;pointer-events:none}
+.editor-area figure[data-credito]::before{content:attr(data-credito);position:absolute;left:8px;top:8px;background:var(--q-bg,rgba(0,0,0,.75));color:var(--q-txt,#fff);font-size:12px;padding:3px 8px;border-radius:4px;pointer-events:none}
 .editor-area figure:not([data-credito]):not(.embed):not(.video-file)::before{content:"Clique na foto para pôr crédito";position:absolute;left:8px;top:8px;background:rgba(255,255,255,.85);color:#333;font-size:11px;padding:2px 7px;border-radius:4px;pointer-events:none}
 

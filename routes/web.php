@@ -223,6 +223,7 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
         Route::post('atualizacoes/desfazer', [Admin\UpdateController::class, 'undo'])->middleware('throttle:5,1')->name('updates.undo');
         Route::get('sistema', [Admin\SystemController::class, 'index'])->name('system.index');
         Route::post('sistema/limpar-cache', [Admin\SystemController::class, 'clearCache'])->name('system.clear');
+        Route::post('sistema/limpar-temporarios', [Admin\SystemController::class, 'clearTemp'])->name('system.clear-temp');
         Route::post('sistema/otimizar', [Admin\SystemController::class, 'optimize'])->name('system.optimize');
     });
 });
@@ -241,6 +242,7 @@ Route::get('sitemap-materias-{page}.xml', [Site\SeoController::class, 'postsSite
 Route::get('sitemap-paginas.xml', [Site\SeoController::class, 'pagesSitemap'])->name('sitemap.pages');
 Route::get('feed', [Site\SeoController::class, 'feed'])->name('feed');
 Route::get('feed/{category:slug}', [Site\SeoController::class, 'feed'])->name('feed.category');
+Route::get('favicon.ico', [Site\SeoController::class, 'favicon'])->name('favicon');
 Route::get('manifest.webmanifest', [Site\SeoController::class, 'manifest'])->name('manifest');
 
 Route::get('ultimas-noticias', [Site\ListController::class, 'latest'])->name('latest');

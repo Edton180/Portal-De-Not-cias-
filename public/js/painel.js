@@ -393,25 +393,39 @@
     // Crédito (etiqueta em cima da foto): clicar numa foto do texto abre a janela para criar, editar ou tirar
     var posicoes = {}; var prontos = [];
     try { posicoes = JSON.parse(ta.getAttribute('data-credit-positions') || '{}'); prontos = JSON.parse(ta.getAttribute('data-credit-presets') || '[]'); } catch (e) {}
+    // mostra no editor a cor escolhida (o estilo é só da tela do editor; o servidor remove style ao salvar)
+    var aplicarCores = function (fig) {
+      var f = fig.getAttribute('data-credito-fundo'), t = fig.getAttribute('data-credito-texto');
+      if (f) fig.style.setProperty('--q-bg', f); else fig.style.removeProperty('--q-bg');
+      if (t) fig.style.setProperty('--q-txt', t); else fig.style.removeProperty('--q-txt');
+      if (!fig.getAttribute('style')) fig.removeAttribute('style');
+    };
+    area.querySelectorAll('figure[data-credito-fundo],figure[data-credito-texto]').forEach(aplicarCores);
     var editarCredito = function (fig) {
       var box = document.createElement('div'); box.className = 'modal'; box.setAttribute('role', 'dialog');
       var lista = 'creditos-prontos-' + Date.now();
       box.innerHTML = '<div class="modal-box" style="width:min(520px,100%)"><div class="modal-head"><strong>Crédito da foto</strong><button type="button" class="modal-close" data-x aria-label="Fechar">×</button></div>'
         + '<div class="modal-body"><div class="field"><label>Texto do crédito (aparece numa etiqueta em cima da foto)</label><input type="text" maxlength="150" data-texto list="' + lista + '" placeholder="Ex.: Reprodução, Divulgação, Foto: Globo"><datalist id="' + lista + '"></datalist><small>Escreva o que quiser ou escolha um crédito pronto.</small></div>'
         + '<div class="field"><label>Posição</label><select data-pos><option value="">Padrão do site</option></select></div>'
+        + '<div class="field"><label class="check"><input type="checkbox" data-cores> Usar cores próprias nesta etiqueta</label><div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap"><label style="margin:0">Cor da etiqueta <input type="color" data-fundo value="#000000"></label><label style="margin:0">Cor da letra <input type="color" data-texto value="#ffffff"></label></div><small>Sem marcar, vale a cor padrão do site.</small></div>'
         + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-ok>Salvar crédito</button><button type="button" class="btn btn-ghost" data-tirar>Tirar crédito</button><button type="button" class="btn btn-ghost" data-x>Cancelar</button></div></div></div>';
       var dl = box.querySelector('datalist'); prontos.forEach(function (t) { var o = document.createElement('option'); o.value = t; dl.appendChild(o); });
       var sel = box.querySelector('[data-pos]'); Object.keys(posicoes).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = posicoes[k]; sel.appendChild(o); });
       var inp = box.querySelector('[data-texto]');
       inp.value = fig.getAttribute('data-credito') || ''; sel.value = fig.getAttribute('data-credito-pos') || '';
+      var cCores = box.querySelector('[data-cores]'), cFundo = box.querySelector('[data-fundo]'), cTexto = box.querySelector('[data-texto]');
+      var f0 = fig.getAttribute('data-credito-fundo'), t0 = fig.getAttribute('data-credito-texto');
+      cCores.checked = !!(f0 || t0); if (f0) cFundo.value = f0; if (t0) cTexto.value = t0;
       var fechar = function () { box.remove(); area.focus(); sync(); };
       box.querySelectorAll('[data-x]').forEach(function (b) { b.addEventListener('click', fechar); });
       box.addEventListener('click', function (e) { if (e.target === box) fechar(); });
-      box.querySelector('[data-tirar]').addEventListener('click', function () { fig.removeAttribute('data-credito'); fig.removeAttribute('data-credito-pos'); fechar(); });
+      box.querySelector('[data-tirar]').addEventListener('click', function () { ['data-credito', 'data-credito-pos', 'data-credito-fundo', 'data-credito-texto'].forEach(function (a) { fig.removeAttribute(a); }); aplicarCores(fig); fechar(); });
       var salvar = function () {
         var t = inp.value.trim();
         if (t) { fig.setAttribute('data-credito', t); } else { fig.removeAttribute('data-credito'); }
         if (t && sel.value) { fig.setAttribute('data-credito-pos', sel.value); } else { fig.removeAttribute('data-credito-pos'); }
+        if (t && cCores.checked) { fig.setAttribute('data-credito-fundo', cFundo.value); fig.setAttribute('data-credito-texto', cTexto.value); } else { fig.removeAttribute('data-credito-fundo'); fig.removeAttribute('data-credito-texto'); }
+        aplicarCores(fig);
         fechar();
       };
       box.querySelector('[data-ok]').addEventListener('click', salvar);

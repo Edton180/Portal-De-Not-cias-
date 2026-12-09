@@ -37,7 +37,7 @@ class CoverCreditTest extends TestCase
             $this->assertStringContainsString('<span class="etq etq-'.$pos.'">Divulgação</span>', $this->get($post->url())->getContent());
         }
         $legenda = $this->makePost(['cover_path' => 'demo/capa.jpg', 'cover_credit' => 'Globo', 'cover_credit_position' => 'below']);
-        $this->assertStringContainsString('— Foto: Globo', $this->get($legenda->url())->getContent());
+        $this->assertStringContainsString('— Globo', $this->get($legenda->url())->getContent());
         $antigo = $this->makePost(['cover_path' => 'demo/capa.jpg', 'cover_credit' => 'Reprodução', 'cover_credit_position' => 'left']);
         $this->assertStringContainsString('etq etq-tl', $this->get($antigo->url())->getContent());
     }

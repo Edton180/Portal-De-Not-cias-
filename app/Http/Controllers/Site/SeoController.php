@@ -100,6 +100,17 @@ class SeoController extends Controller
         return response(view('site.seo.feed', ['posts' => $posts, 'category' => $category])->render(), 200, ['Content-Type' => 'application/rss+xml; charset=UTF-8']);
     }
 
+    /** Ícone do site: o que foi enviado em Configurações; se não houver, o padrão. Serve também o /favicon.ico que o navegador pede sozinho. */
+    public function favicon(): \Symfony\Component\HttpFoundation\Response
+    {
+        $icon = setting('site.favicon');
+        if ($icon) {
+            return redirect()->away(media_url($icon, 'original'), 302)->header('Cache-Control', 'public, max-age=3600');
+        }
+
+        return response()->file(public_path('favicon.svg'), ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'public, max-age=86400']);
+    }
+
     public function manifest(): JsonResponse
     {
         $icon = setting('site.favicon');
