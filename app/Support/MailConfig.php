@@ -36,8 +36,12 @@ final class MailConfig
     public static function apply(): void
     {
         try {
+            // antes da instalação o APP_URL ainda é o de exemplo (http://localhost): nada é forçado, vale o endereço aberto pelo visitante
+            $instalado = Installation::isComplete();
             $url = trim((string) setting('site.url'));
-            if ($url !== '' && preg_match('#^https?://#', $url) && ! app()->runningUnitTests()) {
+            if (! $instalado) {
+                // nada a forçar
+            } elseif ($url !== '' && preg_match('#^https?://#', $url) && ! app()->runningUnitTests()) {
                 Config::set('app.url', rtrim($url, '/'));
                 URL::forceRootUrl(rtrim($url, '/'));
             } elseif (! app()->runningUnitTests() && preg_match('#^https?://#', (string) config('app.url'))) {
