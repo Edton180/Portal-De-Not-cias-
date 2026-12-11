@@ -2,6 +2,12 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.3 — dezembro de 2026
+
+**Instalação nova na Hostinger (e em qualquer hospedagem)**
+- No primeiro acesso, o site mandava o visitante para `http://localhost/install` (o endereço de exemplo do `.env`), e a instalação não abria no domínio. Agora o redirecionamento é pelo próprio endereço aberto, e nada do endereço de exemplo é forçado antes de terminar a instalação.
+- Conferido de ponta a ponta: pacote ZIP gerado, extraído do zero, instalador executado no navegador, login, e 62 páginas do site e do painel abrindo sem erro em modo de produção.
+
 ## 1.9.2 — dezembro de 2026
 
 **Visual antigo, ícone antigo e site "cortado" mesmo depois de atualizar**
