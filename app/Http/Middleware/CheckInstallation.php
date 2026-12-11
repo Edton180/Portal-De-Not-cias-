@@ -13,6 +13,7 @@ namespace App\Http\Middleware;
 
 use App\Support\Installation;
 use Closure;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -24,7 +25,8 @@ class CheckInstallation
         $installer = $request->is('install') || $request->is('install/*');
 
         if (! Installation::isComplete() && ! $installer) {
-            return redirect()->route('install.show');
+            // endereço relativo: o .env de exemplo traz APP_URL=http://localhost, que não pode ir para o navegador do visitante
+            return new RedirectResponse('/install');
         }
         if (Installation::isComplete() && $installer) {
             return redirect()->route('home');
