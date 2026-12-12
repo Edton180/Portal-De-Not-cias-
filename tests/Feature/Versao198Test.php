@@ -100,4 +100,12 @@ class Versao198Test extends TestCase
         Settings::set(['ui.redes_materia' => false]);
         $this->assertStringNotContainsString('class="post-redes"', $this->get($post->url())->getContent());
     }
+
+    public function test_fotos_dos_cards_na_proporcao_original(): void
+    {
+        $css = (string) file_get_contents(public_path('css/site.css'));
+        $this->assertStringContainsString('.card-img img{position:relative;display:block;width:100%;height:auto', $css);
+        $this->assertStringNotContainsString('.card-img{position:relative;display:block;overflow:hidden;border-radius:var(--radius);background:var(--c-surface);aspect-ratio', $css);
+        $this->assertStringNotContainsString('grid-template-rows:240px', $css);
+    }
 }
