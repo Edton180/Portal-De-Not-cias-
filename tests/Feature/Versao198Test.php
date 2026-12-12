@@ -156,4 +156,12 @@ class Versao198Test extends TestCase
         $this->assertSame('esquerda', setting('site.alinha_cel'));
         $this->assertSame('grande', setting('site.gap_tab'));
     }
+
+    public function test_titulo_sobre_a_foto_nao_e_cortado(): void
+    {
+        $css = (string) file_get_contents(public_path('css/site.css'));
+        $this->assertStringContainsString('.card-overlay.has-img{display:grid}', $css);
+        $this->assertStringContainsString('.card-overlay.has-img .card-body{grid-area:1/1;position:relative', $css);
+        $this->assertStringContainsString('.card-overlay .card-title{overflow-wrap:break-word', $css);
+    }
 }

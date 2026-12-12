@@ -2,6 +2,10 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.14 — dezembro de 2026
+
+- **Títulos não ficam mais cortados nos destaques da página inicial:** o card cresce para caber o título inteiro sobre a foto; a foto só é aparada quando o título é mais alto que ela. Os cards de uma mesma linha ficam com a mesma altura.
+
 ## 1.9.13 — dezembro de 2026
 
 - **Logo centralizado, por aparelho:** em Configurações › Logo e ícone, celular, tablet e computador têm, cada um, o seu espaço entre logo e nome e a sua posição do logo (à esquerda ou centralizado). Vale para todos os temas.
