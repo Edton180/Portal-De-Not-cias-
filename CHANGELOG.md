@@ -15,6 +15,8 @@
 - O cookie de sessão passa a ser sempre "somente https" quando o site é aberto por https, mesmo que o endereço do `.env` esteja com http.
 - **Rodapé editável:** o texto "© 2026 Portal HS. Todos os direitos reservados." agora pode ser trocado em Configurações › Geral (campo "Texto de direitos reservados"). Vazio, continua o texto padrão; `{ano}` vira o ano atual sozinho. O que já existe não muda.
 - **Tradução do navegador:** o idioma do site sai do idioma configurado (`lang` na página, `og:locale` e cabeçalho `Content-Language`), para o Chrome, Edge e Safari oferecerem a tradução automática para qualquer língua; nada no site bloqueia o tradutor.
+- **Ícone do site não aparecia (globo cinza na aba):** sem um ícone enviado, o site entregava um ícone em SVG, que o Chrome do celular e do tablet não mostra. Agora o ícone padrão é um PNG, e o manifesto do app sempre leva um ícone. No painel, o envio do ícone aceita até 4 MB (antes 1 MB, e o erro não explicava) e as mensagens dizem o que fazer. O ícone que você enviar continua tendo prioridade, e a importação do site antigo também traz o ícone dele.
+- **"VEJA TAMBÉM" mostrava um texto estranho (`{"id":...}`) no lugar do título dos cartões** nas matérias que têm assuntos (tags): corrigido, e o cartão agora só aceita um título HTML válido.
 - Testes novos cobrem tudo isso (feed, cabeçalhos, cache, limites, XML malicioso, Host falso). A atualização não mexe em matérias, configurações, uploads nem no `.env`.
 
 ## 1.9.3 — dezembro de 2026

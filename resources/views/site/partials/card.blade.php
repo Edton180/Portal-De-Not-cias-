@@ -4,7 +4,8 @@
     $img = in_array($v, ['lead', 'big', 'overlay'], true) ? 'large' : ($v === 'medium' ? 'medium' : 'thumb');
     $cover = $p->coverUrl($img);
     $kicker = $p->kickerText();
-    $tag = $tag ?? 'h3';
+    // só um título HTML válido: qualquer outro valor (inclusive objeto vindo de fora do cartão) vira h3
+    $tag = (isset($tag) && is_string($tag) && in_array($tag, ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span'], true)) ? $tag : 'h3';
     $catColor = $p->category?->color;
 @endphp
 <article class="card card-{{ $v }} {{ $cover ? 'has-img' : 'no-img' }}" @if ($catColor) style="--cat: {{ $catColor }}" @endif>

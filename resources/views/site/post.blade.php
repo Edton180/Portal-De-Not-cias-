@@ -14,7 +14,7 @@
         @if ($post->displayModifiedAt())<meta property="article:modified_time" content="{{ $post->displayModifiedAt()->toIso8601String() }}">@endif
         @if ($post->author)<meta name="author" content="{{ $post->author->name }}">@endif
         @if ($post->category)<meta property="article:section" content="{{ $post->category->name }}">@endif
-        @foreach ($post->tags as $tag)<meta property="article:tag" content="{{ $tag->name }}">@endforeach
+        @foreach ($post->tags as $postTag)<meta property="article:tag" content="{{ $postTag->name }}">@endforeach
     @endif
 @endsection
 
@@ -145,7 +145,7 @@
         @endif
 
         @if ($post->tags->isNotEmpty())
-            <div class="post-tags"><span>Assuntos:</span>@foreach ($post->tags as $tag)<a href="{{ $tag->url() }}">{{ $tag->name }}</a>@endforeach</div>
+            <div class="post-tags"><span>Assuntos:</span>@foreach ($post->tags as $postTag)<a href="{{ $postTag->url() }}">{{ $postTag->name }}</a>@endforeach</div>
         @endif
 
         @if (empty($isPreview ?? false) && setting('post.share_buttons', true))@include('site.partials.share')@endif

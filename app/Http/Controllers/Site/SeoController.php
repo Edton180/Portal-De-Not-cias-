@@ -150,12 +150,22 @@ class SeoController extends Controller
             }
         }
 
+        // Sem ícone enviado: um PNG (o Chrome do celular e do tablet não mostra SVG na aba, só o globo cinza)
+        if (is_file(public_path('favicon.png'))) {
+            return response()->file(public_path('favicon.png'), ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=300']);
+        }
+
         return response()->file(public_path('favicon.svg'), ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'public, max-age=300']);
     }
 
     public function manifest(): JsonResponse
     {
-        $icon = setting('site.favicon');
+        $icon = (string) setting('site.favicon');
+        $type = match (strtolower(pathinfo($icon, PATHINFO_EXTENSION))) {
+            'jpg', 'jpeg' => 'image/jpeg',
+            'webp' => 'image/webp',
+            default => 'image/png',
+        };
 
         return response()->json([
             'name' => setting('site.name'),
@@ -164,7 +174,7 @@ class SeoController extends Controller
             'display' => 'standalone',
             'background_color' => theme('colors.bg'),
             'theme_color' => theme('colors.header_bg'),
-            'icons' => $icon ? [['src' => route('favicon', [], false).'?v='.favicon_version(), 'sizes' => '512x512', 'type' => 'image/png']] : [],
+            'icons' => [['src' => route('favicon', [], false).'?v='.favicon_version(), 'sizes' => '512x512', 'type' => $type]],
         ], 200, [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 

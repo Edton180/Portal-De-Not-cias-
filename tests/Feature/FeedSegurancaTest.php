@@ -286,4 +286,27 @@ class FeedSegurancaTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/translate="no"\s+[^>]*class="[^"]*(post-body|richtext)/i', $html);
         $this->assertStringContainsString('content="pt_BR"', $html);
     }
+
+    public function test_related_cards_do_not_print_the_tag_object(): void
+    {
+        $a = $this->makePost(['title' => 'Matéria principal']);
+        $b = $this->makePost(['title' => 'Matéria relacionada', 'category_id' => $a->category_id]);
+        $tag = \App\Models\Tag::create(['name' => 'Assunto X', 'slug' => 'assunto-x']);
+        $a->tags()->attach($tag->id);
+        $b->tags()->attach($tag->id);
+
+        $html = $this->get($a->url())->assertOk()->getContent();
+        $this->assertStringContainsString('Veja também', $html);
+        $this->assertStringNotContainsString('{&quot;id&quot;', $html);
+        $this->assertStringNotContainsString('<{"id"', $html);
+        $this->assertDoesNotMatchRegularExpression('/<\{|<&#123;|&lt;\{/', $html);
+    }
+
+    public function test_default_icon_is_a_png_and_the_manifest_has_an_icon(): void
+    {
+        $r = $this->get('/favicon.ico?v=x')->assertOk();
+        $this->assertSame('image/png', $r->headers->get('Content-Type'));
+        $this->assertStringStartsWith("\x89PNG", (string) file_get_contents($r->baseResponse->getFile()->getPathname()));
+        $this->assertNotEmpty($this->get('/manifest.webmanifest')->assertOk()->json('icons'));
+    }
 }
