@@ -1,0 +1,2 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">@include('partials.favicon')<meta name="viewport" content="width=device-width,initial-scale=1"><title>Erro</title>
+<body style="font-family:system-ui,sans-serif;max-width:560px;margin:12vh auto;padding:0 16px;line-height:1.5"><h1>Algo deu errado</h1><p>Tivemos um problema para abrir esta página. Tente de novo em alguns instantes.</p><p><a href="/">Página inicial</a></p></body></html>

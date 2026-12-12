@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Portal de Notícias
+ * Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
+ * Desenvolvido por Edton Braz - https://www.linkedin.com/in/edton-braz-8b61732a0
+ * Uso sujeito ao arquivo LICENSE na raiz do projeto.
+ */
+
+namespace App\Models;
+
+use App\Enums\Role;
+use App\Notifications\ResetPasswordNotification;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    use Notifiable;
+
+    /** O nome do autor aparece no feed RSS: se mudou, o feed guardado em cache é refeito (login e outras alterações não mexem nele). */
+    protected static function booted(): void
+    {
+        static::updated(static function (self $user): void {
+            if ($user->wasChanged('name')) {
+                \App\Services\RssFeed::bump();
+            }
+        });
+    }
+
+    protected $fillable = [
+        'name', 'slug', 'email', 'password', 'role', 'job_title', 'bio', 'avatar_path', 'social',
+        'is_active', 'show_author_page', 'last_login_at',
+    ];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    /** Valores padrão antes de gravar (iguais aos do banco). */
+    protected $attributes = ['is_active' => true, 'show_author_page' => true, 'role' => 'reporter'];
+
+    protected function casts(): array
+    {
+        return [
+            'password' => 'hashed',
+            'role' => Role::class,
+            'social' => 'array',
+            'permissions' => 'array',
+            'is_active' => 'boolean',
+            'show_author_page' => 'boolean',
+            'last_login_at' => 'datetime',
+        ];
+    }
+
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+        if ($this->role === Role::SuperAdmin) {
+            return true;
+        }
+
+        return in_array($permission, $this->accessList(), true);
+    }
+
+    /**
+     * Acessos desta pessoa: os escolhidos para ela pelo super admin, ou os do perfil.
+     *
+     * @return list<string>
+     */
+    public function accessList(): array
+    {
+        return is_array($this->permissions) ? Role::clean($this->permissions) : $this->role->permissions();
+    }
+
+    public function isAdmin(): bool
+    {
+        return in_array($this->role, [Role::SuperAdmin, Role::Admin], true);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === Role::SuperAdmin;
+    }
+
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? media_url($this->avatar_path, 'thumb') : null;
+    }
+
+    public function initials(): string
+    {
+        $parts = preg_split('/\s+/', trim($this->name)) ?: [];
+        $first = mb_substr($parts[0] ?? '?', 0, 1);
+        $last = count($parts) > 1 ? mb_substr((string) end($parts), 0, 1) : '';
+
+        return mb_strtoupper($first.$last);
+    }
+}
