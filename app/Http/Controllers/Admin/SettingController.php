@@ -204,6 +204,8 @@ class SettingController extends Controller
         return [
             'ui.show_date' => $request->boolean('ui.show_date'),
             'ui.show_login' => $request->boolean('ui.show_login'),
+            'ui.cantos_retos' => $request->boolean('ui.cantos_retos'),
+            'ui.card_estilo' => $request->input('ui.card_estilo') === 'separado' ? 'separado' : 'sobre',
             'ui.show_search' => $request->boolean('ui.show_search'),
             'ui.footer_extra' => $request->boolean('ui.footer_extra'),
         ];
@@ -298,12 +300,14 @@ class SettingController extends Controller
     private function socialValues(Request $request, MediaService $media): array
     {
         $nets = array_keys(self::SOCIALS);
-        $rules = ['extra' => ['nullable', 'array', 'max:8'], 'extra.*.name' => ['nullable', 'string', 'max:40'], 'extra.*.url' => ['nullable', 'url', 'max:255'], 'extra.*.icon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,gif', 'max:512'], 'icon.*' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,gif', 'max:512']];
+        $rules = ['titulo' => ['nullable', 'string', 'max:60'], 'extra' => ['nullable', 'array', 'max:8'], 'extra.*.name' => ['nullable', 'string', 'max:40'], 'extra.*.url' => ['nullable', 'url', 'max:255'], 'extra.*.icon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,gif', 'max:512'], 'icon.*' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,gif', 'max:512']];
         foreach ($nets as $k) {
             $rules["social.$k"] = ['nullable', 'url', 'max:255'];
         }
         $data = $request->validate($rules);
         $out = $this->flatten(['social' => $data['social'] ?? []]);
+        $out['social.titulo'] = trim((string) ($data['titulo'] ?? '')) !== '' ? trim((string) $data['titulo']) : 'Nossas redes sociais';
+        $out['ui.redes_materia'] = $request->boolean('redes_materia');
 
         $icons = (array) setting('social.icons', []);
         foreach ($nets as $k) {

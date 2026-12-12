@@ -174,6 +174,12 @@
                         <div class="field" data-show-when="is_breaking:1" style="margin-left:24px"><label>Por quantas horas?</label><input type="number" name="breaking_hours" min="0" max="720" value="{{ old('breaking_hours', 6) }}"><small>0 = até tirar manualmente.</small></div>
                         <label class="check"><input type="checkbox" name="is_sponsored" value="1" @checked(old('is_sponsored', $post->is_sponsored))> Conteúdo patrocinado</label>
                         <div class="field" data-show-when="is_sponsored:1" style="margin-left:24px"><label>Patrocinador</label><input type="text" name="sponsor_name" value="{{ old('sponsor_name', $post->sponsor_name) }}"></div>
+                        <div class="field"><label>Card desta matéria na home</label>
+                            <select name="card_estilo">
+                                <option value="">Padrão do site ({{ setting('ui.card_estilo', 'sobre') === 'separado' ? 'foto em cima e título embaixo' : 'título sobre a foto' }})</option>
+                                <option value="sobre" @selected(old('card_estilo', $post->card_estilo) === 'sobre')>Título sobre a foto</option>
+                                <option value="separado" @selected(old('card_estilo', $post->card_estilo) === 'separado')>Foto em cima e título embaixo, separados</option>
+                            </select></div>
                         <label class="check"><input type="checkbox" name="hide_ads" value="1" @checked(old('hide_ads', $post->hide_ads))> Sem anúncios nesta matéria <small>Para notas de falecimento, tragédias ou patrocinados.</small></label>
                     @endif
                     <label class="check"><input type="checkbox" name="allow_comments" value="1" @checked(old('allow_comments', $post->allow_comments ?? true))> Permitir comentários</label>

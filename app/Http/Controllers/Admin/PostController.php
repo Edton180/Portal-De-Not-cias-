@@ -207,6 +207,7 @@ class PostController extends Controller
             'cover_credit_custom' => ['nullable', 'boolean'],
             'cover_credit_opacity' => ['nullable', 'integer', 'min:0', 'max:100'],
             'cover_credit_text_opacity' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'card_estilo' => ['nullable', 'in:sobre,separado'],
             'font_family' => ['nullable', 'in:'.implode(',', array_keys(config('themes.fonts')))],
             'font_size' => ['nullable', 'integer', 'min:14', 'max:28'],
             'video_url' => ['nullable', 'string', 'max:255'],
@@ -282,6 +283,7 @@ class PostController extends Controller
                 'is_sponsored' => $request->boolean('is_sponsored'),
                 'sponsor_name' => $data['sponsor_name'] ?? null,
                 'hide_ads' => $request->boolean('hide_ads'),
+                'card_estilo' => $data['card_estilo'] ?? null,
             ]);
             $hours = (int) ($data['breaking_hours'] ?? 0);
             $preview->breaking_until = $preview->is_breaking && $hours > 0 ? now()->addHours($hours) : null;
@@ -422,6 +424,7 @@ class PostController extends Controller
             'cover_credit_custom' => ['nullable', 'boolean'],
             'cover_credit_opacity' => ['nullable', 'integer', 'min:0', 'max:100'],
             'cover_credit_text_opacity' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'card_estilo' => ['nullable', 'in:sobre,separado'],
             'font_family' => ['nullable', 'in:'.implode(',', array_keys(config('themes.fonts')))],
             'font_size' => ['nullable', 'integer', 'min:14', 'max:28'],
             'video_url' => ['nullable', 'url', 'max:255'],
@@ -495,6 +498,7 @@ class PostController extends Controller
                 'is_sponsored' => $request->boolean('is_sponsored'),
                 'sponsor_name' => $data['sponsor_name'] ?? null,
                 'hide_ads' => $request->boolean('hide_ads'),
+                'card_estilo' => $data['card_estilo'] ?? null,
             ]);
             $hours = (int) ($data['breaking_hours'] ?? 0);
             $post->breaking_until = $post->is_breaking && $hours > 0 ? now()->addHours($hours) : null;
