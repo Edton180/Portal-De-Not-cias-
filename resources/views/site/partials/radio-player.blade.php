@@ -4,20 +4,22 @@
     use App\Support\LiveMedia;
     $variant = $variant ?? 'block';
     $auto = \App\Support\AutoDj::isOn();
-    $stream = $auto ? 'autodj' : LiveMedia::radioStream();
+    $live = LiveMedia::radioLive();
+    $liveYt = $live['embed'] ?? null;
+    $stream = $auto ? 'autodj' : ($liveYt ? 'youtube' : LiveMedia::radioStream());
     $radioName = setting('radio.name') ?: 'Rádio ao vivo';
     $air = LiveMedia::radioOnAir();
     $now = $auto ? (\App\Support\AutoDj::now()['track']->label() ?? LiveMedia::radioNow()) : LiveMedia::radioNow();
     $next = $variant === 'block' ? LiveMedia::radioNext() : null;
     $skin = LiveMedia::radioSkin();
     $color = LiveMedia::radioColor();
-    $logo = setting('radio.logo') ? media_url(setting('radio.logo'), 'original') : null;
+    $logo = ($live['logo'] ?? null) ?: (setting('radio.logo') ? media_url(setting('radio.logo'), 'original') : null);
     $wa = preg_replace('/\D+/', '', (string) setting('site.whatsapp'));
     $canRequest = $variant === 'block' && setting('radio.request') && $wa !== '';
     $full = $variant === 'block';
 @endphp
 @if ($stream)
-<div class="radio radio-{{ $variant }} skin-{{ $skin }}" data-radio data-mode="{{ $auto ? 'autodj' : 'stream' }}" data-stream="{{ $auto ? '' : $stream }}" data-now-url="{{ route('radio.now') }}" data-name="{{ $radioName }}" data-logo="{{ $logo }}" data-state="idle" @if ($color) style="--rc:{{ $color }}" @endif>
+<div class="radio radio-{{ $variant }} skin-{{ $skin }}" data-radio data-mode="{{ $auto ? 'autodj' : 'stream' }}" data-stream="{{ ($auto || $liveYt) ? '' : $stream }}"@if ($liveYt) data-live-yt="{{ $liveYt }}"@endif data-now-url="{{ route('radio.now') }}" data-name="{{ $radioName }}" data-logo="{{ $logo }}" data-state="idle" @if ($color) style="--rc:{{ $color }}" @endif>
     @if ($variant === 'float')
         <button type="button" class="radio-fab" data-radio-fab aria-label="Abrir a rádio ao vivo" aria-expanded="false">@include('site.partials.icon', ['n' => 'radio', 'size' => 24])<span class="radio-fab-dot" aria-hidden="true"></span></button>
         <div class="radio-panel" data-radio-panel hidden>

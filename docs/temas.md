@@ -56,3 +56,14 @@ Telas mais trocadas: `site/layouts/app.blade.php` (cabeçalho e rodapé), `site/
 
 Para criar um tema novo na lista, acrescente-o em `config/themes.php` com as mesmas chaves dos outros.
 Mantenha o crédito "Desenvolvido por Edton Braz" no rodapé (exigência da [licença](../LICENSE)).
+
+## Ajustes que valem para todos os temas (1.9.8 a 1.9.12)
+
+- **Logo sempre como foi enviado:** nenhum tema coloca moldura, fundo ou arredondamento no logo.
+- **Espaço entre o logo e o nome do portal:** padrão, médio, grande ou extra grande, por aparelho (celular, tablet, computador), em Configurações › Logo e ícone.
+- **Cantos quadrados** (ligado por padrão) e **fotos na proporção original**, sem fundo desfocado.
+- **Data e clima no rodapé**, não mais numa faixa no topo.
+- **Cards da home:** título sobre a foto (padrão) ou foto e título separados, por padrão do site ou por matéria.
+- **Fim da matéria:** texto fixo configurável e bloco "Nossas redes sociais" com título editável.
+- **Etiqueta de crédito:** visibilidade da cor do fundo e da letra, por padrão do site, capa ou foto.
+- **Linha fina:** fonte e tamanho próprios.

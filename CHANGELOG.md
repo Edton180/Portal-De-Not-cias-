@@ -2,6 +2,12 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.12 — dezembro de 2026
+
+- **Rádio ao vivo:** programa ao vivo por cima da grade, com três fontes: transmissão do YouTube (só o áudio), link de áudio ao vivo ou gravação do próprio sistema. Nome do programa, apresentador e logo aparecem no player. Botão "Entrar no ar / Sair do ar" na tela Rádio e músicas.
+- **Três novos estilos do player:** Retrô, Vidro e Gradiente (total de 8).
+- **Manual e documentação atualizados** com tudo das versões 1.9.8 a 1.9.12.
+
 ## 1.9.11 — dezembro de 2026
 
 - **Linha fina (subtítulo) com fonte e tamanho próprios:** padrão do site em Configurações › Conteúdo (vale sozinho para todas as matérias, novas e antigas) e escolha em cada matéria.

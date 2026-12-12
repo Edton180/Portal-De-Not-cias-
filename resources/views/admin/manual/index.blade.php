@@ -150,7 +150,8 @@
 <table class="t">
 <tr><td>Chapéu</td><td>Pequena palavra acima do título (ex.: "Eleições 2026").</td></tr>
 <tr><td>Tipo</td><td>Notícia, Opinião, Ao vivo ou Vídeo. Muda a forma como a matéria aparece.</td></tr>
-<tr><td>Título e Linha fina</td><td>O título principal e o subtítulo logo abaixo.</td></tr>
+<tr><td>Título e Linha fina</td><td>O título principal e o subtítulo logo abaixo. Em "Fonte e tamanho da linha fina" você escolhe a fonte e o tamanho só desta matéria; em branco, vale o padrão do site.</td></tr>
+<tr><td>Card desta matéria na home</td><td>Escolha se o título aparece sobre a foto ou se a foto fica em cima e o título embaixo, separados. "Padrão do site" segue Configurações › Botões.</td></tr>
 <tr><td>Texto</td><td>O corpo da notícia. Use os botões do editor para negrito, listas, links e intertítulos. Dica: use T2 para intertítulos.</td></tr>
 <tr><td>Título e descrição para o Google e redes</td><td>Como a notícia aparece no Google e ao ser compartilhada. Se ficar em branco, o sistema usa o título e o início do texto.</td></tr>
 <tr><td>Resumo</td><td>Texto curto usado em listas e na newsletter.</td></tr>
@@ -422,8 +423,9 @@
 <ul class="help">
     <li><b>Modo</b>: <b>Stream</b> (link de outra rádio) ou <b>Rádio própria</b> (músicas enviadas em Rádio, veja a seção seguinte).</li>
     <li><b>Link do stream</b> (modo Stream): digite à mão o endereço do áudio da sua rádio. Use <b>https</b>: navegadores bloqueiam áudio http em site seguro.</li>
-    <li><b>Estilo do player</b>: Moderno, Vinil (disco girando), Neon, Claro ou Faixa. Mais a <b>cor de destaque</b> e uma <b>frase da rádio</b>. Vale para todos os players do site.</li>
+    <li><b>Estilo do player</b>: Moderno, Vinil (disco girando), Neon, Claro, Faixa, Retrô, Vidro ou Gradiente. Mais a <b>cor de destaque</b> e uma <b>frase da rádio</b>. Vale para todos os players do site.</li>
     <li><b>Tocando agora</b> (opcional): cole o link de status do seu servidor (Icecast <code>status-json.xsl</code>, Shoutcast 2 <code>stats?json=1</code> ou AzuraCast <code>/api/nowplaying/nome</code>). O player passa a mostrar artista, música e capa, e atualiza sozinho. Sem esse link, mostra o programa no ar.</li>
+    <li><b>Programa ao vivo</b>: ligue "No ar agora" para colocar um programa por cima da grade. Fontes: <b>transmissão ao vivo do YouTube</b> (toca só o áudio; o volume é o do aparelho), <b>link de áudio ao vivo</b> (Icecast, Shoutcast etc.) ou <b>gravação do próprio sistema</b> (uma lista de áudios enviados em Rádio e músicas). Informe o nome do programa, o apresentador e a logo, que aparecem no player. Para entrar e sair do ar com um clique, use o botão <b>Entrar no ar ao vivo</b> na tela Rádio e músicas.</li>
     <li><b>Grade de programação</b>: monte aqui mesmo, programa por programa (nome, locutor, começa, termina, dias e descrição) com "+ Adicionar programa". O site mostra "no ar agora", "a seguir" e a grade da semana em abas. A caixa de texto avançada (<code>Seg-Sex 06:00-09:00 Nome</code>) continua funcionando junto.</li>
     <li><b>Onde mostrar</b>: barra do topo, botão flutuante, cabeçalho, rodapé, barra lateral, seção "Rádio" da página inicial, <code>[radio]</code> sozinho em uma linha de uma matéria ou página, página <code>/radio</code> e janela própria.</li>
     <li><b>Peça sua música</b>: botão que abre o WhatsApp do portal (cadastrado em Dados do site) com o texto que você definir. Sem WhatsApp, não aparece.</li>
@@ -593,6 +595,7 @@
 <ul class="help">
     <li><b>O que mostrar no cabeçalho</b>: automático (logo, ou nome se não houver logo), logo e nome, ou só o nome do site (usa a fonte do tema).</li>
     <li><b>Cor do nome do site</b>: escolhe a cor do nome que aparece ao lado do logo (ou sozinho). Marque "usar a cor do tema" para voltar ao padrão.</li>
+    <li><b>Espaço entre o logo e o nome do portal</b>: escolha padrão, médio, grande ou extra grande, separadamente para celular, tablet e computador. Vale para todos os temas.</li>
     <li><b>Logo ao lado</b>: um segundo logo (logo corrido) colocado depois do principal.</li>
     <li><b>Etiqueta de crédito nas fotos</b>: cor do fundo, cor do texto e <b>visibilidade da cor do fundo</b> e <b>visibilidade da cor da letra</b> (de 0 a 100%: quanto menor, mais a foto aparece por baixo) da etiqueta que aparece em cima das fotos da capa e do texto. Cada foto pode ter a sua própria visibilidade na janela <b>Crédito da foto</b>.</li>
     <li><b>Marca d'água na foto</b>: logo sobre a foto da capa, em um dos cantos, com tamanho ajustável.</li>
@@ -619,6 +622,7 @@
 <ul class="help">
     <li>Links de Facebook, Instagram, X, YouTube, TikTok, Telegram, Canal do WhatsApp, LinkedIn, Threads e Kwai. Deixe em branco o que não usa.</li>
     <li>Ícone próprio opcional por rede.</li>
+    <li><b>Nossas redes sociais no fim da matéria</b>: bloco com os ícones acima, logo depois dos botões de compartilhar. Edite o título e ligue ou desligue o bloco aqui mesmo.</li>
     <li><b>Links extras</b> (até 8): nome da rede, link completo e ícone opcional.</li>
 </ul>
 <h3>Formulário de contato</h3>
@@ -655,6 +659,8 @@
     <li><b>Mais lidas</b>: quantos dias considerar (padrão 7).</li>
     <li><b>Matérias relacionadas</b>: quantas mostrar (padrão 4).</li>
     <li><b>Fonte e tamanho padrão do texto</b>: a fonte e o tamanho do texto das matérias que não tiverem os seus, e a fonte usada no editor ao escrever. Em branco = o do tema.</li>
+    <li><b>Fonte e tamanho padrão da linha fina</b>: vale sozinho para todas as matérias, novas e antigas, que não tiverem a sua.</li>
+    <li><b>Texto fixo no fim das matérias</b>: aparece antes do nome de quem escreveu. Defina o texto, negrito ou não, cor do fundo (azul) e da letra (branca). Matérias que já trazem esse texto no fim não ganham uma segunda cópia: o parágrafo existente só recebe o mesmo visual na tela, sem alterar o que está salvo.</li>
     <li>Caixas para ligar ou desligar: faixa <b>Urgente</b>, <b>Leia também</b>, botões de compartilhar, newsletter e <b>Envie sua notícia</b>.</li>
 </ul>
 <h3>Privacidade (LGPD)</h3>

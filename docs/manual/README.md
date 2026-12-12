@@ -81,7 +81,7 @@ O painel fica em `https://seu-portal/painel`; o login, em `https://seu-portal/en
 | Chapéu | Texto curto acima do título (ex.: "Eleições 2026"). Sem chapéu, aparece a editoria. |
 | Tipo | Notícia, Opinião/coluna, Ao vivo ou Vídeo. |
 | Título | Com contador (ideal até 110 caracteres). |
-| Linha fina | O subtítulo. |
+| Linha fina | O subtítulo. Tem fonte e tamanho próprios (padrão do site em Configurações › Conteúdo; vale para matérias novas e antigas). |
 | Texto | Editor com intertítulos (T2/T3), negrito, itálico, links, listas, citação, linha, imagem, vídeo/rede social, "Leia também", desfazer e HTML. |
 
 **Editor de texto:**

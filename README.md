@@ -38,7 +38,7 @@ feito em Laravel 13 com PHP 8.3+.
 - **Rádio própria (AutoDJ)**: envie suas músicas no painel, monte listas e ligue cada lista a um programa da
   grade; o portal toca 24 horas, sincronizado para todos os ouvintes, **sem servidor de streaming**.
   Ou use o modo Stream com o link de uma rádio (Icecast, Shoutcast, AzuraCast) e "tocando agora".
-- Player profissional com **5 estilos** (Moderno, Vinil, Neon, Claro, Faixa), grade com "no ar agora",
+- Player profissional com **8 estilos** (Moderno, Vinil, Neon, Claro, Faixa, Retrô, Vidro, Gradiente), programa ao vivo (YouTube, link de áudio ou gravação), grade com "no ar agora",
   "Peça sua música" pelo WhatsApp, timer para desligar e controles na tela bloqueada do celular.
 - **TV ao vivo** (YouTube, m3u8 ou iframe), **clima**, **podcast**, botão flutuante e tema **Copa Verde**.
 - Detalhes em [Rádio e TV ao vivo](docs/radio-tv-ao-vivo.md).

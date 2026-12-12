@@ -118,6 +118,7 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
 
     Route::middleware('can.do:radio.manage')->prefix('radio')->name('radio.')->group(function () {
         Route::get('/', [Admin\RadioStudioController::class, 'index'])->name('index');
+        Route::post('ao-vivo', [Admin\RadioStudioController::class, 'toggleLive'])->name('live.toggle');
         Route::post('faixas', [Admin\RadioStudioController::class, 'upload'])->name('upload');
         Route::put('faixas/{track}', [Admin\RadioStudioController::class, 'updateTrack'])->name('track.update');
         Route::delete('faixas/{track}', [Admin\RadioStudioController::class, 'destroyTrack'])->name('track.destroy');

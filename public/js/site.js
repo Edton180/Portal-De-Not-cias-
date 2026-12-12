@@ -238,6 +238,19 @@
       document.documentElement.classList.toggle('radio-on', state === 'playing');
     };
     var auto = radios[0].getAttribute('data-mode') === 'autodj';
+    // programa ao vivo do YouTube: toca só o áudio, com o vídeo escondido (o volume é o do aparelho)
+    var yt = radios[0].getAttribute('data-live-yt'), ytFrame = null;
+    var stopYt = function () { if (ytFrame && ytFrame.parentNode) ytFrame.parentNode.removeChild(ytFrame); ytFrame = null; };
+    var playYt = function () {
+      stopYt();
+      ytFrame = document.createElement('iframe');
+      ytFrame.src = yt;
+      ytFrame.title = 'Áudio ao vivo';
+      ytFrame.setAttribute('allow', 'autoplay; encrypted-media');
+      ytFrame.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;border:0;opacity:.01;pointer-events:none';
+      document.body.appendChild(ytFrame);
+      setState('playing', '');
+    };
     var nowUrl = radios[0].getAttribute('data-now-url');
     var curTrack = null;
     var bind = function (a) {
@@ -278,6 +291,7 @@
     var play = function () {
       setState('loading', 'Carregando...');
       try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+      if (yt) { playYt(); return; }
       if (auto) { make(); syncAuto(); return; }
       var a = make();
       var p = a.play();
@@ -288,6 +302,7 @@
       try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
     };
     var stop = function () {
+      if (yt) { stopYt(); try { sessionStorage.removeItem(KEY); } catch (e) {} setState('idle', ''); return; }
       if (!audio) return;
       audio.pause();
       // para de baixar o áudio ao vivo, para não gastar internet à toa
@@ -298,11 +313,11 @@
     radios.forEach(function (r) {
       var btn = $('[data-radio-toggle]', r);
       if (btn) btn.addEventListener('click', function () {
-        if (audio && !audio.paused) stop();
+        if (yt ? ytFrame : (audio && !audio.paused)) stop();
         else { if (audio) { audio.removeAttribute('src'); audio = null; } play(); }
       });
       var vol = $('[data-radio-vol]', r);
-      if (vol) vol.addEventListener('input', function () { make().volume = parseFloat(vol.value); radios.forEach(function (o) { var v = $('[data-radio-vol]', o); if (v && v !== vol) v.value = vol.value; }); });
+      if (vol) vol.addEventListener('input', function () { if (!yt) make().volume = parseFloat(vol.value); radios.forEach(function (o) { var v = $('[data-radio-vol]', o); if (v && v !== vol) v.value = vol.value; }); });
       var fab = $('[data-radio-fab]', r), panel = $('[data-radio-panel]', r);
       if (fab && panel) fab.addEventListener('click', function () {
         var open = panel.hidden; panel.hidden = !open; fab.setAttribute('aria-expanded', open ? 'true' : 'false');

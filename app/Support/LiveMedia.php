@@ -41,7 +41,61 @@ final class LiveMedia
             return false;
         }
 
+        if (self::radioLive() !== null) {
+            return true;
+        }
+
         return AutoDj::isOn() ? AutoDj::available() : self::safeUrl((string) setting('radio.stream')) !== null;
+    }
+
+    /**
+     * Programa ao vivo ligado agora (botão "No ar" do painel). Fontes: um vídeo/canal ao vivo do YouTube,
+     * o link de outro áudio ao vivo, ou uma gravação do próprio sistema (lista de músicas/programas enviados).
+     *
+     * @return array{kind: string, url: ?string, embed: ?string, title: string, host: string, logo: ?string, playlist: ?int}|null
+     */
+    public static function radioLive(): ?array
+    {
+        if (! (bool) setting('radio.live_on')) {
+            return null;
+        }
+        $kind = (string) setting('radio.live_kind', 'youtube');
+        $title = trim((string) setting('radio.live_title')) ?: 'Programa ao vivo';
+        $base = ['kind' => $kind, 'url' => null, 'embed' => null, 'title' => $title, 'host' => trim((string) setting('radio.live_host')),
+            'logo' => setting('radio.live_logo') ? media_url(setting('radio.live_logo'), 'original') : null, 'playlist' => null];
+        if ($kind === 'youtube') {
+            $embed = self::youtubeEmbed((string) setting('radio.live_url'));
+
+            return $embed ? ['embed' => $embed] + $base : null;
+        }
+        if ($kind === 'stream') {
+            $url = self::safeUrl((string) setting('radio.live_url'));
+
+            return $url ? ['url' => $url] + $base : null;
+        }
+        if ($kind === 'gravacao') {
+            $id = (int) setting('radio.live_playlist');
+
+            return $id > 0 && \App\Models\RadioPlaylist::whereKey($id)->exists() && AutoDj::available() ? ['playlist' => $id] + $base : null;
+        }
+
+        return null;
+    }
+
+    /** Endereço de incorporação (só áudio ao tocar) de um vídeo, live ou canal ao vivo do YouTube; null se o link não for do YouTube. */
+    public static function youtubeEmbed(string $url): ?string
+    {
+        $url = trim($url);
+        $q = 'autoplay=1&controls=0&playsinline=1&rel=0&modestbranding=1';
+        if (preg_match('~^https://(?:www\.|m\.)?youtube\.com/channel/(UC[\w-]{20,24})(?:/live)?/?(?:[?#].*)?$~i', $url, $m)) {
+            return 'https://www.youtube-nocookie.com/embed/live_stream?channel='.$m[1].'&'.$q;
+        }
+        if (preg_match('~^https://(?:www\.|m\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=|live/|embed/|shorts/)([\w-]{11})~i', $url, $m)
+            || preg_match('~^https://youtu\.be/([\w-]{11})~i', $url, $m)) {
+            return 'https://www.youtube-nocookie.com/embed/'.$m[1].'?'.$q;
+        }
+
+        return null;
     }
 
     public static function radioAt(string $place): bool
@@ -95,6 +149,11 @@ final class LiveMedia
 
     public static function radioStream(): ?string
     {
+        $live = self::radioLive();
+        if ($live && $live['url']) {
+            return $live['url'];
+        }
+
         return self::safeUrl((string) setting('radio.stream'));
     }
 
@@ -105,6 +164,9 @@ final class LiveMedia
         'neon' => 'Neon (escuro com equalizador colorido)',
         'claro' => 'Claro e limpo (minimalista)',
         'faixa' => 'Faixa (horizontal, bom para o topo)',
+        'retro' => 'Retrô (rádio antiga, madeira e mostrador)',
+        'vidro' => 'Vidro (translúcido, bonito sobre fotos)',
+        'gradiente' => 'Gradiente (cores vivas da sua cor de destaque)',
     ];
 
     public static function radioSkin(): string
@@ -170,6 +232,11 @@ final class LiveMedia
     /** Programa no ar agora (linha completa) ou null. */
     public static function radioOnAir(): ?array
     {
+        // programa ao vivo ligado no painel tem prioridade sobre a grade
+        if ($live = self::radioLive()) {
+            return ['days' => [], 'from' => 0, 'to' => 0, 'name' => $live['title'], 'label' => $live['title'], 'host' => $live['host'], 'desc' => '', 'playlist' => $live['playlist'], 'live' => true];
+        }
+
         return self::rowNow(self::radioRows());
     }
 

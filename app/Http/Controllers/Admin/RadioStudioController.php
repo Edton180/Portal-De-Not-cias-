@@ -44,6 +44,23 @@ class RadioStudioController extends Controller
         ]);
     }
 
+    /** Botão "No ar / Sair do ar": liga ou desliga o programa ao vivo sem abrir as configurações. */
+    public function toggleLive(Request $request): RedirectResponse
+    {
+        $on = ! (bool) setting('radio.live_on');
+        if ($on && \App\Support\LiveMedia::radioStream() === null && ! setting('radio.live_url') && (string) setting('radio.live_kind') !== 'gravacao') {
+            return back()->with('error', 'Antes de entrar no ar, preencha o programa ao vivo em Configurações › Rádio, TV e extras.');
+        }
+        \App\Support\Settings::set(['radio.live_on' => $on, 'radio.enabled' => $on ? true : (bool) setting('radio.enabled')]);
+        if ($on && \App\Support\LiveMedia::radioLive() === null) {
+            \App\Support\Settings::set(['radio.live_on' => false]);
+
+            return back()->with('error', 'O programa ao vivo está incompleto (link do YouTube/áudio inválido ou lista sem músicas). Confira em Configurações › Rádio, TV e extras.');
+        }
+
+        return back()->with('success', $on ? 'Você está no ar ao vivo.' : 'Programa ao vivo encerrado. A rádio voltou à programação normal.');
+    }
+
     /** Recebe uma música por vez (o painel envia uma a uma, com barra de progresso). */
     public function upload(Request $request): JsonResponse
     {

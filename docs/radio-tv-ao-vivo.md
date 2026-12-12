@@ -49,9 +49,26 @@ de verdade. O navegador carrega o arquivo direto do seu site: não precisa de se
   `stats?json=1` ou AzuraCast `/api/nowplaying/nome`). O player mostra artista, música e capa e atualiza
   sozinho. Sem esse link, mostra o programa no ar.
 
+### Programa ao vivo
+
+Em **Configurações › Rádio, TV e extras › Programa ao vivo** (ou pelo botão **Entrar no ar ao vivo** em
+**Rádio e músicas**), você coloca um programa no ar por cima da programação normal. Enquanto estiver
+ligado, o nome do programa, o apresentador e a logo aparecem no player, e o site mostra "AO VIVO".
+
+| Fonte | Como funciona |
+|---|---|
+| **YouTube ao vivo** | Cole o link da live, do vídeo ou do canal (`/channel/UC.../live`). O player toca **só o áudio** (o vídeo fica escondido). O volume é o do aparelho. |
+| **Link de áudio ao vivo** | Endereço https de um áudio ao vivo (Icecast, Shoutcast, Zeno etc.). Substitui o stream normal enquanto estiver no ar. |
+| **Gravação do próprio sistema** | Escolha uma lista de áudios enviados em **Rádio e músicas** (por exemplo, o programa gravado). Toca sincronizado pelo relógio, como no AutoDJ. |
+
+**Limites honestos:** o sistema não captura microfone nem câmera do navegador para transmitir (isso exige
+servidor de streaming; hospedagem compartilhada não suporta). Para locução de verdade ao vivo, transmita pelo
+YouTube ou por um serviço de streaming de áudio e cole o link aqui. Links HLS (`.m3u8`) não tocam em todos os
+navegadores; prefira YouTube ou Icecast/Shoutcast. Respeite os direitos autorais do que for transmitido.
+
 ### Estilo do player e grade (valem nos dois modos)
 
-- **5 estilos**: Moderno, Vinil (disco girando), Neon, Claro e Faixa, com **cor de destaque** e frase da rádio.
+- **8 estilos**: Moderno, Vinil (disco girando), Neon, Claro, Faixa, Retrô, Vidro e Gradiente, com **cor de destaque** e frase da rádio.
 - **Grade de programação** montada no painel (programa, locutor, começa, termina, dias, descrição). O site
   mostra "no ar agora", "a seguir" e a grade da semana em abas. A caixa de texto avançada
   (`Seg-Sex 06:00-09:00 Nome`) continua funcionando.
