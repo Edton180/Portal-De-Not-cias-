@@ -76,7 +76,9 @@ final class ContentRenderer
             $fundo = preg_match('/^#[0-9a-fA-F]{6}$/', $figure->getAttribute('data-credito-fundo')) ? $figure->getAttribute('data-credito-fundo') : '';
             $texto = preg_match('/^#[0-9a-fA-F]{6}$/', $figure->getAttribute('data-credito-texto')) ? $figure->getAttribute('data-credito-texto') : '';
             $opac = ctype_digit($figure->getAttribute('data-credito-opac')) ? max(0, min(100, (int) $figure->getAttribute('data-credito-opac'))) : null;
+            $opacT = ctype_digit($figure->getAttribute('data-credito-opac-txt')) ? max(0, min(100, (int) $figure->getAttribute('data-credito-opac-txt'))) : null;
             $figure->removeAttribute('data-credito-opac');
+            $figure->removeAttribute('data-credito-opac-txt');
             $figure->removeAttribute('data-credito');
             $figure->removeAttribute('data-credito-pos');
             $figure->removeAttribute('data-credito-fundo');
@@ -102,8 +104,8 @@ final class ContentRenderer
             $wrap->appendChild($img);
             $tag = $doc->createElement('span');
             $tag->setAttribute('class', 'etq etq-'.$pos);
-            if ($fundo !== '' || $texto !== '' || $opac !== null) {
-                $tag->setAttribute('style', ($fundo !== '' ? '--etiq-bg:'.$fundo.';' : '').($opac !== null ? '--etiq-op:'.$opac.'%;' : '').($texto !== '' ? 'color:'.$texto.';' : ''));
+            if ($fundo !== '' || $texto !== '' || $opac !== null || $opacT !== null) {
+                $tag->setAttribute('style', ($fundo !== '' ? '--etiq-bg:'.$fundo.';' : '').($opac !== null ? '--etiq-op:'.$opac.'%;' : '').($opacT !== null ? '--etiq-top:'.$opacT.'%;' : '').($texto !== '' ? '--etiq-txt:'.$texto.';' : ''));
             }
             $tag->appendChild($doc->createTextNode($credit));
             $wrap->appendChild($tag);

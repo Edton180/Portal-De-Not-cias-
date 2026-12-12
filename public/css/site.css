@@ -317,7 +317,7 @@ h1,h2,h3,h4{font-family:var(--f-heading);line-height:1.2;margin:0}
 /* etiqueta de crédito sobre a foto (capa e fotos do texto) */
 .foto-etq{position:relative;display:block}
 .foto-etq img{display:block;width:100%}
-.etq{position:absolute;z-index:2;max-width:calc(100% - 20px);padding:4px 9px;border-radius:4px;background:color-mix(in srgb,var(--etiq-bg,#000) var(--etiq-op,100%),transparent);color:var(--etiq-txt,#fff);font-size:12px;line-height:1.35;pointer-events:none}
+.etq{position:absolute;z-index:2;max-width:calc(100% - 20px);padding:4px 9px;border-radius:4px;background:color-mix(in srgb,var(--etiq-bg,#000) var(--etiq-op,100%),transparent);color:color-mix(in srgb,var(--etiq-txt,#fff) var(--etiq-top,100%),transparent);font-size:12px;line-height:1.35;pointer-events:none}
 .etq-tl{top:10px;left:10px}
 .etq-tc{top:10px;left:50%;transform:translateX(-50%)}
 .etq-tr{top:10px;right:10px}
@@ -672,18 +672,22 @@ body.theme-canopy .radio-topbar{background:#06251a}
 body.theme-canopy .header-live{border-radius:999px}
 
 /* ===== 1.8.1 Busca sempre visível, anúncios que não estouram a largura ===== */
-.hsearch{display:flex;align-items:center;margin-left:auto;background:rgba(127,127,127,.14);border:1px solid rgba(127,127,127,.4);border-radius:999px;transition:box-shadow .15s,background .15s}
-.hsearch:focus-within{background:#fff;box-shadow:0 0 0 3px var(--c-primary);color:#111}
-.hsearch-input{background:transparent;border:0;outline:0;padding:0 4px 0 16px;height:44px;width:clamp(150px,18vw,260px);font-size:16px;color:inherit;min-width:0}
-.hsearch-input::placeholder{color:currentColor;opacity:.65}
-.hsearch .search-toggle{margin:0;width:44px;height:44px;flex:none;border-radius:50%;color:inherit}
-.hsearch:focus-within .search-toggle{color:var(--c-primary)}
+.hsearch{display:flex;align-items:center;margin-left:auto;padding:3px;gap:2px;background:color-mix(in srgb,var(--c-header-text) 7%,transparent);border:1px solid color-mix(in srgb,var(--c-header-text) 24%,transparent);border-radius:999px;transition:box-shadow .15s,background .15s,border-color .15s}
+.hsearch:hover{border-color:color-mix(in srgb,var(--c-header-text) 45%,transparent)}
+.hsearch:focus-within{background:#fff;border-color:var(--c-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-primary) 28%,transparent);color:#111}
+.hsearch-input{background:transparent;border:0;outline:0;padding:0 6px 0 16px;height:38px;width:clamp(150px,18vw,250px);font-size:15px;color:inherit;min-width:0;-webkit-appearance:none;appearance:none}
+.hsearch-input::-webkit-search-cancel-button{display:none}
+.hsearch-input::placeholder{color:currentColor;opacity:.62}
+.hsearch .search-toggle{margin:0;width:38px;height:38px;min-height:0;flex:none;border-radius:50%;background:var(--c-primary);color:#fff}
+.hsearch .search-toggle:hover{background:var(--c-primary);filter:brightness(1.1)}
+.hsearch .search-toggle svg{width:18px;height:18px}
 .header-central .hsearch{position:absolute;right:16px;top:12px;margin:0}
 .header-central .search-toggle{position:static}
 @media (max-width:720px){
-  .hsearch{background:none;border-color:transparent}
+  .hsearch{background:none;border-color:transparent;padding:0}
+  .hsearch .search-toggle{background:none;color:var(--c-header-text);width:46px;height:46px}
+  .hsearch .search-toggle:hover{background:rgba(127,127,127,.22);filter:none}
   .hsearch-input{display:none}
-  .hsearch .search-toggle{width:48px;height:48px}
   .header-central .hsearch{top:8px;right:8px}
 }
 .ad-slide>*,.ad-body>*{min-width:0;max-width:100%}
@@ -807,9 +811,13 @@ body.theme-canopy .header-live{border-radius:999px}
 /* Tema HS: o mesmo Horizonte, com a faixa do nome em azul e o anúncio do topo mais perto do menu */
 body.theme-hs .site-header{background:var(--c-primary)}
 body.theme-hs .site-header .brand-text{color:var(--brand-color,#fff)}
-body.theme-hs .site-header .hsearch-input{background:#fff}
-body.theme-hs .site-header .brand img{background:#fff;border-radius:8px;padding:4px 8px}
+body.theme-hs .hsearch{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}
+body.theme-hs .hsearch .search-toggle{background:#fff;color:var(--c-primary)}
+body.theme-hs .hsearch:focus-within .search-toggle{background:var(--c-primary);color:#fff}
 body.theme-hs .ad--header_top{padding:0;margin:0}
 body.theme-hs .ad--header_top .ad-body{line-height:0}
 body.theme-hs .mainnav{border-bottom:0}
 body.theme-hs .mainnav{border-top:1px solid rgba(255,255,255,.18)}
+
+/* faixa de cima (só a data) não ocupa espaço no celular */
+@media (max-width:768px){.topbar{display:none}}

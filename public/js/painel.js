@@ -414,16 +414,19 @@
       if (t) fig.style.setProperty('--q-txt', t); else fig.style.removeProperty('--q-txt');
       var o = fig.getAttribute('data-credito-opac');
       if (o !== null && o !== '') fig.style.setProperty('--q-op', o + '%'); else fig.style.removeProperty('--q-op');
+      var ot = fig.getAttribute('data-credito-opac-txt');
+      if (ot !== null && ot !== '') fig.style.setProperty('--q-top', ot + '%'); else fig.style.removeProperty('--q-top');
       if (!fig.getAttribute('style')) fig.removeAttribute('style');
     };
-    area.querySelectorAll('figure[data-credito-fundo],figure[data-credito-texto],figure[data-credito-opac]').forEach(aplicarCores);
+    area.querySelectorAll('figure[data-credito-fundo],figure[data-credito-texto],figure[data-credito-opac],figure[data-credito-opac-txt]').forEach(aplicarCores);
     var editarCredito = function (fig) {
       var box = document.createElement('div'); box.className = 'modal'; box.setAttribute('role', 'dialog');
       var lista = 'creditos-prontos-' + Date.now();
       box.innerHTML = '<div class="modal-box" style="width:min(520px,100%)"><div class="modal-head"><strong>Crédito da foto</strong><button type="button" class="modal-close" data-x aria-label="Fechar">×</button></div>'
         + '<div class="modal-body"><div class="field"><label>Texto do crédito (aparece numa etiqueta em cima da foto)</label><input type="text" maxlength="150" data-texto list="' + lista + '" placeholder="Ex.: Reprodução, Divulgação, Foto: Globo"><datalist id="' + lista + '"></datalist><small>Escreva o que quiser ou escolha um crédito pronto.</small></div>'
         + '<div class="field"><label>Posição</label><select data-pos><option value="">Padrão do site</option></select></div>'
-        + '<div class="field"><label class="check"><input type="checkbox" data-cores> Usar cores próprias nesta etiqueta</label><div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap"><label style="margin:0">Cor da etiqueta <input type="color" data-fundo value="#000000"></label><label style="margin:0">Visibilidade da cor: <output data-opac-out>100</output>% <input type="range" min="0" max="100" step="5" value="100" data-opac></label><label style="margin:0">Cor da letra <input type="color" data-texto value="#ffffff"></label></div><small>Sem marcar, vale a cor padrão do site.</small></div>'
+        + '<div class="field"><label class="check"><input type="checkbox" data-cores> Usar cores próprias nesta etiqueta</label><div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap"><label style="margin:0">Cor da etiqueta <input type="color" data-fundo value="#000000"></label><label style="margin:0">Cor da letra <input type="color" data-texto value="#ffffff"></label></div><small>Sem marcar, vale a cor padrão do site.</small></div>'
+        + '<div class="field"><label>Visibilidade da cor da etiqueta: <output data-opac-out>100</output>%</label><input type="range" min="0" max="100" step="5" value="100" data-opac><label style="margin-top:8px">Visibilidade da letra: <output data-opact-out>100</output>%</label><input type="range" min="0" max="100" step="5" value="100" data-opact><small>100% = cor cheia. Vale só para esta foto; o padrão do site fica em Configurações › Logo e ícone.</small></div>'
         + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-ok>Salvar crédito</button><button type="button" class="btn btn-ghost" data-tirar>Tirar crédito</button><button type="button" class="btn btn-ghost" data-x>Cancelar</button></div>'
         + '<hr style="margin:14px 0 10px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost" data-retirar>Retirar da matéria</button><button type="button" class="btn btn-ghost" data-excluir style="color:#b00020">Excluir do sistema</button></div><small>Retirar só tira a foto deste texto; ela continua na biblioteca. Excluir apaga o arquivo da biblioteca.</small></div></div>';
       var dl = box.querySelector('datalist'); prontos.forEach(function (t) { var o = document.createElement('option'); o.value = t; dl.appendChild(o); });
@@ -433,12 +436,18 @@
       var cCores = box.querySelector('[data-cores]'), cFundo = box.querySelector('[data-fundo]'), cTexto = box.querySelector('[data-texto]');
       var f0 = fig.getAttribute('data-credito-fundo'), t0 = fig.getAttribute('data-credito-texto');
       var cOp = box.querySelector('[data-opac]'), oOp = box.querySelector('[data-opac-out]'), o0 = fig.getAttribute('data-credito-opac');
-      cCores.checked = !!(f0 || t0 || o0); if (f0) cFundo.value = f0; if (t0) cTexto.value = t0; if (o0) { cOp.value = o0; oOp.textContent = o0; }
-      cOp.addEventListener('input', function () { oOp.textContent = cOp.value; });
+      var cOpT = box.querySelector('[data-opact]'), oOpT = box.querySelector('[data-opact-out]'), o1 = fig.getAttribute('data-credito-opac-txt');
+      var dOp = (document.querySelector('textarea[data-editor]') || {}).getAttribute ? document.querySelector('textarea[data-editor]') : null;
+      var pOp = o0 !== null && o0 !== '' ? o0 : (dOp && dOp.getAttribute('data-etiq-op')) || '100', pOpT = o1 !== null && o1 !== '' ? o1 : (dOp && dOp.getAttribute('data-etiq-top')) || '100';
+      var tocouOp = o0 !== null && o0 !== '', tocouOpT = o1 !== null && o1 !== '';
+      cCores.checked = !!(f0 || t0); if (f0) cFundo.value = f0; if (t0) cTexto.value = t0;
+      cOp.value = pOp; oOp.textContent = pOp; cOpT.value = pOpT; oOpT.textContent = pOpT;
+      cOp.addEventListener('input', function () { oOp.textContent = cOp.value; tocouOp = true; });
+      cOpT.addEventListener('input', function () { oOpT.textContent = cOpT.value; tocouOpT = true; });
       var fechar = function () { box.remove(); area.focus(); sync(); };
       box.querySelectorAll('[data-x]').forEach(function (b) { b.addEventListener('click', fechar); });
       box.addEventListener('click', function (e) { if (e.target === box) fechar(); });
-      box.querySelector('[data-tirar]').addEventListener('click', function () { ['data-credito', 'data-credito-pos', 'data-credito-fundo', 'data-credito-texto', 'data-credito-opac'].forEach(function (a) { fig.removeAttribute(a); }); aplicarCores(fig); fechar(); });
+      box.querySelector('[data-tirar]').addEventListener('click', function () { ['data-credito', 'data-credito-pos', 'data-credito-fundo', 'data-credito-texto', 'data-credito-opac', 'data-credito-opac-txt'].forEach(function (a) { fig.removeAttribute(a); }); aplicarCores(fig); fechar(); });
       var tirarDoTexto = function () {
         var alvo = fig.closest('figure') || fig; var prox = alvo.nextElementSibling;
         alvo.remove();
@@ -459,7 +468,9 @@
         var t = inp.value.trim();
         if (t) { fig.setAttribute('data-credito', t); } else { fig.removeAttribute('data-credito'); }
         if (t && sel.value) { fig.setAttribute('data-credito-pos', sel.value); } else { fig.removeAttribute('data-credito-pos'); }
-        if (t && cCores.checked) { fig.setAttribute('data-credito-fundo', cFundo.value); fig.setAttribute('data-credito-texto', cTexto.value); fig.setAttribute('data-credito-opac', cOp.value); } else { fig.removeAttribute('data-credito-fundo'); fig.removeAttribute('data-credito-texto'); fig.removeAttribute('data-credito-opac'); }
+        if (t && cCores.checked) { fig.setAttribute('data-credito-fundo', cFundo.value); fig.setAttribute('data-credito-texto', cTexto.value); } else { fig.removeAttribute('data-credito-fundo'); fig.removeAttribute('data-credito-texto'); }
+        if (t && tocouOp) fig.setAttribute('data-credito-opac', cOp.value); else fig.removeAttribute('data-credito-opac');
+        if (t && tocouOpT) fig.setAttribute('data-credito-opac-txt', cOpT.value); else fig.removeAttribute('data-credito-opac-txt');
         aplicarCores(fig);
         fechar();
       };

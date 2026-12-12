@@ -378,6 +378,7 @@ class SettingController extends Controller
             'etiqueta_fundo' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'etiqueta_texto' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'etiqueta_opacidade' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'etiqueta_texto_opacidade' => ['nullable', 'integer', 'min:0', 'max:100'],
             'nome_cor' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'remove_nome_cor' => ['nullable', 'boolean'],
             'etiqueta_posicao' => ['nullable', 'in:'.implode(',', array_keys(CreditTag::POSITIONS))],
@@ -396,6 +397,9 @@ class SettingController extends Controller
         }
         if ($request->has('etiqueta_opacidade')) {
             $out['site.etiqueta_opacidade'] = max(0, min(100, (int) $request->input('etiqueta_opacidade', 100)));
+        }
+        if ($request->has('etiqueta_texto_opacidade')) {
+            $out['site.etiqueta_texto_opacidade'] = max(0, min(100, (int) $request->input('etiqueta_texto_opacidade', 100)));
         }
         if ($request->boolean('remove_nome_cor')) {
             $out['site.nome_cor'] = null;
