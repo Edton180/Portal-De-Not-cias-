@@ -18,6 +18,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
+    /** Nome, endereço ou situação da editoria mudou: o feed RSS guardado em cache é refeito. */
+    protected static function booted(): void
+    {
+        $bump = static fn () => \App\Services\RssFeed::bump();
+        static::saved($bump);
+        static::deleted($bump);
+    }
+
     protected $attributes = ['is_active' => true, 'show_in_menu' => true, 'show_on_home' => true, 'home_style' => 'grade', 'position' => 0];
 
     protected $fillable = [

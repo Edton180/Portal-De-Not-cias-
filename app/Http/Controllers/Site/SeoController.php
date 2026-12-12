@@ -15,7 +15,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
+use App\Services\RssFeed;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 
@@ -56,18 +58,25 @@ class SeoController extends Controller
 
     public function sitemapIndex(): Response
     {
-        $total = Post::published()->count();
-        $pages = max(1, (int) ceil($total / self::PER_SITEMAP));
+        $xml = Cache::remember('sitemap.index', 900, function (): string {
+            $pages = max(1, (int) ceil(Post::published()->count() / self::PER_SITEMAP));
 
-        return $this->xml(view('site.seo.sitemap-index', ['pages' => $pages])->render());
+            return view('site.seo.sitemap-index', ['pages' => $pages])->render();
+        });
+
+        return $this->xml($xml);
     }
 
     /** Google Notícias: só as matérias dos últimos 2 dias. */
     public function newsSitemap(): Response
     {
-        $posts = Post::published()->where('published_at', '>=', now()->subDays(2))->with('category')->latest('published_at')->limit(1000)->get();
+        $xml = Cache::remember('sitemap.news', 300, function (): string {
+            $posts = Post::published()->where('published_at', '>=', now()->subDays(2))->with('category')->latest('published_at')->limit(1000)->get();
 
-        return $this->xml(view('site.seo.sitemap-news', ['posts' => $posts])->render());
+            return view('site.seo.sitemap-news', ['posts' => $posts])->render();
+        });
+
+        return $this->xml($xml);
     }
 
     public function postsSitemap(int $page): Response
@@ -85,19 +94,31 @@ class SeoController extends Controller
 
     public function pagesSitemap(): Response
     {
-        return $this->xml(view('site.seo.sitemap-pages', [
+        return $this->xml(Cache::remember('sitemap.pages', 900, fn (): string => view('site.seo.sitemap-pages', [
             'categories' => Category::active()->get(),
             'pages' => Page::where('is_published', true)->get(),
-        ])->render());
+        ])->render()));
     }
 
-    public function feed(?Category $category = null): Response
+    /**
+     * Feed RSS 2.0. Montado e guardado em cache pelo RssFeed; a URL não aceita parâmetro nenhum
+     * (a query string é ignorada), e o cabeçalho deixa navegador, proxy e CDN guardarem a resposta.
+     */
+    public function feed(Request $request, RssFeed $feed, ?Category $category = null): Response
     {
-        $posts = Post::query()->latestPublished()->with(['category', 'author'])
-            ->when($category, fn ($q) => $q->whereIn('category_id', $category->children()->pluck('id')->push($category->id)))
-            ->limit(40)->get();
+        abort_if($category && ! $category->is_active, 404);
 
-        return response(view('site.seo.feed', ['posts' => $posts, 'category' => $category])->render(), 200, ['Content-Type' => 'application/rss+xml; charset=UTF-8']);
+        $xml = $feed->render($category);
+        $response = response($xml, 200, [
+            'Content-Type' => 'application/rss+xml; charset=UTF-8',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'public, max-age='.RssFeed::TTL.', s-maxage='.RssFeed::TTL.', stale-while-revalidate=60',
+            'ETag' => '"'.md5($xml).'"',
+        ]);
+        // quem já tem a mesma versão recebe só "304 não modificado", sem o corpo
+        $response->isNotModified($request);
+
+        return $response;
     }
 
     /**
@@ -149,6 +170,6 @@ class SeoController extends Controller
 
     private function xml(string $content): Response
     {
-        return response($content, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+        return response($content, 200, ['Content-Type' => 'application/xml; charset=UTF-8', 'Cache-Control' => 'public, max-age=300']);
     }
 }

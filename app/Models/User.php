@@ -21,6 +21,16 @@ class User extends Authenticatable
 {
     use Notifiable;
 
+    /** O nome do autor aparece no feed RSS: se mudou, o feed guardado em cache é refeito (login e outras alterações não mexem nele). */
+    protected static function booted(): void
+    {
+        static::updated(static function (self $user): void {
+            if ($user->wasChanged('name')) {
+                \App\Services\RssFeed::bump();
+            }
+        });
+    }
+
     protected $fillable = [
         'name', 'slug', 'email', 'password', 'role', 'job_title', 'bio', 'avatar_path', 'social',
         'is_active', 'show_author_page', 'last_login_at',

@@ -2,6 +2,21 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.4 — dezembro de 2026
+
+**Segurança: feed RSS (/feed) e proteção contra abuso**
+- O feed RSS agora fica guardado em cache por 10 minutos e é refeito sozinho quando uma matéria é criada, editada, apagada ou restaurada, ou quando muda o nome do site, uma editoria ou o nome de um autor. Matérias agendadas entram no horário marcado.
+- Limite de requisições por IP no feed (30 por minuto e 300 por hora), com resposta 429. O feed sempre tem no máximo 30 itens, e nenhum parâmetro da URL muda isso (a query string é ignorada).
+- Só matérias publicadas aparecem (nunca rascunho, agendada, arquivada ou apagada). Editoria desativada deixa de abrir em `/feed/{editoria}`.
+- `dc:creator` mostra só o nome público do autor; se o nome for um e-mail, um endereço ou um login genérico (admin, root...), aparece o nome do portal. A consulta não traz mais o texto completo das matérias nem as colunas internas do autor.
+- `description` leva só o resumo, sem HTML. Todo texto é limpo de caracteres proibidos em XML (que quebravam o feed) e escapado; endereços só aceitam http e https.
+- Cabeçalhos: `Content-Type: application/rss+xml; charset=UTF-8`, `X-Content-Type-Options: nosniff`, `Cache-Control` público de 10 minutos, `ETag` com resposta 304. O feed não envia cookie de sessão, então navegador, proxy e CDN podem guardá-lo. Um Host falso não contamina o cache.
+- Mapas do site (`sitemap*.xml`) agora também têm cache curto e limite por IP; a busca e o clique em banner têm limite por IP (30 por minuto), contra raspagem e robôs que inflam contagens.
+- O cookie de sessão passa a ser sempre "somente https" quando o site é aberto por https, mesmo que o endereço do `.env` esteja com http.
+- **Rodapé editável:** o texto "© 2026 Portal HS. Todos os direitos reservados." agora pode ser trocado em Configurações › Geral (campo "Texto de direitos reservados"). Vazio, continua o texto padrão; `{ano}` vira o ano atual sozinho. O que já existe não muda.
+- **Tradução do navegador:** o idioma do site sai do idioma configurado (`lang` na página, `og:locale` e cabeçalho `Content-Language`), para o Chrome, Edge e Safari oferecerem a tradução automática para qualquer língua; nada no site bloqueia o tradutor.
+- Testes novos cobrem tudo isso (feed, cabeçalhos, cache, limites, XML malicioso, Host falso). A atualização não mexe em matérias, configurações, uploads nem no `.env`.
+
 ## 1.9.3 — dezembro de 2026
 
 **Instalação nova na Hostinger (e em qualquer hospedagem)**

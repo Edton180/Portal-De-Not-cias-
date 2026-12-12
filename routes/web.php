@@ -246,12 +246,23 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
 Route::get('/', [Site\HomeController::class, 'index'])->name('home');
 Route::get('robots.txt', [Site\SeoController::class, 'robots'])->name('robots');
 Route::get('ads.txt', [Site\SeoController::class, 'adsTxt'])->name('ads.txt');
-Route::get('sitemap.xml', [Site\SeoController::class, 'sitemapIndex'])->name('sitemap');
-Route::get('sitemap-noticias.xml', [Site\SeoController::class, 'newsSitemap'])->name('sitemap.news');
-Route::get('sitemap-materias-{page}.xml', [Site\SeoController::class, 'postsSitemap'])->whereNumber('page')->name('sitemap.posts');
-Route::get('sitemap-paginas.xml', [Site\SeoController::class, 'pagesSitemap'])->name('sitemap.pages');
-Route::get('feed', [Site\SeoController::class, 'feed'])->name('feed');
-Route::get('feed/{category:slug}', [Site\SeoController::class, 'feed'])->name('feed.category');
+Route::get('sitemap.xml', [Site\SeoController::class, 'sitemapIndex'])->middleware('throttle:60,1')->name('sitemap');
+Route::get('sitemap-noticias.xml', [Site\SeoController::class, 'newsSitemap'])->middleware('throttle:60,1')->name('sitemap.news');
+Route::get('sitemap-materias-{page}.xml', [Site\SeoController::class, 'postsSitemap'])->middleware('throttle:60,1')->whereNumber('page')->name('sitemap.posts');
+Route::get('sitemap-paginas.xml', [Site\SeoController::class, 'pagesSitemap'])->middleware('throttle:60,1')->name('sitemap.pages');
+// RSS: limite de requisições por IP e sem sessão/cookie (assim a resposta pode ser guardada por navegador, proxy e CDN)
+Route::middleware('throttle:feed')->withoutMiddleware([
+    \Illuminate\Cookie\Middleware\EncryptCookies::class,
+    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+    \Illuminate\Session\Middleware\StartSession::class,
+    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+    \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+    \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,
+])->group(function (): void {
+    Route::get('feed', [Site\SeoController::class, 'feed'])->name('feed');
+    Route::get('feed/{category:slug}', [Site\SeoController::class, 'feed'])->name('feed.category');
+});
 Route::get('favicon.ico', [Site\SeoController::class, 'favicon'])->name('favicon');
 Route::get('manifest.webmanifest', [Site\SeoController::class, 'manifest'])->name('manifest');
 
@@ -263,7 +274,7 @@ Route::get('radio/agora', [Site\LiveController::class, 'radioNow'])->middleware(
 Route::get('radio/janela', [Site\LiveController::class, 'radioWindow'])->name('radio.window');
 Route::get('tv-ao-vivo', [Site\LiveController::class, 'tv'])->name('tv');
 Route::get('opiniao', [Site\ListController::class, 'opinion'])->name('opinion');
-Route::get('busca', [Site\ListController::class, 'search'])->name('search');
+Route::get('busca', [Site\ListController::class, 'search'])->middleware('throttle:30,1')->name('search');
 Route::get('autor/{slug}', [Site\ListController::class, 'author'])->name('author.show');
 Route::get('tag/{slug}', [Site\ListController::class, 'tag'])->name('tag.show');
 Route::get('pagina/{slug}', [Site\PageController::class, 'show'])->name('page.show');
@@ -277,7 +288,7 @@ Route::post('newsletter', [Site\NewsletterController::class, 'subscribe'])->midd
 Route::get('newsletter/confirmar/{token}', [Site\NewsletterController::class, 'confirm'])->name('newsletter.confirm');
 Route::get('newsletter/cancelar/{token}', [Site\NewsletterController::class, 'unsubscribe'])->name('newsletter.unsubscribe');
 
-Route::get('publicidade/{ad}/clique', [Site\AdClickController::class, 'click'])->name('ads.click');
+Route::get('publicidade/{ad}/clique', [Site\AdClickController::class, 'click'])->middleware('throttle:30,1')->name('ads.click');
 
 // Link curto de cada matéria (botão "Copiar link"): /n/123
 Route::get('n/{id}', [Site\PostController::class, 'short'])->whereNumber('id')->name('post.short');

@@ -66,7 +66,14 @@ class AppServiceProvider extends ServiceProvider
             // banco ainda não instalado
         }
 
+        // Página aberta por https: o cookie de sessão só viaja por https, mesmo que o APP_URL do .env esteja com http
+        if (! $this->app->runningInConsole() && request()->isSecure()) {
+            config(['session.secure' => true]);
+        }
+
         RateLimiter::for('forms', fn (Request $r) => Limit::perMinute(6)->by($r->ip()));
         RateLimiter::for('comments', fn (Request $r) => Limit::perMinute(4)->by($r->ip()));
+        // RSS: leitores de feed pedem de tempos em tempos; isto barra robôs e raspagem abusiva sem atrapalhar ninguém
+        RateLimiter::for('feed', fn (Request $r) => [Limit::perMinute(30)->by('feed:'.$r->ip()), Limit::perHour(300)->by('feed-h:'.$r->ip())]);
     }
 }

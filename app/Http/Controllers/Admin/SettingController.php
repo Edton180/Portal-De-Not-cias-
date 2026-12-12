@@ -68,6 +68,7 @@ class SettingController extends Controller
                 'site.address' => ['nullable', 'string', 'max:250'],
                 'site.editor_in_chief' => ['nullable', 'string', 'max:150'],
                 'site.cnpj' => ['nullable', 'string', 'max:30'],
+                'site.copyright' => ['nullable', 'string', 'max:200'],
             ]),
             'redes' => $this->socialValues($request, $media),
             'aovivo' => $this->liveValues($request, $media),
