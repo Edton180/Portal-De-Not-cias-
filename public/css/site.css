@@ -869,3 +869,5 @@ body .site-header .brand img,body .footer-brand img{background:none!important;bo
 .card-overlay.has-img .card-img img{height:100%;min-height:100%;object-fit:cover}
 .card-overlay.has-img .card-body{grid-area:1/1;position:relative;align-self:end;left:auto;right:auto;bottom:auto}
 .hl-mosaic{align-items:stretch}
+.card-overlay .card-title{overflow-wrap:break-word;hyphens:auto}
+@media (max-width:768px){.card-overlay .card-body{padding:12px}.hl-mosaic .card-title{font-size:clamp(14px,4.2vw,17px)}.hl-mosaic>.card:first-child .card-title{font-size:clamp(20px,6vw,28px)}}

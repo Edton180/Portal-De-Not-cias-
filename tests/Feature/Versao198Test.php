@@ -162,5 +162,6 @@ class Versao198Test extends TestCase
         $css = (string) file_get_contents(public_path('css/site.css'));
         $this->assertStringContainsString('.card-overlay.has-img{display:grid}', $css);
         $this->assertStringContainsString('.card-overlay.has-img .card-body{grid-area:1/1;position:relative', $css);
+        $this->assertStringContainsString('.card-overlay .card-title{overflow-wrap:break-word', $css);
     }
 }
