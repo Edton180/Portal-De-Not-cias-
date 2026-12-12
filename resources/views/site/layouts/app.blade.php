@@ -68,24 +68,14 @@
 
 @if (\App\Support\LiveMedia::radioAt('topbar'))<div class="radio-topbar">@include('site.partials.radio-player', ['variant' => 'bar'])</div>@endif
 
+@if (setting('ui.show_date', true) || \App\Support\LiveMedia::weatherOn())
 <div class="topbar">
     <div class="wrap topbar-in">
         @if (setting('ui.show_date', true))<span class="topbar-date">{{ ucfirst(date_long_br()) }}</span>@endif
         @if (\App\Support\LiveMedia::weatherOn())<a class="topbar-weather" href="{{ \App\Support\LiveMedia::safeUrl((string) setting('weather.url')) }}" target="_blank" rel="noopener">@include('site.partials.icon', ['n' => 'cloud', 'size' => 16]) {{ setting('weather.city') ?: 'Clima' }}</a>@endif
-        <nav class="topbar-links" aria-label="Links rápidos">
-            @foreach ($feed->menu('top') as $item)
-                <a href="{{ $item->href }}" @if ($item->new_tab) target="_blank" rel="noopener" @endif>{{ $item->label }}</a>
-            @endforeach
-            @if (setting('tips.enabled', true))<a href="{{ route('tips.create') }}">Envie sua notícia</a>@endif
-        </nav>
-        <div class="topbar-social">@include('site.partials.social', ['size' => 16])</div>
-        @if (auth()->check())
-            <a class="topbar-login" href="{{ route('admin.dashboard') }}">Painel</a>
-        @elseif (setting('ui.show_login', true))
-            <a class="topbar-login" href="{{ route('login') }}">Entrar</a>
-        @endif
     </div>
 </div>
+@endif
 
 <header class="site-header">
     <div class="wrap header-in">
@@ -180,6 +170,8 @@
             <ul>
                 @foreach ($feed->menu('footer') as $item)<li><a href="{{ $item->href }}" @if ($item->new_tab) target="_blank" rel="noopener" @endif>{{ $item->label }}</a></li>@endforeach
                 @foreach ($feed->footerPages() as $p)<li><a href="{{ route('page.show', $p->slug) }}">{{ $p->title }}</a></li>@endforeach
+                @php($jaNoRodape = $feed->menu('footer')->pluck('href')->all())
+                @foreach ($feed->menu('top') as $item)@unless (in_array($item->href, $jaNoRodape, true))<li><a href="{{ $item->href }}" @if ($item->new_tab) target="_blank" rel="noopener" @endif>{{ $item->label }}</a></li>@endunless @endforeach
                 <li><a href="{{ route('contact') }}">Fale conosco</a></li>
             </ul>
         </div>
@@ -211,6 +203,11 @@
             @if (setting('site.address')) {{ setting('site.address') }}. @endif
             @if (setting('privacy.dpo_email')) Encarregado de dados (LGPD): <a href="mailto:{{ setting('privacy.dpo_email') }}">{{ setting('privacy.dpo_email') }}</a>. @endif
         </p>
+        @if (auth()->check())
+            <p class="footer-login"><a href="{{ route('admin.dashboard') }}">Painel</a></p>
+        @elseif (setting('ui.show_login', true))
+            <p class="footer-login"><a href="{{ route('login') }}">Entrar</a></p>
+        @endif
         <p class="credit">Desenvolvido por <a href="{{ config('portal.author.url') }}" target="_blank" rel="noopener">{{ config('portal.author.name') }}</a></p>
     </div>
 </footer>

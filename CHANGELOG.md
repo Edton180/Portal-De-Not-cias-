@@ -2,6 +2,12 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.6 — dezembro de 2026
+
+- **Fotos repetidas:** a tela do painel não fazia nada porque a política de segurança do site bloqueia scripts escritos dentro da página. O script foi para o arquivo do painel e a simulação/limpeza passam a rodar.
+- **Topo do site:** a faixa de cima mostra só data e clima. Links rápidos, "Envie sua notícia" e redes sociais, que já estão no rodapé, não se repetem mais no topo (vale para todos os temas). Os links do menu "Topo" que não estavam no rodapé passam a aparecer na coluna Institucional.
+- **Entrar / Painel:** o link foi para o rodapé e pode ser ligado ou desligado em Configurações › Geral. Desligado, a página /entrar continua funcionando.
+
 ## 1.9.5 — dezembro de 2026
 
 - **Fotos repetidas nas matérias importadas, corrigido.** O site antigo guardava cada foto em dois arquivos com o mesmo nome (`.webp` e o original `.jpeg`/`.png`) e a importação tratava cada arquivo como uma foto: a capa saía repetida no começo do texto e cada foto da galeria saía em par. O importador agora traz uma foto por nome-base (prefere `.webp`).
