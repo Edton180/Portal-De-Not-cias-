@@ -106,6 +106,8 @@ class SeoController extends Controller
      */
     public function feed(Request $request, RssFeed $feed, ?Category $category = null): Response
     {
+        // desligado em Configurações › SEO e Google: o feed deixa de existir para o público
+        abort_unless((bool) setting('site.rss_enabled'), 404);
         abort_if($category && ! $category->is_active, 404);
 
         $xml = $feed->render($category);

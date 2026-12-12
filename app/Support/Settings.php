@@ -48,6 +48,7 @@ final class Settings
         'site.editor_in_chief' => null,
         'site.cnpj' => null,
         'site.copyright' => null,
+        'site.rss_enabled' => true,
 
         // domínio e e-mail (só super admin)
         'site.url' => null,

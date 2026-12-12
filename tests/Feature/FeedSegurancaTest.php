@@ -309,4 +309,30 @@ class FeedSegurancaTest extends TestCase
         $this->assertStringStartsWith("\x89PNG", (string) file_get_contents($r->baseResponse->getFile()->getPathname()));
         $this->assertNotEmpty($this->get('/manifest.webmanifest')->assertOk()->json('icons'));
     }
+
+    public function test_rss_can_be_turned_off_and_on_in_the_admin_panel(): void
+    {
+        $post = $this->makePost(['title' => 'Notícia do feed']);
+        $this->get('/feed')->assertOk();
+        $this->assertStringContainsString('application/rss+xml', $this->get('/')->getContent(), 'ligado por padrão');
+        $this->get($post->category->url())->assertOk()->assertSee('RSS desta editoria');
+
+        $admin = $this->user();
+        $seo = ['seo' => ['description' => 'Descrição']];
+        $this->actingAs($admin)->get('/painel/configuracoes/seo')->assertOk()->assertSee('Feed RSS ligado');
+
+        // desligar (a caixa vem desmarcada)
+        $this->actingAs($admin)->put('/painel/configuracoes/seo', $seo)->assertSessionHasNoErrors();
+        $this->get('/feed')->assertNotFound();
+        $this->get('/feed/'.$post->category->slug)->assertNotFound();
+        $home = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('application/rss+xml', $home);
+        $this->assertStringNotContainsString('>RSS</a>', $home);
+        $this->get($post->category->url())->assertOk()->assertDontSee('RSS desta editoria');
+
+        // ligar de novo
+        $this->actingAs($admin)->put('/painel/configuracoes/seo', $seo + ['site' => ['rss_enabled' => '1']])->assertSessionHasNoErrors();
+        $this->get('/feed')->assertOk()->assertSee('Notícia do feed');
+        $this->assertStringContainsString('application/rss+xml', $this->get('/')->getContent());
+    }
 }

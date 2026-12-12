@@ -83,7 +83,7 @@ class SettingController extends Controller
                 'analytics.gtm' => ['nullable', 'regex:/^GTM-[A-Z0-9]{4,12}$/'],
                 'analytics.meta_pixel' => ['nullable', 'regex:/^\d{6,20}$/'],
                 'analytics.google_ads' => ['nullable', 'regex:/^AW-\d{6,15}$/'],
-            ], ['analytics.ga4.regex' => 'O ID do Google Analytics 4 começa com G- (ex.: G-ABC123XYZ).', 'analytics.gtm.regex' => 'O ID do Tag Manager começa com GTM-.', 'analytics.meta_pixel.regex' => 'O ID do Pixel tem só números.']),
+            ], ['analytics.ga4.regex' => 'O ID do Google Analytics 4 começa com G- (ex.: G-ABC123XYZ).', 'analytics.gtm.regex' => 'O ID do Tag Manager começa com GTM-.', 'analytics.meta_pixel.regex' => 'O ID do Pixel tem só números.']) + ['site.rss_enabled' => $request->boolean('site.rss_enabled')],
             'anuncios' => $this->adsValues($request),
             'conteudo' => $request->validate([
                 'comments.mode' => ['required', 'in:native,off'],
