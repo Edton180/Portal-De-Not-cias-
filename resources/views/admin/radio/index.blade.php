@@ -3,6 +3,14 @@
 @section('subtitle', 'Envie suas músicas e monte as listas. Com o modo "Rádio própria", o site toca tudo sozinho, como uma rádio no ar.')
 @section('content')
 <div class="card">
+    <h2>Programa ao vivo</h2>
+    @php($liveOn = (bool) setting('radio.live_on'))
+    <p>@if ($liveOn)<b style="color:#d90f1a">● NO AR:</b> {{ setting('radio.live_title') ?: 'Programa ao vivo' }}@else Nenhum programa ao vivo agora. A rádio segue a programação normal.@endif</p>
+    <form method="post" action="{{ route('admin.radio.live.toggle') }}" style="display:inline">@csrf<button class="btn {{ $liveOn ? 'btn-danger' : '' }}" type="submit">{{ $liveOn ? 'Sair do ar' : 'Entrar no ar ao vivo' }}</button></form>
+    <a class="btn btn-light" href="{{ route('admin.settings.edit', 'aovivo') }}">Configurar o programa ao vivo</a>
+</div>
+
+<div class="card">
     <h2>Situação</h2>
     @php($auto = \App\Support\AutoDj::isOn())
     <p>Modo da rádio: <b>{{ $auto ? 'Rádio própria (toca as músicas daqui)' : 'Link de uma rádio no ar (stream)' }}</b>

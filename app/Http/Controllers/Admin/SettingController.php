@@ -149,6 +149,12 @@ class SettingController extends Controller
             'radio.places' => ['nullable', 'array'],
             'radio.places.*' => ['in:'.implode(',', $radioPlaces)],
             'radio.logo_file' => ['nullable', 'image', 'max:2048'],
+            'radio.live_kind' => ['nullable', 'in:youtube,stream,gravacao'],
+            'radio.live_url' => ['nullable', 'url', 'max:500'],
+            'radio.live_title' => ['nullable', 'string', 'max:80'],
+            'radio.live_host' => ['nullable', 'string', 'max:80'],
+            'radio.live_playlist' => ['nullable', 'integer', 'exists:radio_playlists,id'],
+            'radio.live_logo_file' => ['nullable', 'image', 'max:2048'],
             'tv.name' => ['nullable', 'string', 'max:80'],
             'tv.source' => ['nullable', 'string', 'max:2000'],
             'tv.schedule' => ['nullable', 'string', 'max:4000'],
@@ -175,6 +181,14 @@ class SettingController extends Controller
             $logo = $media->store($request->file('radio.logo_file'), $request->user(), 'radio', null, 'marca')->path;
         }
         unset($data['radio']['logo_file']);
+        $liveLogo = setting('radio.live_logo');
+        if ($request->boolean('remove_radio_live_logo')) {
+            $liveLogo = null;
+        }
+        if ($request->hasFile('radio.live_logo_file')) {
+            $liveLogo = $media->store($request->file('radio.live_logo_file'), $request->user(), 'radio-ao-vivo', null, 'marca')->path;
+        }
+        unset($data['radio']['live_logo_file']);
         $data['radio']['places'] = array_values((array) ($data['radio']['places'] ?? []));
         // grade montada no painel: só entram linhas com nome, horário e pelo menos um dia
         $data['radio']['grade'] = array_values(array_filter(array_map(fn ($g) => [
@@ -193,9 +207,11 @@ class SettingController extends Controller
         // o interruptor "ativar" só liga se o link foi digitado: sem link, nada aparece
         return $out + [
             'radio.logo' => $logo,
+            'radio.live_logo' => $liveLogo,
+            'radio.live_on' => $request->boolean('radio.live_on'),
             'radio.request' => $request->boolean('radio.request'),
             'radio.shuffle' => $request->boolean('radio.shuffle'),
-            'radio.enabled' => $request->boolean('radio.enabled') && (! empty($data['radio']['stream']) || ($data['radio']['mode'] ?? 'stream') === 'autodj'),
+            'radio.enabled' => $request->boolean('radio.enabled') && (! empty($data['radio']['stream']) || ($data['radio']['mode'] ?? 'stream') === 'autodj' || $request->boolean('radio.live_on')),
             'tv.enabled' => $request->boolean('tv.enabled') && ! empty($data['tv']['source']),
             'weather.enabled' => $request->boolean('weather.enabled') && ! empty($data['weather']['url']),
             'podcast.enabled' => $request->boolean('podcast.enabled'),

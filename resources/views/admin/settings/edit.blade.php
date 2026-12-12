@@ -304,6 +304,26 @@
 <div class="row"><div class="field"><label>Nome da rádio</label><input type="text" name="radio[name]" value="{{ $v('radio.name') }}" maxlength="80" placeholder="Rádio do Portal 104,7"></div><div class="field"><label>Link do áudio (stream) — só no modo "link de uma rádio"</label><input type="url" name="radio[stream]" value="{{ $v('radio.stream') }}" placeholder="https://servidor.com:8000/radio"><small>É o endereço que a sua plataforma de rádio (Icecast, Shoutcast, Radios.com.br, Zeno...) fornece. Use <strong>https://</strong>: o navegador bloqueia áudio http em site seguro.</small></div></div>
             <div class="row"><div class="field"><label>Programa no ar (texto fixo)</label><input type="text" name="radio[program]" value="{{ $v('radio.program') }}" maxlength="120" placeholder="Comando da Madrugada"><small>Usado quando nenhum horário da programação estiver valendo.</small></div>
             <div class="field"><label>Logo da rádio (opcional)</label>@if (setting('radio.logo'))<img src="{{ media_url(setting('radio.logo'), 'original') }}" alt="" style="height:36px;display:block;margin-bottom:4px"><label class="check"><input type="checkbox" name="remove_radio_logo" value="1"> remover</label>@endif<input type="file" name="radio[logo_file]" accept="image/*"></div></div>
+            <h3 style="margin-top:16px">Programa ao vivo</h3>
+            <p class="help">Coloque um programa ao vivo no ar por cima da programação normal. Para entrar e sair do ar mais rápido, use o botão em <a href="{{ route('admin.radio.index') }}">Rádio e músicas</a>.</p>
+            <label class="check"><input type="checkbox" name="radio[live_on]" value="1" @checked($chk('radio.live_on'))> No ar agora (programa ao vivo ligado)</label>
+            <div class="row">
+                <div class="field"><label>De onde vem o programa ao vivo</label>
+                    <select name="radio[live_kind]">
+                        <option value="youtube" @selected($v('radio.live_kind') === 'youtube' || $v('radio.live_kind') === '')>Transmissão ao vivo do YouTube (só o áudio)</option>
+                        <option value="stream" @selected($v('radio.live_kind') === 'stream')>Link de áudio ao vivo (Icecast, Shoutcast, Zeno, etc.)</option>
+                        <option value="gravacao" @selected($v('radio.live_kind') === 'gravacao')>Gravação do próprio sistema (lista de áudios enviados)</option>
+                    </select></div>
+                <div class="field"><label>Link do YouTube ou do áudio</label><input type="url" name="radio[live_url]" value="{{ $v('radio.live_url') }}" placeholder="https://www.youtube.com/watch?v=... ou https://youtube.com/channel/UC.../live"><small>YouTube: link da live, do vídeo ou do canal (/live). Não precisa para "gravação do sistema".</small></div>
+            </div>
+            <div class="row">
+                <div class="field"><label>Nome do programa ao vivo</label><input type="text" name="radio[live_title]" value="{{ $v('radio.live_title') }}" maxlength="80" placeholder="Jornal HS ao vivo"></div>
+                <div class="field"><label>Apresentador (opcional)</label><input type="text" name="radio[live_host]" value="{{ $v('radio.live_host') }}" maxlength="80"></div>
+            </div>
+            <div class="row">
+                <div class="field"><label>Gravação do sistema: qual lista toca</label><select name="radio[live_playlist]"><option value="">Escolha uma lista</option>@foreach ($listas as $l)<option value="{{ $l->id }}" @selected((int) $v('radio.live_playlist') === $l->id)>{{ $l->name }}</option>@endforeach</select><small>Envie o programa gravado em <a href="{{ route('admin.radio.index') }}">Rádio e músicas</a>, monte uma lista e escolha aqui.</small></div>
+                <div class="field"><label>Logo do programa ao vivo (opcional)</label>@if (setting('radio.live_logo'))<img src="{{ media_url(setting('radio.live_logo'), 'original') }}" alt="" style="height:36px;display:block;margin-bottom:4px"><label class="check"><input type="checkbox" name="remove_radio_live_logo" value="1"> remover</label>@endif<input type="file" name="radio[live_logo_file]" accept="image/*"><small>Aparece no player enquanto o programa estiver no ar.</small></div>
+            </div>
             <h3 style="margin-top:16px">Visual do player</h3>
             <div class="row">
                 <div class="field"><label>Estilo do player</label>

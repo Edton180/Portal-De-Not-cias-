@@ -30,6 +30,15 @@ final class AutoDj
 
     public static function isOn(): bool
     {
+        $live = LiveMedia::radioLive();
+        if ($live && $live['kind'] === 'gravacao') {
+            return true;
+        }
+        // ao vivo por YouTube ou por link: o AutoDJ fica de lado enquanto durar
+        if ($live) {
+            return false;
+        }
+
         return self::mode() === 'autodj';
     }
 

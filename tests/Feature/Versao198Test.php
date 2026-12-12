@@ -66,7 +66,8 @@ class Versao198Test extends TestCase
     public function test_capa_sem_fundo_desfocado_e_cantos_retos(): void
     {
         $css = (string) file_get_contents(public_path('css/site.css'));
-        $this->assertStringNotContainsString('blur(', $css);
+        // sem fundo desfocado atrás das fotos (o estilo "Vidro" do player usa backdrop-filter, que é outra coisa)
+        $this->assertSame(0, preg_match('/(?<![\w-])filter:blur\(/', $css));
         $this->assertStringContainsString('body{--radius:0px', $this->get('/')->assertOk()->getContent());
         Settings::set(['ui.cantos_retos' => false]);
         $this->assertStringNotContainsString('body{--radius:0px', $this->get('/')->getContent());

@@ -47,6 +47,8 @@ class LiveController extends Controller
             'song' => $auto ? ['title' => $auto['track']->title, 'artist' => (string) $auto['track']->artist, 'art' => null] : RadioNowPlaying::current(),
             'program' => LiveMedia::radioNow(),
             'host' => $air['host'] ?? '',
+            'live' => (bool) ($air['live'] ?? false),
+            'logo' => LiveMedia::radioLive()['logo'] ?? null,
             'next' => $next ? ['name' => $next['name'], 'when' => $next['when']] : null,
         ])->header('Cache-Control', 'no-store');
     }

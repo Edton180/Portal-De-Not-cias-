@@ -836,3 +836,23 @@ body .site-header .brand img,body .footer-brand img{background:none!important;bo
 @media (max-width:768px){.brand.brand-lado{gap:var(--gap-c,8px)}.brand.brand-embaixo{gap:var(--gapv-c,4px)}}
 /* texto fixo no fim da matéria */
 .post-fim{margin:22px 0 10px;padding:12px 16px;border-radius:var(--radius);line-height:1.35}
+
+/* novos estilos do player da rádio */
+.skin-retro{background:linear-gradient(180deg,#5a3a1c,#3b2411);color:#f6e7c8;border:2px solid #2a1a0b;box-shadow:inset 0 0 0 2px #7a5430}
+.skin-retro .radio-song,.skin-retro .radio-program,.skin-retro .radio-next,.skin-retro .radio-name{color:#f6e7c8}
+.skin-retro .radio-live{background:#e8b04a;color:#2a1a0b}.skin-retro .radio-live i{background:#2a1a0b}
+.skin-retro .radio-cover{background:#2a1a0b;border:3px solid #e8b04a;border-radius:50%}
+.skin-retro .radio-btn{background:#e8b04a;color:#2a1a0b;box-shadow:0 0 0 4px #2a1a0b}
+.skin-retro .radio-eq i{background:#e8b04a}
+.skin-retro .radio-controls{border-color:#7a5430}.skin-retro .radio-act,.skin-retro .radio-sleep select{border-color:#7a5430;color:#f6e7c8;background:transparent}.skin-retro .radio-sleep option{color:#111}
+.skin-vidro{background:rgba(20,24,32,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.skin-vidro .radio-song,.skin-vidro .radio-program,.skin-vidro .radio-next,.skin-vidro .radio-name{color:#fff}
+.skin-vidro .radio-cover{background:rgba(255,255,255,.14)}
+.skin-vidro .radio-controls{border-color:rgba(255,255,255,.25)}.skin-vidro .radio-act,.skin-vidro .radio-sleep select{border-color:rgba(255,255,255,.4);color:#fff;background:transparent}.skin-vidro .radio-sleep option{color:#111}
+.skin-gradiente{background:linear-gradient(135deg,var(--rc,#1f7a45),color-mix(in srgb,var(--rc,#1f7a45) 45%,#000));color:#fff;border:0}
+.skin-gradiente .radio-song,.skin-gradiente .radio-program,.skin-gradiente .radio-next,.skin-gradiente .radio-name{color:#fff}
+.skin-gradiente .radio-btn{background:#fff;color:var(--rc,#1f7a45)}
+.skin-gradiente .radio-eq i{background:#fff}
+.skin-gradiente .radio-cover{background:rgba(255,255,255,.18)}
+.skin-gradiente .radio-controls{border-color:rgba(255,255,255,.3)}.skin-gradiente .radio-act,.skin-gradiente .radio-sleep select{border-color:rgba(255,255,255,.5);color:#fff;background:transparent}.skin-gradiente .radio-sleep option{color:#111}
+.radio-live-banner{display:inline-block;margin-top:4px;font-size:12px;font-weight:800;color:#d90f1a}
