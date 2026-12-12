@@ -1,6 +1,8 @@
 {{-- Cartão de notícia. $v (variante): lead, big, medium, small, list, text, overlay, opinion --}}
 @php
     $v = $v ?? 'medium';
+    // estilo escolhido na matéria (ou o padrão do site): foto em cima e texto embaixo em vez do título sobre a foto
+    if ($v === 'overlay' && ($p->card_estilo ?: setting('ui.card_estilo', 'sobre')) === 'separado') { $v = 'big'; }
     $img = in_array($v, ['lead', 'big', 'overlay'], true) ? 'large' : ($v === 'medium' ? 'medium' : 'thumb');
     $cover = $p->coverUrl($img);
     $kicker = $p->kickerText();

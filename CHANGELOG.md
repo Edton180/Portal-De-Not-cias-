@@ -8,6 +8,11 @@
 - **Visibilidade da cor também na letra da etiqueta de crédito:** duas barras (cor da etiqueta e cor da letra), com padrão do site em Configurações › Logo e ícone, valor próprio da capa de cada matéria e de cada foto do texto. A visibilidade vale mesmo sem marcar "usar cores próprias".
 - **Logo do cabeçalho e do rodapé sem moldura criada pelo sistema, em todos os temas:** aparece exatamente como foi enviado.
 - **Faixa do topo removida:** a data (e o clima, se ligado) agora ficam no rodapé, em todos os temas, no computador e no celular.
+- **Capa e cards sem bordas desfocadas:** a foto preenche toda a área (cards e vídeos cortam o excesso, a capa da matéria usa a largura toda).
+- **Card com foto separada do texto (opcional):** em Configurações › Botões, escolha o padrão do site; cada matéria pode escolher o seu.
+- **Sem repetição no caminho da matéria:** "Início › Política" não é mais repetido pela etiqueta acima do título.
+- **Cantos quadrados** em todos os temas (opção em Configurações › Botões; ligada).
+- **"Nossas redes sociais" no fim de cada matéria**, com os ícones já configurados; o título é editável e o bloco pode ser desligado (Configurações › Redes sociais).
 - **Fonte e tamanho da matéria** passam a ficar logo acima do texto no editor, onde são fáceis de achar.
 
 ## 1.9.7 — dezembro de 2026

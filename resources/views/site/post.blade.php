@@ -75,7 +75,8 @@
 
         <header class="post-head">
             @if ($post->type->value === 'live')<span class="badge-live big">● Ao vivo</span>@endif
-            @if ($post->kickerText() !== '')<span class="kicker">{{ $post->kickerText() }}</span>@endif
+            @php($nomesCaminho = collect([$post->category?->name, $post->category?->parent?->name])->filter()->map(fn ($n) => mb_strtolower(trim($n)))->all())
+            @if ($post->kickerText() !== '' && ! in_array(mb_strtolower(trim($post->kickerText())), $nomesCaminho, true))<span class="kicker">{{ $post->kickerText() }}</span>@endif
             <h1 class="post-title">{{ $post->title }}</h1>
             @if ($post->subtitle)<p class="post-sub">{{ $post->subtitle }}</p>@endif
             @if ($post->is_sponsored)<p class="sponsored-box">Conteúdo patrocinado{{ $post->sponsor_name ? ' por '.$post->sponsor_name : '' }}. Produzido com apoio comercial e identificado conforme as boas práticas de publicidade.</p>@endif
@@ -152,6 +153,14 @@
             </div>
             @if (empty($isPreview ?? false) && setting('post.share_buttons', true))@include('site.partials.share')@endif
         </div>
+
+        @php($redesHtml = setting('ui.redes_materia', true) ? trim(view('site.partials.social', ['size' => 26])->render()) : '')
+        @if ($redesHtml !== '' && empty($isPreview ?? false))
+            <aside class="post-redes" aria-label="{{ setting('social.titulo') ?: 'Nossas redes sociais' }}">
+                <strong class="post-redes-titulo">{{ setting('social.titulo') ?: 'Nossas redes sociais' }}</strong>
+                <div class="post-redes-icones">{!! $redesHtml !!}</div>
+            </aside>
+        @endif
 
         @unless ($post->hide_ads)@ad('article_after', $adCtx)@endunless
 

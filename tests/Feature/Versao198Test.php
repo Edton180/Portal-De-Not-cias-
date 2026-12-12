@@ -62,4 +62,42 @@ class Versao198Test extends TestCase
         $this->assertStringNotContainsString('class="topbar"', $html);
         $this->assertGreaterThan(strpos($html, '<footer'), strpos($html, 'topbar-date'));
     }
+
+    public function test_capa_sem_fundo_desfocado_e_cantos_retos(): void
+    {
+        $css = (string) file_get_contents(public_path('css/site.css'));
+        $this->assertStringNotContainsString('blur(', $css);
+        $this->assertStringContainsString('body{--radius:0px', $this->get('/')->assertOk()->getContent());
+        Settings::set(['ui.cantos_retos' => false]);
+        $this->assertStringNotContainsString('body{--radius:0px', $this->get('/')->getContent());
+    }
+
+    public function test_nome_da_categoria_nao_repete_na_materia(): void
+    {
+        $post = $this->makePost(['body' => '<p>x</p>']);
+        $html = $this->get($post->url())->assertOk()->getContent();
+        $nome = preg_quote($post->category->name, '/');
+        $this->assertSame(0, preg_match('/<span class="kicker">\s*'.$nome.'\s*<\/span>/iu', $html));
+    }
+
+    public function test_estilo_do_card_padrao_do_site_e_por_materia(): void
+    {
+        $post = $this->makePost(['body' => '<p>x</p>', 'card_estilo' => null]);
+        $this->assertNull($post->fresh()->card_estilo);
+        $this->actingAs($this->user(Role::SuperAdmin));
+        $this->put('/painel/configuracoes/botoes', ['ui' => ['card_estilo' => 'separado', 'cantos_retos' => '1']]);
+        $post->update(['card_estilo' => 'sobre']);
+        $this->assertSame('sobre', $post->fresh()->card_estilo);
+    }
+
+    public function test_redes_sociais_no_fim_da_materia_com_titulo_editavel(): void
+    {
+        Settings::set(['social.instagram' => 'https://instagram.com/portal', 'social.titulo' => 'Siga o Portal']);
+        $post = $this->makePost(['body' => '<p>x</p>']);
+        $html = $this->get($post->url())->assertOk()->getContent();
+        $this->assertStringContainsString('class="post-redes"', $html);
+        $this->assertStringContainsString('Siga o Portal', $html);
+        Settings::set(['ui.redes_materia' => false]);
+        $this->assertStringNotContainsString('class="post-redes"', $this->get($post->url())->getContent());
+    }
 }

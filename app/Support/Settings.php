@@ -81,6 +81,8 @@ final class Settings
         'contact.show_phone' => true,
 
         'social.icons' => [],
+        'social.titulo' => 'Nossas redes sociais',
+        'ui.redes_materia' => true,
         'social.extra' => [],
         'social.facebook' => null,
         'social.instagram' => null,
@@ -181,6 +183,8 @@ final class Settings
         // o que aparece no site (liga e desliga)
         'ui.show_date' => true,
         'ui.show_login' => true,
+        'ui.card_estilo' => 'sobre',
+        'ui.cantos_retos' => true,
         'ui.show_search' => true,
         'ui.footer_extra' => true,
 
