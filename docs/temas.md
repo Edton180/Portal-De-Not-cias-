@@ -60,7 +60,7 @@ Mantenha o crédito "Desenvolvido por Edton Braz" no rodapé (exigência da [lic
 ## Ajustes que valem para todos os temas (1.9.8 a 1.9.12)
 
 - **Logo sempre como foi enviado:** nenhum tema coloca moldura, fundo ou arredondamento no logo.
-- **Espaço entre o logo e o nome do portal:** padrão, médio, grande ou extra grande, por aparelho (celular, tablet, computador), em Configurações › Logo e ícone.
+- **Espaço entre o logo e o nome do portal e posição do logo (esquerda ou centralizado):** padrão, médio, grande ou extra grande, por aparelho (celular, tablet, computador), em Configurações › Logo e ícone.
 - **Cantos quadrados** (ligado por padrão) e **fotos na proporção original**, sem fundo desfocado.
 - **Data e clima no rodapé**, não mais numa faixa no topo.
 - **Cards da home:** título sobre a foto (padrão) ou foto e título separados, por padrão do site ou por matéria.

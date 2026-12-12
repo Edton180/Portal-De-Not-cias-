@@ -423,6 +423,11 @@ class SettingController extends Controller
         if ($request->has('etiqueta_opacidade')) {
             $out['site.etiqueta_opacidade'] = max(0, min(100, (int) $request->input('etiqueta_opacidade', 100)));
         }
+        foreach (['alinha_pc', 'alinha_tab', 'alinha_cel'] as $a) {
+            if ($request->has($a)) {
+                $out['site.'.$a] = $request->input($a) === 'centro' ? 'centro' : 'esquerda';
+            }
+        }
         foreach (['gap_pc', 'gap_tab', 'gap_cel'] as $g) {
             if ($request->has($g)) {
                 $out['site.'.$g] = in_array($request->input($g), ['padrao', 'medio', 'grande', 'extra'], true) ? $request->input($g) : 'padrao';
