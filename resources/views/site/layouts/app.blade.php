@@ -66,7 +66,7 @@
     @if (! $isPreview)@include('site.partials.analytics')@endif
     @if (! $isPreview){!! setting('scripts.head') !!}@endif
 </head>
-<body class="theme-{{ $t['key'] }} layout-{{ $t['layout'] }} header-{{ $t['header'] }} @yield('body_class')">
+<body class="theme-{{ $t['key'] }} layout-{{ $t['layout'] }} header-{{ $t['header'] }}@foreach (['pc', 'tab', 'cel'] as $ap)@if (setting('site.alinha_'.$ap) === 'centro') logo-centro-{{ $ap }}@endif @endforeach @yield('body_class')">
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
 @if (\App\Support\LiveMedia::radioAt('topbar'))<div class="radio-topbar">@include('site.partials.radio-player', ['variant' => 'bar'])</div>@endif

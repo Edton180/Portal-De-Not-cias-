@@ -595,7 +595,7 @@
 <ul class="help">
     <li><b>O que mostrar no cabeçalho</b>: automático (logo, ou nome se não houver logo), logo e nome, ou só o nome do site (usa a fonte do tema).</li>
     <li><b>Cor do nome do site</b>: escolhe a cor do nome que aparece ao lado do logo (ou sozinho). Marque "usar a cor do tema" para voltar ao padrão.</li>
-    <li><b>Espaço entre o logo e o nome do portal</b>: escolha padrão, médio, grande ou extra grande, separadamente para celular, tablet e computador. Vale para todos os temas.</li>
+    <li><b>Espaço entre o logo e o nome do portal</b>: escolha padrão, médio, grande ou extra grande, e também se o logo fica <b>à esquerda ou centralizado</b>, separadamente para celular, tablet e computador. Vale para todos os temas.</li>
     <li><b>Logo ao lado</b>: um segundo logo (logo corrido) colocado depois do principal.</li>
     <li><b>Etiqueta de crédito nas fotos</b>: cor do fundo, cor do texto e <b>visibilidade da cor do fundo</b> e <b>visibilidade da cor da letra</b> (de 0 a 100%: quanto menor, mais a foto aparece por baixo) da etiqueta que aparece em cima das fotos da capa e do texto. Cada foto pode ter a sua própria visibilidade na janela <b>Crédito da foto</b>.</li>
     <li><b>Marca d'água na foto</b>: logo sobre a foto da capa, em um dos cantos, com tamanho ajustável.</li>

@@ -141,4 +141,19 @@ class Versao198Test extends TestCase
         $this->assertStringContainsString('--gap-d:48px', $home);
         $this->assertStringContainsString('--gap-c:24px', $home);
     }
+
+    public function test_logo_centralizado_por_aparelho(): void
+    {
+        Settings::set(['site.alinha_cel' => 'centro', 'site.alinha_pc' => 'esquerda', 'site.alinha_tab' => 'centro']);
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match('/<body class="([^"]*)"/', $html, $m);
+        $this->assertStringContainsString('logo-centro-cel', $m[1]);
+        $this->assertStringContainsString('logo-centro-tab', $m[1]);
+        $this->assertStringNotContainsString('logo-centro-pc', $m[1]);
+        $this->actingAs($this->user(Role::SuperAdmin));
+        $this->put('/painel/configuracoes/marca', ['site' => ['name' => 'Portal'], 'alinha_pc' => 'centro', 'alinha_cel' => 'invalido', 'gap_tab' => 'grande'])->assertSessionHasNoErrors();
+        $this->assertSame('centro', setting('site.alinha_pc'));
+        $this->assertSame('esquerda', setting('site.alinha_cel'));
+        $this->assertSame('grande', setting('site.gap_tab'));
+    }
 }

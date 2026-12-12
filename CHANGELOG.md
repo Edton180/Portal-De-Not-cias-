@@ -2,6 +2,10 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.13 — dezembro de 2026
+
+- **Logo centralizado, por aparelho:** em Configurações › Logo e ícone, celular, tablet e computador têm, cada um, o seu espaço entre logo e nome e a sua posição do logo (à esquerda ou centralizado). Vale para todos os temas.
+
 ## 1.9.12 — dezembro de 2026
 
 - **Rádio ao vivo:** programa ao vivo por cima da grade, com três fontes: transmissão do YouTube (só o áudio), link de áudio ao vivo ou gravação do próprio sistema. Nome do programa, apresentador e logo aparecem no player. Botão "Entrar no ar / Sair do ar" na tela Rádio e músicas.
