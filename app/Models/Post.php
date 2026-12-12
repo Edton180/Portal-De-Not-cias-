@@ -40,7 +40,7 @@ class Post extends Model
 
     protected $fillable = [
         'type', 'status', 'user_id', 'editor_id', 'category_id', 'kicker', 'title', 'subtitle', 'slug',
-        'excerpt', 'body', 'cover_path', 'cover_caption', 'cover_credit', 'cover_credit_position', 'cover_credit_bg', 'cover_credit_color', 'video_url', 'location',
+        'excerpt', 'body', 'cover_path', 'cover_caption', 'cover_credit', 'cover_credit_position', 'cover_credit_bg', 'cover_credit_color', 'cover_credit_opacity', 'font_family', 'font_size', 'video_url', 'location',
         'source_name', 'source_url', 'is_headline', 'is_featured', 'is_breaking', 'is_sponsored',
         'sponsor_name', 'allow_comments', 'hide_ads', 'seo_title', 'seo_description', 'reading_time',
         'published_at', 'breaking_until', 'modified_at', 'show_updated', 'import_source_id', 'video_link_out',
@@ -131,6 +131,23 @@ class Post extends Model
     public function url(): string
     {
         return route('post.show', [$this->category?->slug ?? 'noticias', $this->slug]);
+    }
+
+    /** Fonte e tamanho do texto: o que foi escolhido na matéria, senão o padrão do site (Configurações › Conteúdo). */
+    public function bodyStyle(): string
+    {
+        $fonts = config('themes.fonts');
+        $key = $this->font_family ?: (string) setting('typo.post_font', '');
+        $size = (int) ($this->font_size ?: setting('typo.post_size', 0));
+        $css = '';
+        if ($key !== '' && isset($fonts[$key])) {
+            $css .= 'font-family:'.$fonts[$key]['stack'].';';
+        }
+        if ($size >= 14 && $size <= 28) {
+            $css .= 'font-size:'.$size.'px;';
+        }
+
+        return $css;
     }
 
     public function coverUrl(string $size = 'large'): ?string

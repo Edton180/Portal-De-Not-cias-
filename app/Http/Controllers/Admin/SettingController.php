@@ -90,6 +90,9 @@ class SettingController extends Controller
                 'comments.moderation' => ['required', 'in:always,first'],
                 'home.most_read_days' => ['required', 'integer', 'min:1', 'max:60'],
                 'post.related_count' => ['required', 'integer', 'min:0', 'max:12'],
+                'typo.post_font' => ['nullable', 'in:'.implode(',', array_keys(config('themes.fonts')))],
+                'typo.post_size' => ['nullable', 'integer', 'min:14', 'max:28'],
+                'typo.editor_font' => ['nullable', 'in:'.implode(',', array_keys(config('themes.fonts')))],
             ]) + ['home.breaking_enabled' => $request->boolean('home.breaking_enabled'), 'post.read_also' => $request->boolean('post.read_also'), 'post.share_buttons' => $request->boolean('post.share_buttons'), 'newsletter.enabled' => $request->boolean('newsletter.enabled'), 'tips.enabled' => $request->boolean('tips.enabled')],
             'privacidade' => $request->validate([
                 'privacy.cookie_text' => ['nullable', 'string', 'max:500'],
@@ -341,7 +344,6 @@ class SettingController extends Controller
     private function adsValues(Request $request): array
     {
         $data = $request->validate([
-            'ads.label' => ['nullable', 'string', 'max:40'],
             'ads.adsense_client' => ['nullable', 'regex:/^ca-pub-\d{10,20}$/'],
             'ads.txt' => ['nullable', 'string', 'max:20000'],
             'ads.inside_paragraph' => ['required', 'integer', 'min:1', 'max:30'],
@@ -375,6 +377,9 @@ class SettingController extends Controller
             'cabecalho_nome_posicao' => ['nullable', 'in:lado,embaixo'],
             'etiqueta_fundo' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'etiqueta_texto' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'etiqueta_opacidade' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'nome_cor' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'remove_nome_cor' => ['nullable', 'boolean'],
             'etiqueta_posicao' => ['nullable', 'in:'.implode(',', array_keys(CreditTag::POSITIONS))],
             'creditos_prontos' => ['nullable', 'string', 'max:5000'],
         ], [
@@ -388,6 +393,14 @@ class SettingController extends Controller
         }
         if ($request->has('cabecalho_nome_posicao')) {
             $out['site.cabecalho_nome_posicao'] = $request->input('cabecalho_nome_posicao') === 'embaixo' ? 'embaixo' : 'lado';
+        }
+        if ($request->has('etiqueta_opacidade')) {
+            $out['site.etiqueta_opacidade'] = max(0, min(100, (int) $request->input('etiqueta_opacidade', 100)));
+        }
+        if ($request->boolean('remove_nome_cor')) {
+            $out['site.nome_cor'] = null;
+        } elseif ($request->filled('nome_cor')) {
+            $out['site.nome_cor'] = $request->input('nome_cor');
         }
         if ($request->has('etiqueta_fundo')) {
             $out['site.etiqueta_fundo'] = $request->input('etiqueta_fundo', '#000000');

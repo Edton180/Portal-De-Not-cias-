@@ -47,7 +47,7 @@ h1,h2,h3,h4{font-family:var(--f-heading);line-height:1.2;margin:0}
 .brand-embaixo{flex-direction:column;align-items:flex-start;gap:4px}
 .header-central .brand-embaixo{align-items:center}
 .brand img{max-height:64px;width:auto}
-.brand-text{font-family:var(--f-heading);font-weight:900;font-size:clamp(24px,3.4vw,38px);letter-spacing:-.02em;color:var(--c-header-text);white-space:nowrap}
+.brand-text{font-family:var(--f-heading);font-weight:900;font-size:clamp(24px,3.4vw,38px);letter-spacing:-.02em;color:var(--brand-color,var(--c-header-text));white-space:nowrap}
 .header-ad{flex:1;display:flex;justify-content:center;min-width:0}
 .header-ad .ad{margin:0}
 .search-toggle{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;margin-left:auto;background:none;border:0;border-radius:50%;color:var(--c-header-text);cursor:pointer}
@@ -317,7 +317,7 @@ h1,h2,h3,h4{font-family:var(--f-heading);line-height:1.2;margin:0}
 /* etiqueta de crédito sobre a foto (capa e fotos do texto) */
 .foto-etq{position:relative;display:block}
 .foto-etq img{display:block;width:100%}
-.etq{position:absolute;z-index:2;max-width:calc(100% - 20px);padding:4px 9px;border-radius:4px;background:var(--etiq-bg,#000);color:var(--etiq-txt,#fff);font-size:12px;line-height:1.35;pointer-events:none}
+.etq{position:absolute;z-index:2;max-width:calc(100% - 20px);padding:4px 9px;border-radius:4px;background:color-mix(in srgb,var(--etiq-bg,#000) var(--etiq-op,100%),transparent);color:var(--etiq-txt,#fff);font-size:12px;line-height:1.35;pointer-events:none}
 .etq-tl{top:10px;left:10px}
 .etq-tc{top:10px;left:50%;transform:translateX(-50%)}
 .etq-tr{top:10px;right:10px}
@@ -803,3 +803,13 @@ body.theme-canopy .header-live{border-radius:999px}
 .post-end .byline{border-top:1px solid var(--c-border);margin-bottom:14px}
 
 .footer-login a{font-weight:700;color:inherit;text-decoration:underline}
+
+/* Tema HS: o mesmo Horizonte, com a faixa do nome em azul e o anúncio do topo mais perto do menu */
+body.theme-hs .site-header{background:var(--c-primary)}
+body.theme-hs .site-header .brand-text{color:var(--brand-color,#fff)}
+body.theme-hs .site-header .hsearch-input{background:#fff}
+body.theme-hs .site-header .brand img{background:#fff;border-radius:8px;padding:4px 8px}
+body.theme-hs .ad--header_top{padding:0;margin:0}
+body.theme-hs .ad--header_top .ad-body{line-height:0}
+body.theme-hs .mainnav{border-bottom:0}
+body.theme-hs .mainnav{border-top:1px solid rgba(255,255,255,.18)}

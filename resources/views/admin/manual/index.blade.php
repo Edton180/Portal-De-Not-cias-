@@ -161,6 +161,8 @@
 <tr><td>Autor, Editoria, Tags, Local</td><td>Quem assina, em qual editoria aparece, palavras-chave e a cidade do fato.</td></tr>
 <tr><td>Imagem de capa</td><td>Foto principal. Use <b>Enviar imagem</b> para subir do computador ou <b>Escolher da biblioteca</b> para usar uma foto já enviada. Aceita qualquer formato de foto e qualquer tamanho.</td></tr>
 <tr><td>Onde aparece o crédito</td><td>A etiqueta (tarja) fica <b>em cima da foto</b>. Escolha a posição: embaixo, em cima ou no meio, à esquerda, no centro ou à direita, ou a faixa na largura toda (como o "reprodução" do Portal HS). "Padrão do site" usa a posição de Configurações › Logo e ícone.</td></tr>
+<tr><td>Fonte e tamanho do texto desta matéria</td><td>Abaixo do texto: escolha a fonte e o tamanho só desta matéria. "Padrão do site" usa o definido em Configurações › Conteúdo. O editor já mostra o resultado enquanto você escreve. Ao colar texto de outro lugar, a fonte, o tamanho e as cores do original são removidos e ficam só parágrafos, títulos, negrito, itálico, links e listas.</td></tr>
+<tr><td>Retirar ou excluir uma foto do texto</td><td>Clique na foto dentro do texto: a janela <b>Crédito da foto</b> tem os botões <b>Retirar da matéria</b> (tira a foto só deste texto; ela continua na biblioteca) e <b>Excluir do sistema</b> (apaga o arquivo da biblioteca, some de todas as matérias que usam e pede confirmação).</td></tr>
 <tr><td>Crédito na foto do texto</td><td>Ao inserir uma foto no texto, abre a janela <b>Crédito da foto</b>: escreva o texto (ex.: "Reprodução" ou "Foto: Globo") ou escolha um crédito pronto, e a posição. Para <b>editar ou tirar depois</b>, clique na foto dentro do texto. No editor, cada foto mostra o crédito atual num selo.</td></tr>
 <tr><td>Legenda e Crédito da foto</td><td>Legenda é o texto abaixo da foto. Crédito é quem fez ou de onde veio a imagem, em texto livre. Em <b>Onde aparece o crédito</b>, escolha: embaixo da foto, ou sobre a foto no canto superior esquerdo ou direito. Esse texto aparece numa etiqueta, com a cor configurada em Configurações › Logo e ícone.</td></tr>
 <tr><td>Vídeo principal</td><td>Pode substituir a capa por um vídeo (arquivo, YouTube, Instagram, TikTok, etc.). Em <b>Ao clicar no vídeo</b>, escolha se o leitor assiste no site ou é levado à rede social.</td></tr>
@@ -395,7 +397,7 @@
 
 <h2 id="temas">Temas e cores</h2>
 <p class="tela">Tela: Organização do site › Temas e cores. Quem vê: quem gerencia temas.</p>
-<p>Escolhe o visual do site. Há temas prontos (ex.: Aurora, Gazeta, Horizonte, Noturno, Amazônia, Arena, Essencial, Tribuna, Carajás). Só um tema fica ativo por vez.</p>
+<p>Escolhe o visual do site. O tema <b>HS</b> é o Horizonte com a faixa do nome do portal em azul e o anúncio do topo logo abaixo do menu. Há temas prontos (ex.: Aurora, Gazeta, Horizonte, HS, Noturno, Amazônia, Arena, Essencial, Tribuna, Carajás). Só um tema fica ativo por vez.</p>
 <table class="t">
 <tr><td>Ver o site ↗</td><td>Abre o site para conferir.</td></tr>
 <tr><td>Ativar</td><td>Usa este tema no site.</td></tr>
@@ -590,8 +592,9 @@
 <h3>Logo e ícone (aba Marca)</h3>
 <ul class="help">
     <li><b>O que mostrar no cabeçalho</b>: automático (logo, ou nome se não houver logo), logo e nome, ou só o nome do site (usa a fonte do tema).</li>
+    <li><b>Cor do nome do site</b>: escolhe a cor do nome que aparece ao lado do logo (ou sozinho). Marque "usar a cor do tema" para voltar ao padrão.</li>
     <li><b>Logo ao lado</b>: um segundo logo (logo corrido) colocado depois do principal.</li>
-    <li><b>Etiqueta de crédito nas fotos</b>: cor do fundo e cor do texto da etiqueta que aparece em cima das fotos da capa e do texto.</li>
+    <li><b>Etiqueta de crédito nas fotos</b>: cor do fundo, cor do texto e <b>visibilidade da cor do fundo</b> (de 0 a 100%: quanto menor, mais a foto aparece por baixo da etiqueta) da etiqueta que aparece em cima das fotos da capa e do texto. Cada foto pode ter a sua própria visibilidade na janela <b>Crédito da foto</b>.</li>
     <li><b>Marca d'água na foto</b>: logo sobre a foto da capa, em um dos cantos, com tamanho ajustável.</li>
     <li><b>Posição padrão da etiqueta</b>: onde a tarja de crédito fica nas fotos (capa e texto).</li>
     <li><b>Créditos prontos</b>: lista de créditos usados sempre (um por linha). Aparecem como sugestão ao digitar o crédito; crie, edite ou apague quando quiser.</li>
@@ -651,6 +654,7 @@
     <li><b>Moderação</b>: <i>todos passam por aprovação</i> ou <i>só o primeiro</i>.</li>
     <li><b>Mais lidas</b>: quantos dias considerar (padrão 7).</li>
     <li><b>Matérias relacionadas</b>: quantas mostrar (padrão 4).</li>
+    <li><b>Fonte e tamanho padrão do texto</b>: a fonte e o tamanho do texto das matérias que não tiverem os seus, e a fonte usada no editor ao escrever. Em branco = o do tema.</li>
     <li>Caixas para ligar ou desligar: faixa <b>Urgente</b>, <b>Leia também</b>, botões de compartilhar, newsletter e <b>Envie sua notícia</b>.</li>
 </ul>
 <h3>Privacidade (LGPD)</h3>

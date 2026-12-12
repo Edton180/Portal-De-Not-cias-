@@ -119,7 +119,7 @@ feito em Laravel 13 com PHP 8.3+.
 - **Página inicial** por arrastar e soltar, com **4 modelos prontos de organização** (Grande portal, Portal
   regional, Revista e Enxuto).
 - **Menus e abas**: menu principal com submenus, barra do topo e rodapé (editorias, páginas ou links).
-- **8 temas prontos** (Aurora, Gazeta, Horizonte, Noturno, Amazônia, Arena, Essencial e Tribuna), cada um
+- **temas prontos** (Aurora, Gazeta, Horizonte, HS, Noturno, Amazônia, Arena, Essencial e Tribuna), cada um
   com 16 cores editáveis, fontes, cabeçalho (logo à esquerda ou centralizado), formato das manchetes,
   cantos e CSS próprio. Temas para programadores em `resources/themes`.
 - **Configurações**: identidade e contato; logo do cabeçalho, logo do rodapé, favicon e imagem das redes;

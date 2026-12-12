@@ -135,11 +135,9 @@ final class AdService
         $this->shown[$ad->id] = true;
         $this->countImpression($ad);
 
-        $label = trim((string) setting('ads.label', 'Publicidade'));
         $style = $ad->height ? ' style="--ad-h:'.(int) $ad->height.'px"' : '';
 
         return '<div class="ad ad--'.e($position).' ad--'.e($ad->type).'" data-ad="'.$ad->id.'"'.$style.'>'
-            .($label !== '' ? '<span class="ad-label">'.e($label).'</span>' : '')
             .'<div class="ad-body">'.$inner.'</div></div>';
     }
 
@@ -162,8 +160,7 @@ final class AdService
         if ($slides === []) {
             return '';
         }
-        $label = trim((string) setting('ads.label', 'Publicidade'));
-        $labelHtml = $label !== '' ? '<span class="ad-label">'.e($label).'</span>' : '';
+        $labelHtml = '';
         if ($mode === 'stack' || count($slides) === 1) {
             return '<div class="ad ad--'.e($position).' ad--stack">'.$labelHtml.'<div class="ad-body">'.implode('', $slides).'</div></div>';
         }

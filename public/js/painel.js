@@ -412,33 +412,54 @@
       var f = fig.getAttribute('data-credito-fundo'), t = fig.getAttribute('data-credito-texto');
       if (f) fig.style.setProperty('--q-bg', f); else fig.style.removeProperty('--q-bg');
       if (t) fig.style.setProperty('--q-txt', t); else fig.style.removeProperty('--q-txt');
+      var o = fig.getAttribute('data-credito-opac');
+      if (o !== null && o !== '') fig.style.setProperty('--q-op', o + '%'); else fig.style.removeProperty('--q-op');
       if (!fig.getAttribute('style')) fig.removeAttribute('style');
     };
-    area.querySelectorAll('figure[data-credito-fundo],figure[data-credito-texto]').forEach(aplicarCores);
+    area.querySelectorAll('figure[data-credito-fundo],figure[data-credito-texto],figure[data-credito-opac]').forEach(aplicarCores);
     var editarCredito = function (fig) {
       var box = document.createElement('div'); box.className = 'modal'; box.setAttribute('role', 'dialog');
       var lista = 'creditos-prontos-' + Date.now();
       box.innerHTML = '<div class="modal-box" style="width:min(520px,100%)"><div class="modal-head"><strong>Crédito da foto</strong><button type="button" class="modal-close" data-x aria-label="Fechar">×</button></div>'
         + '<div class="modal-body"><div class="field"><label>Texto do crédito (aparece numa etiqueta em cima da foto)</label><input type="text" maxlength="150" data-texto list="' + lista + '" placeholder="Ex.: Reprodução, Divulgação, Foto: Globo"><datalist id="' + lista + '"></datalist><small>Escreva o que quiser ou escolha um crédito pronto.</small></div>'
         + '<div class="field"><label>Posição</label><select data-pos><option value="">Padrão do site</option></select></div>'
-        + '<div class="field"><label class="check"><input type="checkbox" data-cores> Usar cores próprias nesta etiqueta</label><div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap"><label style="margin:0">Cor da etiqueta <input type="color" data-fundo value="#000000"></label><label style="margin:0">Cor da letra <input type="color" data-texto value="#ffffff"></label></div><small>Sem marcar, vale a cor padrão do site.</small></div>'
-        + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-ok>Salvar crédito</button><button type="button" class="btn btn-ghost" data-tirar>Tirar crédito</button><button type="button" class="btn btn-ghost" data-x>Cancelar</button></div></div></div>';
+        + '<div class="field"><label class="check"><input type="checkbox" data-cores> Usar cores próprias nesta etiqueta</label><div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap"><label style="margin:0">Cor da etiqueta <input type="color" data-fundo value="#000000"></label><label style="margin:0">Visibilidade da cor: <output data-opac-out>100</output>% <input type="range" min="0" max="100" step="5" value="100" data-opac></label><label style="margin:0">Cor da letra <input type="color" data-texto value="#ffffff"></label></div><small>Sem marcar, vale a cor padrão do site.</small></div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-ok>Salvar crédito</button><button type="button" class="btn btn-ghost" data-tirar>Tirar crédito</button><button type="button" class="btn btn-ghost" data-x>Cancelar</button></div>'
+        + '<hr style="margin:14px 0 10px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost" data-retirar>Retirar da matéria</button><button type="button" class="btn btn-ghost" data-excluir style="color:#b00020">Excluir do sistema</button></div><small>Retirar só tira a foto deste texto; ela continua na biblioteca. Excluir apaga o arquivo da biblioteca.</small></div></div>';
       var dl = box.querySelector('datalist'); prontos.forEach(function (t) { var o = document.createElement('option'); o.value = t; dl.appendChild(o); });
       var sel = box.querySelector('[data-pos]'); Object.keys(posicoes).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = posicoes[k]; sel.appendChild(o); });
       var inp = box.querySelector('[data-texto]');
       inp.value = fig.getAttribute('data-credito') || ''; sel.value = fig.getAttribute('data-credito-pos') || '';
       var cCores = box.querySelector('[data-cores]'), cFundo = box.querySelector('[data-fundo]'), cTexto = box.querySelector('[data-texto]');
       var f0 = fig.getAttribute('data-credito-fundo'), t0 = fig.getAttribute('data-credito-texto');
-      cCores.checked = !!(f0 || t0); if (f0) cFundo.value = f0; if (t0) cTexto.value = t0;
+      var cOp = box.querySelector('[data-opac]'), oOp = box.querySelector('[data-opac-out]'), o0 = fig.getAttribute('data-credito-opac');
+      cCores.checked = !!(f0 || t0 || o0); if (f0) cFundo.value = f0; if (t0) cTexto.value = t0; if (o0) { cOp.value = o0; oOp.textContent = o0; }
+      cOp.addEventListener('input', function () { oOp.textContent = cOp.value; });
       var fechar = function () { box.remove(); area.focus(); sync(); };
       box.querySelectorAll('[data-x]').forEach(function (b) { b.addEventListener('click', fechar); });
       box.addEventListener('click', function (e) { if (e.target === box) fechar(); });
-      box.querySelector('[data-tirar]').addEventListener('click', function () { ['data-credito', 'data-credito-pos', 'data-credito-fundo', 'data-credito-texto'].forEach(function (a) { fig.removeAttribute(a); }); aplicarCores(fig); fechar(); });
+      box.querySelector('[data-tirar]').addEventListener('click', function () { ['data-credito', 'data-credito-pos', 'data-credito-fundo', 'data-credito-texto', 'data-credito-opac'].forEach(function (a) { fig.removeAttribute(a); }); aplicarCores(fig); fechar(); });
+      var tirarDoTexto = function () {
+        var alvo = fig.closest('figure') || fig; var prox = alvo.nextElementSibling;
+        alvo.remove();
+        if (prox && prox.tagName === 'P' && !prox.textContent.trim() && prox.children.length <= 1 && !prox.querySelector('img')) prox.remove();
+        fechar();
+      };
+      box.querySelector('[data-retirar]').addEventListener('click', tirarDoTexto);
+      box.querySelector('[data-excluir]').addEventListener('click', function () {
+        var im = fig.querySelector('img'); if (!im) return tirarDoTexto();
+        if (!confirm('Excluir esta imagem do sistema? O arquivo some da biblioteca e de TODAS as matérias que usam ela. Para tirar só desta matéria, use "Retirar da matéria".')) return;
+        var url = (document.querySelector('[data-media-modal]') || {}).getAttribute ? document.querySelector('[data-media-modal]').getAttribute('data-url') : '/painel/midia';
+        fetch(url.replace(/\/$/, '') + '/excluir-por-url', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, body: JSON.stringify({ src: im.getAttribute('src') }) })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (r) { if (!r.ok) { alert((r.j && (r.j.erro || r.j.message)) || 'Não foi possível excluir.'); return; } tirarDoTexto(); })
+          .catch(function () { alert('Sem conexão. Tente de novo.'); });
+      });
       var salvar = function () {
         var t = inp.value.trim();
         if (t) { fig.setAttribute('data-credito', t); } else { fig.removeAttribute('data-credito'); }
         if (t && sel.value) { fig.setAttribute('data-credito-pos', sel.value); } else { fig.removeAttribute('data-credito-pos'); }
-        if (t && cCores.checked) { fig.setAttribute('data-credito-fundo', cFundo.value); fig.setAttribute('data-credito-texto', cTexto.value); } else { fig.removeAttribute('data-credito-fundo'); fig.removeAttribute('data-credito-texto'); }
+        if (t && cCores.checked) { fig.setAttribute('data-credito-fundo', cFundo.value); fig.setAttribute('data-credito-texto', cTexto.value); fig.setAttribute('data-credito-opac', cOp.value); } else { fig.removeAttribute('data-credito-fundo'); fig.removeAttribute('data-credito-texto'); fig.removeAttribute('data-credito-opac'); }
         aplicarCores(fig);
         fechar();
       };
@@ -461,7 +482,23 @@
     area.addEventListener('paste', function (e) {
       var html = (e.clipboardData || window.clipboardData).getData('text/html');
       var text = (e.clipboardData || window.clipboardData).getData('text/plain');
-      if (html) return; // o servidor limpa o HTML colado
+      if (html) {
+        // texto colado de Word, sites e WhatsApp traz fonte, tamanho e cores do original: fica só a estrutura
+        e.preventDefault();
+        var tmp = document.createElement('div'); tmp.innerHTML = html.replace(/<(script|style|meta|link|title)[\s\S]*?(<\/\1>|>)/gi, '');
+        var ok = { P: 1, H2: 1, H3: 1, STRONG: 1, B: 1, EM: 1, I: 1, A: 1, UL: 1, OL: 1, LI: 1, BR: 1, BLOCKQUOTE: 1, FIGURE: 1, IMG: 1, FIGCAPTION: 1, U: 1 };
+        var limpa = function (no) {
+          Array.prototype.slice.call(no.childNodes).forEach(function (c) {
+            if (c.nodeType !== 1) return;
+            limpa(c);
+            if (!ok[c.tagName]) { if (c.tagName === 'H1' || /^H[4-6]$/.test(c.tagName)) { var h = document.createElement('h3'); h.innerHTML = c.innerHTML; c.replaceWith(h); } else if (c.tagName === 'DIV') { var p = document.createElement('p'); p.innerHTML = c.innerHTML; c.replaceWith(p); } else { while (c.firstChild) c.parentNode.insertBefore(c.firstChild, c); c.remove(); } return; }
+            Array.prototype.slice.call(c.attributes).forEach(function (a) { var keep = (c.tagName === 'A' && a.name === 'href') || (c.tagName === 'IMG' && (a.name === 'src' || a.name === 'alt')); if (!keep) c.removeAttribute(a.name); });
+          });
+        };
+        limpa(tmp);
+        document.execCommand('insertHTML', false, tmp.innerHTML);
+        return;
+      }
       e.preventDefault();
       var safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').split(/\n{2,}|\r\n\r\n/).map(function (p) { return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; }).join('');
       document.execCommand('insertHTML', false, safe);
@@ -973,3 +1010,25 @@
   });
 })();
 
+
+/* Barras de visibilidade (0 a 100%): mostram o número ao lado do nome */
+document.addEventListener('input', function (e) {
+  var r = e.target; if (!r || !r.matches || !r.matches('input[data-range]')) return;
+  var o = r.closest('label,.field'); o = o && o.querySelector('[data-range-out]'); if (o) o.textContent = r.value;
+});
+
+/* Fonte e tamanho do texto da matéria também no editor */
+(function () {
+  var ta = document.querySelector('textarea[data-editor]'); if (!ta) return;
+  var fs = {}; try { fs = JSON.parse(ta.getAttribute('data-fonts') || '{}'); } catch (e) {}
+  var fSel = document.querySelector('[data-editor-font]'), sSel = document.querySelector('[data-editor-size]');
+  var aplicar = function () {
+    var area = document.querySelector('.editor-area'); if (!area) return;
+    var k = (fSel && fSel.value) || ta.getAttribute('data-font-default') || '';
+    var n = (sSel && sSel.value) || ta.getAttribute('data-size-default') || '';
+    area.style.fontFamily = k && fs[k] ? fs[k] : '';
+    area.style.fontSize = n && +n > 0 ? n + 'px' : '';
+  };
+  [fSel, sSel].forEach(function (el) { if (el) el.addEventListener('change', aplicar); });
+  window.addEventListener('load', aplicar); setTimeout(aplicar, 400);
+})();

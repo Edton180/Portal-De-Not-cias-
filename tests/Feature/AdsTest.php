@@ -32,7 +32,7 @@ class AdsTest extends TestCase
     public function test_image_banner_renders_and_counts_impression(): void
     {
         $ad = $this->banner();
-        $this->withHeader('User-Agent', 'Mozilla/5.0')->get('/ultimas-noticias')->assertOk()->assertSee('data-ad="'.$ad->id.'"', false)->assertSee('Publicidade');
+        $this->withHeader('User-Agent', 'Mozilla/5.0')->get('/ultimas-noticias')->assertOk()->assertSee('data-ad="'.$ad->id.'"', false)->assertDontSee('Publicidade');
         $this->assertSame(1, (int) $ad->fresh()->impressions);
         $this->assertSame(1, (int) DB::table('ad_stats_daily')->where('ad_id', $ad->id)->value('impressions'));
     }
