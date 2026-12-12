@@ -47,6 +47,7 @@ final class Settings
         'site.address' => null,
         'site.editor_in_chief' => null,
         'site.cnpj' => null,
+        'site.copyright' => null,
 
         // domínio e e-mail (só super admin)
         'site.url' => null,
@@ -227,6 +228,8 @@ final class Settings
     {
         Cache::forget(self::CACHE_KEY);
         self::$loaded = null;
+        // nome do site e descrição aparecem no feed RSS
+        \App\Services\RssFeed::bump();
     }
 
     private static function decode(mixed $value): mixed

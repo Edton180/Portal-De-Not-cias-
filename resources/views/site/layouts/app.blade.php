@@ -13,7 +13,7 @@
     $isPreview = $isPreview ?? false;
 @endphp
 <!doctype html>
-<html lang="pt-BR" class="{{ \App\Support\Theme::isDark() ? 'is-dark' : '' }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="{{ \App\Support\Theme::isDark() ? 'is-dark' : '' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -31,7 +31,7 @@
     <meta name="theme-color" content="{{ $t['colors']['header_bg'] }}">
     @if (! $isPreview)
     <meta property="og:site_name" content="{{ $siteName }}">
-    <meta property="og:locale" content="pt_BR">
+    <meta property="og:locale" content="{{ str_replace('-', '_', app()->getLocale()) }}">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:title" content="{{ $pageTitle !== '' ? $pageTitle : $siteName }}">
     <meta property="og:description" content="{{ \Illuminate\Support\Str::limit(strip_tags($description), 300) }}">
@@ -204,7 +204,7 @@
     </div>
     <div class="wrap footer-bottom">
         <p>
-            © {{ now()->year }} {{ $siteName }}. Todos os direitos reservados.
+            @if (trim((string) setting('site.copyright')) !== ''){{ str_replace('{ano}', (string) now()->year, trim((string) setting('site.copyright'))) }}@else© {{ now()->year }} {{ $siteName }}. Todos os direitos reservados.@endif
             @if (setting('site.cnpj')) CNPJ {{ setting('site.cnpj') }}. @endif
             @if (setting('site.editor_in_chief')) Editor-chefe: {{ setting('site.editor_in_chief') }}. @endif
             @if (setting('site.address')) {{ setting('site.address') }}. @endif

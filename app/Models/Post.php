@@ -27,6 +27,15 @@ class Post extends Model
 {
     use SoftDeletes;
 
+    /** Matéria criada, editada, apagada ou restaurada: o feed RSS guardado em cache é refeito. */
+    protected static function booted(): void
+    {
+        $bump = static fn () => \App\Services\RssFeed::bump();
+        static::saved($bump);
+        static::deleted($bump);
+        static::restored($bump);
+    }
+
     protected $attributes = ['type' => 'news', 'status' => 'draft', 'allow_comments' => true, 'hide_ads' => false, 'is_headline' => false, 'is_featured' => false, 'is_breaking' => false, 'is_sponsored' => false, 'views' => 0, 'reading_time' => 1, 'show_updated' => true];
 
     protected $fillable = [

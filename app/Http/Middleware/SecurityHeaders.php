@@ -43,6 +43,8 @@ class SecurityHeaders
             $response->headers->set('Cache-Control', 'no-store, private');
             $response->headers->set('Content-Security-Policy', "default-src 'self'; object-src 'none'; img-src 'self' data: https: http:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self' https:; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'self'");
         } else {
+            // idioma de origem declarado também no cabeçalho: Chrome, Edge e Safari oferecem a tradução para qualquer língua
+            $response->headers->set('Content-Language', str_replace('_', '-', app()->getLocale()));
             $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
             $response->headers->set('Content-Security-Policy', "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests");
         }
