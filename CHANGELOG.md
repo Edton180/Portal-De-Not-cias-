@@ -2,6 +2,10 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.10 — dezembro de 2026
+
+- **Fotos da página inicial sem esticar e sem cortar:** cards, destaques (mosaico), listas e vídeos mostram a foto inteira, na proporção original, sem faixa desfocada. O título sobre a foto continua funcionando.
+
 ## 1.9.9 — dezembro de 2026
 
 - **Busca do topo redesenhada em todos os temas:** campo em formato de pílula, com o botão da lupa redondo dentro dele, foco com contorno e, no celular, só a lupa.
