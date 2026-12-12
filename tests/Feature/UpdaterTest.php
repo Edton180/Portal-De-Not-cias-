@@ -276,19 +276,42 @@ class UpdaterTest extends TestCase
         $sha = hash('sha256', $conteudo);
         $n = 0;
         Http::fake(function () use ($conteudo, $sha, &$n) {
-            // 1ª chamada: baixa o pacote; 2ª: consulta a impressão digital atual
-            return ++$n === 1 ? Http::response($conteudo, 200) : Http::response(['id' => 123, 'digest' => 'sha256:'.$sha], 200);
+            // 1ª chamada: consulta a impressão digital atual; as seguintes baixam o pacote
+            return ++$n === 1 ? Http::response(['id' => 123, 'digest' => 'sha256:'.$sha], 200) : Http::response($conteudo, 200);
         });
         // o cache guardou o digest de um pacote antigo (reenviado depois): o download ainda deve funcionar
-        $file = app(UpdateService::class)->download(['id' => 123, 'digest' => 'sha256:'.str_repeat('a', 64)], '9.9.9');
+        $file = app(UpdateService::class)->download(['id' => 123, 'size' => strlen($conteudo), 'digest' => 'sha256:'.str_repeat('a', 64)], '9.9.9');
         $this->assertFileExists($file);
+    }
 
-        // pacote realmente diferente do publicado: recusa
+    public function test_download_incompleto_tenta_de_novo_e_depois_orienta_o_envio_manual(): void
+    {
+        $conteudo = str_repeat('pacote-novo', 200);
+        $n = 0;
+        Http::fake(function () use ($conteudo, &$n) {
+            ++$n;
+
+            return $n === 1 ? Http::response(['id' => 123, 'digest' => 'sha256:'.hash('sha256', $conteudo)], 200) : Http::response(substr($conteudo, 0, 1500), 200);
+        });
+        try {
+            app(UpdateService::class)->download(['id' => 123, 'size' => strlen($conteudo), 'digest' => null], '9.9.8');
+            $this->fail('devia recusar o pacote incompleto');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('1500 de '.strlen($conteudo).' bytes', $e->getMessage());
+            $this->assertStringContainsString('Enviar pacote', $e->getMessage());
+        }
+        $this->assertSame(4, $n); // 1 consulta + 3 tentativas
+    }
+
+    public function test_download_que_vem_inteiro_na_segunda_tentativa_funciona(): void
+    {
+        $conteudo = str_repeat('pacote-novo', 200);
         $m = 0;
         Http::fake(function () use ($conteudo, &$m) {
-            return ++$m === 1 ? Http::response($conteudo.'x', 200) : Http::response(['id' => 123, 'digest' => 'sha256:'.hash('sha256', $conteudo)], 200);
+            ++$m;
+
+            return $m === 1 ? Http::response(['id' => 123, 'digest' => 'sha256:'.hash('sha256', $conteudo)], 200) : ($m === 2 ? Http::response(substr($conteudo, 0, 1500), 200) : Http::response($conteudo, 200));
         });
-        $this->expectException(RuntimeException::class);
-        app(UpdateService::class)->download(['id' => 123, 'digest' => null], '9.9.8');
+        $this->assertFileExists(app(UpdateService::class)->download(['id' => 123, 'size' => strlen($conteudo), 'digest' => null], '9.9.7'));
     }
 }

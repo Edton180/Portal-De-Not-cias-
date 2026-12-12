@@ -2,6 +2,10 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.16 — dezembro de 2026
+
+- **Download da atualização mais resistente:** o painel confere o tamanho e o SHA-256 do pacote, baixa sem compressão e tenta até 3 vezes. Se mesmo assim não vier inteiro, o erro diz quantos bytes chegaram e orienta usar "Enviar pacote" na mesma página.
+
 ## 1.9.15 — dezembro de 2026
 
 - **Atualização pelo painel mais confiável:** a conferência do pacote agora usa a impressão digital (SHA-256) consultada na hora no GitHub, e não a guardada em cache. Isso evita o erro "pacote corrompido" quando o pacote da versão foi reenviado depois de o painel ter verificado a versão.

@@ -335,28 +335,49 @@ final class UpdateService
         return str_starts_with($digest, 'sha256:') ? strtolower(substr($digest, 7)) : '';
     }
 
-    /** Baixa o pacote da versão publicada e devolve o caminho do .zip. */
+    /**
+     * Baixa o pacote da versão publicada e devolve o caminho do .zip.
+     * Confere tamanho e SHA-256; se o download vier incompleto ou alterado (comum em hospedagem compartilhada),
+     * tenta de novo até 3 vezes, sem compressão, e só então avisa quanto chegou.
+     */
     public function download(array $asset, string $version): string
     {
         sem_limite_de_tempo(0);
         $file = $this->directory().'/portal-'.preg_replace('/[^0-9A-Za-z.\-]/', '', $version).'.zip';
-        $res = $this->github(600)->withHeaders(['Accept' => 'application/octet-stream'])
-            ->sink($file)
-            ->get($this->api('/releases/assets/'.$asset['id']));
-        if (! $res->successful() || ! is_file($file) || filesize($file) < 1024) {
-            @unlink($file);
-            throw new RuntimeException('Não foi possível baixar o pacote (erro '.$res->status().').');
-        }
-        $real = (string) hash_file('sha256', $file);
         $esperado = $this->digestAtual($asset);
-        if ($esperado !== '' && ! hash_equals($esperado, $real)) {
+        $tamanho = (int) ($asset['size'] ?? 0);
+        $ultimo = 'sem resposta';
+        for ($tentativa = 1; $tentativa <= 3; $tentativa++) {
             @unlink($file);
-            // a informação guardada da versão pode estar velha (o pacote foi reenviado depois): limpa para a próxima conferência buscar a nova
-            Cache::forget('update.check.'.md5($this->repository()));
-            throw new RuntimeException('O pacote baixado não confere com o publicado no GitHub (a informação da versão estava velha ou o download veio incompleto). Clique em "Verificar agora" e tente de novo.');
-        }
+            try {
+                $res = $this->github(600)->withHeaders(['Accept' => 'application/octet-stream', 'Accept-Encoding' => 'identity'])
+                    ->withOptions(['decode_content' => false])
+                    ->sink($file)
+                    ->get($this->api('/releases/assets/'.$asset['id']));
+            } catch (\Throwable $e) {
+                $ultimo = 'falha de conexão ('.$e->getMessage().')';
+                continue;
+            }
+            if (! $res->successful() || ! is_file($file) || filesize($file) < 1024) {
+                $ultimo = 'erro '.$res->status();
+                continue;
+            }
+            $baixado = (int) filesize($file);
+            if ($tamanho > 0 && $baixado !== $tamanho) {
+                $ultimo = 'chegaram '.$baixado.' de '.$tamanho.' bytes';
+                continue;
+            }
+            if ($esperado !== '' && ! hash_equals($esperado, (string) hash_file('sha256', $file))) {
+                $ultimo = 'o conteúdo chegou alterado (SHA-256 diferente, '.$baixado.' bytes)';
+                continue;
+            }
 
-        return $file;
+            return $file;
+        }
+        @unlink($file);
+        Cache::forget('update.check.'.md5($this->repository()));
+
+        throw new RuntimeException('Não foi possível baixar o pacote inteiro depois de 3 tentativas: '.$ultimo.'. Baixe o zip da release no GitHub e envie em "Enviar pacote" nesta mesma página.');
     }
 
     /**
