@@ -862,3 +862,10 @@ body .site-header .brand img,body .footer-brand img{background:none!important;bo
 @media (min-width:1101px){body.logo-centro-pc .header-in>.brand{position:absolute;left:50%;transform:translateX(-50%);max-width:60%}}
 @media (min-width:769px) and (max-width:1100px){body.logo-centro-tab .header-in>.brand{position:absolute;left:50%;transform:translateX(-50%);max-width:55%}}
 @media (max-width:768px){body.logo-centro-cel .header-in>.brand{position:absolute;left:50%;transform:translateX(-50%);max-width:calc(100% - 120px)}body.logo-centro-cel .header-in>.brand .brand-text{overflow:hidden;text-overflow:ellipsis}}
+
+/* destaques com título sobre a foto: o card cresce para caber o título inteiro (nada fica cortado); a foto só é aparada se o título for mais alto que ela */
+.card-overlay.has-img{display:grid}
+.card-overlay.has-img .card-img{grid-area:1/1;height:100%}
+.card-overlay.has-img .card-img img{height:100%;min-height:100%;object-fit:cover}
+.card-overlay.has-img .card-body{grid-area:1/1;position:relative;align-self:end;left:auto;right:auto;bottom:auto}
+.hl-mosaic{align-items:stretch}
