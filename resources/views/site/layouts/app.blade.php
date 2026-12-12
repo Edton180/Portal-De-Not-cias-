@@ -46,7 +46,7 @@
     <link rel="manifest" href="{{ route('manifest') }}">
     <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
     @if (setting('ads.adsense_client'))<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>@endif
-    <link rel="alternate" type="application/rss+xml" title="{{ $siteName }}" href="{{ route('feed') }}">
+    @if (setting('site.rss_enabled'))<link rel="alternate" type="application/rss+xml" title="{{ $siteName }}" href="{{ route('feed') }}">@endif
     <style>{!! \App\Support\Theme::cssVariables() !!}</style>
     <style>:root{--etiq-bg:{{ setting('site.etiqueta_fundo', '#000000') }};--etiq-txt:{{ setting('site.etiqueta_texto', '#ffffff') }}}</style>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ config('portal.version') }}">
@@ -193,7 +193,7 @@
                 <li><a href="{{ route('latest') }}">Últimas notícias</a></li>
                 <li><a href="{{ route('most-read') }}">Mais lidas</a></li>
                 <li><a href="{{ route('videos') }}">Vídeos</a></li>
-                <li><a href="{{ route('feed') }}">RSS</a></li>
+                @if (setting('site.rss_enabled'))<li><a href="{{ route('feed') }}">RSS</a></li>@endif
                 @endif
                 @if ($consentNeeded)<li><a href="#" data-cookie-settings>Preferências de cookies</a></li>@endif
             </ul>

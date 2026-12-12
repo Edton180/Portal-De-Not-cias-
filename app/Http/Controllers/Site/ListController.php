@@ -59,7 +59,7 @@ class ListController extends Controller
             'category' => $cat,
             'description' => $cat->description,
             'color' => $cat->color,
-            'feedUrl' => route('feed.category', $cat->slug),
+            'feedUrl' => setting('site.rss_enabled') ? route('feed.category', $cat->slug) : null,
             'metaTitle' => $cat->seo_title,
             'metaDescription' => $cat->seo_description ?: $cat->description,
             'context' => ['category_id' => $cat->id],

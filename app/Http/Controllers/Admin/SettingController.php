@@ -83,7 +83,7 @@ class SettingController extends Controller
                 'analytics.gtm' => ['nullable', 'regex:/^GTM-[A-Z0-9]{4,12}$/'],
                 'analytics.meta_pixel' => ['nullable', 'regex:/^\d{6,20}$/'],
                 'analytics.google_ads' => ['nullable', 'regex:/^AW-\d{6,15}$/'],
-            ], ['analytics.ga4.regex' => 'O ID do Google Analytics 4 começa com G- (ex.: G-ABC123XYZ).', 'analytics.gtm.regex' => 'O ID do Tag Manager começa com GTM-.', 'analytics.meta_pixel.regex' => 'O ID do Pixel tem só números.']),
+            ], ['analytics.ga4.regex' => 'O ID do Google Analytics 4 começa com G- (ex.: G-ABC123XYZ).', 'analytics.gtm.regex' => 'O ID do Tag Manager começa com GTM-.', 'analytics.meta_pixel.regex' => 'O ID do Pixel tem só números.']) + ['site.rss_enabled' => $request->boolean('site.rss_enabled')],
             'anuncios' => $this->adsValues($request),
             'conteudo' => $request->validate([
                 'comments.mode' => ['required', 'in:native,off'],
@@ -365,7 +365,7 @@ class SettingController extends Controller
         $request->validate([
             'logo' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
             'logo_footer' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
-            'favicon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
+            'favicon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
             'og_image' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
             'marca_foto' => ['nullable', 'file', MediaService::PHOTO_RULE, 'max:'.config('portal.upload_max_kb')],
             'marca_foto_posicao' => ['nullable', 'in:none,top-left,top-right,bottom-left,bottom-right'],
@@ -377,6 +377,10 @@ class SettingController extends Controller
             'etiqueta_texto' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'etiqueta_posicao' => ['nullable', 'in:'.implode(',', array_keys(CreditTag::POSITIONS))],
             'creditos_prontos' => ['nullable', 'string', 'max:5000'],
+        ], [
+            'favicon.mimes' => 'O ícone do site precisa ser uma imagem PNG, JPG ou WEBP (não use .ico nem .svg).',
+            'favicon.max' => 'O ícone do site passa de 4 MB. Use um PNG quadrado de 512×512.',
+            'favicon.uploaded' => 'O ícone não chegou ao servidor (arquivo grande demais para o limite de envio). Use um PNG quadrado de 512×512.',
         ]);
         $out = [];
         if ($request->has('cabecalho_modo')) {
