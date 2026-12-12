@@ -56,6 +56,13 @@
                     <div class="field"><label>Cor do fundo</label><input type="color" name="etiqueta_fundo" value="{{ old('etiqueta_fundo', setting('site.etiqueta_fundo')) }}"></div>
                     <div class="field"><label>Cor do texto</label><input type="color" name="etiqueta_texto" value="{{ old('etiqueta_texto', setting('site.etiqueta_texto')) }}"></div>
                     <div class="field"><label>Visibilidade da cor do fundo: <output data-range-out>{{ (int) old('etiqueta_opacidade', setting('site.etiqueta_opacidade', 100)) }}</output>%</label><input type="range" min="0" max="100" step="5" name="etiqueta_opacidade" value="{{ (int) old('etiqueta_opacidade', setting('site.etiqueta_opacidade', 100)) }}" data-range><small>100% = cor cheia; menos deixa a foto aparecer por baixo.</small></div>
+                    <h4 style="margin:14px 0 4px">Espaço entre o logo e o nome do portal</h4>
+                    <p class="help">Escolha em cada aparelho. Vale para todos os temas.</p>
+                    <div class="row-3">
+                    <div class="field"><label>Celular</label><select name="gap_cel">@foreach (['padrao' => 'Padrão', 'medio' => 'Médio', 'grande' => 'Grande', 'extra' => 'Extra grande'] as $kk => $ll)<option value="{{ $kk }}" @selected(setting('site.gap_cel', 'padrao') === $kk)>{{ $ll }}</option>@endforeach</select></div>
+                    <div class="field"><label>Tablet</label><select name="gap_tab">@foreach (['padrao' => 'Padrão', 'medio' => 'Médio', 'grande' => 'Grande', 'extra' => 'Extra grande'] as $kk => $ll)<option value="{{ $kk }}" @selected(setting('site.gap_tab', 'padrao') === $kk)>{{ $ll }}</option>@endforeach</select></div>
+                    <div class="field"><label>Computador</label><select name="gap_pc">@foreach (['padrao' => 'Padrão', 'medio' => 'Médio', 'grande' => 'Grande', 'extra' => 'Extra grande'] as $kk => $ll)<option value="{{ $kk }}" @selected(setting('site.gap_pc', 'padrao') === $kk)>{{ $ll }}</option>@endforeach</select></div>
+                    </div>
                     <div class="field"><label>Visibilidade da cor da letra: <output data-range-out>{{ (int) old('etiqueta_texto_opacidade', setting('site.etiqueta_texto_opacidade', 100)) }}</output>%</label><input type="range" min="0" max="100" step="5" name="etiqueta_texto_opacidade" value="{{ (int) old('etiqueta_texto_opacidade', setting('site.etiqueta_texto_opacidade', 100)) }}" data-range></div>
                     <div class="field"><label>Posição padrão da etiqueta</label><select name="etiqueta_posicao">@foreach (\App\Support\CreditTag::POSITIONS as $code => $rotulo)<option value="{{ $code }}" @selected(old('etiqueta_posicao', setting('site.etiqueta_posicao')) === $code)>{{ $rotulo }}</option>@endforeach</select></div>
                 </div>
@@ -231,6 +238,25 @@
                     <div class="field"><label>Tamanho do texto das matérias</label><select name="typo[post_size]"><option value="">Padrão do tema (19 px)</option>@foreach ([15, 16, 17, 18, 19, 20, 21, 22, 24, 26] as $n)<option value="{{ $n }}" @selected((int) setting('typo.post_size') === $n)>{{ $n }} px</option>@endforeach</select></div>
                     <div class="field"><label>Fonte do editor (ao escrever)</label><select name="typo[editor_font]"><option value="">Serifada (padrão)</option>@foreach (config('themes.fonts') as $k => $f)<option value="{{ $k }}" @selected(setting('typo.editor_font') === $k)>{{ $f['label'] }}</option>@endforeach</select></div>
                 </div>
+            <div class="card" style="margin:14px 0;padding:14px">
+                <h3 style="margin:0 0 6px">Fonte e tamanho padrão da linha fina (subtítulo)</h3>
+                <p class="help">Vale automaticamente para todas as matérias, novas e antigas, que não tiverem fonte e tamanho próprios da linha fina. Em branco = o do tema.</p>
+                <div class="row">
+                    <div class="field"><label>Fonte da linha fina</label><select name="typo[sub_font]"><option value="">Padrão do tema</option>@foreach (config('themes.fonts') as $k => $f)<option value="{{ $k }}" @selected(setting('typo.sub_font') === $k)>{{ $f['label'] }}</option>@endforeach</select></div>
+                    <div class="field"><label>Tamanho da linha fina</label><select name="typo[sub_size]"><option value="">Padrão do tema</option>@foreach ([16, 17, 18, 19, 20, 22, 24, 26, 28, 30] as $n)<option value="{{ $n }}" @selected((int) setting('typo.sub_size') === $n)>{{ $n }} px</option>@endforeach</select></div>
+                </div>
+            </div>
+            <div class="card" style="margin:14px 0;padding:14px">
+                <h3 style="margin:0 0 6px">Texto fixo no fim de todas as matérias</h3>
+                <p class="help">Aparece logo antes do nome de quem escreveu. Se a matéria já terminar com esse mesmo texto, ele não é repetido.</p>
+                <label class="check"><input type="checkbox" name="site[fim_ativo]" value="1" @checked(setting('site.fim_ativo'))> Mostrar o texto fixo</label>
+                <div class="field"><label>Texto</label><input type="text" name="site[fim_texto]" maxlength="300" value="{{ old('site.fim_texto', setting('site.fim_texto')) }}" placeholder="Portal HS - Você por Dentro da Notícia!"></div>
+                <div class="row">
+                    <label class="check"><input type="checkbox" name="site[fim_negrito]" value="1" @checked(setting('site.fim_negrito', true))> Em negrito</label>
+                    <div class="field"><label>Cor do fundo</label><input type="color" name="site[fim_fundo]" value="{{ setting('site.fim_fundo', '#0b57d0') }}"></div>
+                    <div class="field"><label>Cor da letra</label><input type="color" name="site[fim_cor]" value="{{ setting('site.fim_cor', '#ffffff') }}"></div>
+                </div>
+            </div>
             </div>
             <label class="check"><input type="checkbox" name="home[breaking_enabled]" value="1" @checked($chk('home.breaking_enabled'))> Mostrar faixa “Urgente”</label>
             <label class="check"><input type="checkbox" name="post[read_also]" value="1" @checked($chk('post.read_also'))> Bloco “Leia também” no texto</label>

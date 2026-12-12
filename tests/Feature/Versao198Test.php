@@ -108,4 +108,36 @@ class Versao198Test extends TestCase
         $this->assertStringNotContainsString('.card-img{position:relative;display:block;overflow:hidden;border-radius:var(--radius);background:var(--c-surface);aspect-ratio', $css);
         $this->assertStringNotContainsString('grid-template-rows:240px', $css);
     }
+
+    public function test_linha_fina_texto_fixo_final_e_espacos_do_logo(): void
+    {
+        $this->actingAs($this->user(Role::SuperAdmin));
+        $this->put('/painel/configuracoes/conteudo', [
+            'comments' => ['mode' => 'native', 'moderation' => 'first'], 'home' => ['most_read_days' => 7], 'post' => ['related_count' => 4],
+            'typo' => ['sub_size' => 24, 'sub_font' => ''],
+            'site' => ['fim_ativo' => '1', 'fim_texto' => 'Portal HS - Você por Dentro da Notícia!', 'fim_negrito' => '1', 'fim_fundo' => '#0b57d0', 'fim_cor' => '#ffffff'],
+            'site.fim_ativo' => '1', 'site.fim_negrito' => '1',
+        ])->assertSessionHasNoErrors();
+        $post = $this->makePost(['body' => '<p>x</p>', 'subtitle' => 'Linha fina']);
+        $html = $this->get($post->url())->assertOk()->getContent();
+        $this->assertStringContainsString('font-size:24px', $html);
+        $this->assertStringContainsString('class="post-fim"', $html);
+        $this->assertStringContainsString('Você por Dentro da Notícia!', $html);
+
+        // matéria que já traz o texto no corpo: não duplica, e o parágrafo existente ganha o mesmo visual (sem mexer no banco)
+        $dup = $this->makePost(['body' => '<p>Texto.</p><p><strong>Portal HS – você por dentro da notícia</strong></p>']);
+        $h = $this->get($dup->url())->getContent();
+        $this->assertSame(1, substr_count($h, 'class="post-fim"'));
+        $this->assertStringContainsString('background:#0b57d0', $h);
+        $this->assertMatchesRegularExpression('/class="post-fim"[^>]*>Portal HS – você por dentro da notícia<\/p>/u', $h);
+        $this->assertStringContainsString('<strong>Portal HS', $dup->fresh()->body);
+
+        $post->update(['sub_font_size' => 30]);
+        $this->assertStringContainsString('font-size:30px', $this->get($post->url())->getContent());
+
+        Settings::set(['site.gap_pc' => 'extra', 'site.gap_cel' => 'grande']);
+        $home = $this->get('/')->getContent();
+        $this->assertStringContainsString('--gap-d:48px', $home);
+        $this->assertStringContainsString('--gap-c:24px', $home);
+    }
 }

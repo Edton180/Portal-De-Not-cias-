@@ -828,3 +828,11 @@ body .site-header .brand img,body .footer-brand img{background:none!important;bo
 .post-redes{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:22px 0;padding:14px 0;border-top:1px solid var(--c-border);border-bottom:1px solid var(--c-border)}
 .post-redes-titulo{font-size:15px;font-weight:800}
 .post-redes-icones{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* espaço entre o logo e o nome do portal (Configurações › Logo e ícone), por aparelho */
+.brand.brand-lado{gap:var(--gap-d,12px)}
+.brand.brand-embaixo{gap:var(--gapv-d,4px)}
+@media (max-width:1100px){.brand.brand-lado{gap:var(--gap-t,12px)}.brand.brand-embaixo{gap:var(--gapv-t,4px)}}
+@media (max-width:768px){.brand.brand-lado{gap:var(--gap-c,8px)}.brand.brand-embaixo{gap:var(--gapv-c,4px)}}
+/* texto fixo no fim da matéria */
+.post-fim{margin:22px 0 10px;padding:12px 16px;border-radius:var(--radius);line-height:1.35}

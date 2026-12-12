@@ -40,7 +40,7 @@ class Post extends Model
 
     protected $fillable = [
         'type', 'status', 'user_id', 'editor_id', 'category_id', 'kicker', 'title', 'subtitle', 'slug',
-        'excerpt', 'body', 'cover_path', 'cover_caption', 'cover_credit', 'cover_credit_position', 'cover_credit_bg', 'cover_credit_color', 'cover_credit_opacity', 'cover_credit_text_opacity', 'card_estilo', 'font_family', 'font_size', 'video_url', 'location',
+        'excerpt', 'body', 'cover_path', 'cover_caption', 'cover_credit', 'cover_credit_position', 'cover_credit_bg', 'cover_credit_color', 'cover_credit_opacity', 'cover_credit_text_opacity', 'card_estilo', 'sub_font_family', 'sub_font_size', 'font_family', 'font_size', 'video_url', 'location',
         'source_name', 'source_url', 'is_headline', 'is_featured', 'is_breaking', 'is_sponsored',
         'sponsor_name', 'allow_comments', 'hide_ads', 'seo_title', 'seo_description', 'reading_time',
         'published_at', 'breaking_until', 'modified_at', 'show_updated', 'import_source_id', 'video_link_out',
@@ -131,6 +131,23 @@ class Post extends Model
     public function url(): string
     {
         return route('post.show', [$this->category?->slug ?? 'noticias', $this->slug]);
+    }
+
+    /** Fonte e tamanho da linha fina (subtítulo): o da matéria, senão o padrão do site. */
+    public function subStyle(): string
+    {
+        $fonts = config('themes.fonts');
+        $key = $this->sub_font_family ?: (string) setting('typo.sub_font', '');
+        $size = (int) ($this->sub_font_size ?: setting('typo.sub_size', 0));
+        $css = '';
+        if ($key !== '' && isset($fonts[$key])) {
+            $css .= 'font-family:'.$fonts[$key]['stack'].';';
+        }
+        if ($size >= 14 && $size <= 36) {
+            $css .= 'font-size:'.$size.'px;';
+        }
+
+        return $css;
     }
 
     /** Fonte e tamanho do texto: o que foi escolhido na matéria, senão o padrão do site (Configurações › Conteúdo). */

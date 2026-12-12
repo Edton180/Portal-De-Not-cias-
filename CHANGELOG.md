@@ -2,6 +2,12 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.11 — dezembro de 2026
+
+- **Linha fina (subtítulo) com fonte e tamanho próprios:** padrão do site em Configurações › Conteúdo (vale sozinho para todas as matérias, novas e antigas) e escolha em cada matéria.
+- **Espaço entre o logo e o nome do portal configurável** para celular, tablet e computador (padrão, médio, grande, extra grande), em Configurações › Logo e ícone. Vale para todos os temas.
+- **Texto fixo no fim das matérias**, antes do nome de quem escreveu: texto, negrito, cor do fundo (azul) e da letra (branca) configuráveis. Matérias que já trazem esse texto no fim (digitado ou importado) não ganham uma segunda cópia: o parágrafo existente recebe o mesmo visual, só na hora de mostrar, sem alterar o que está salvo.
+
 ## 1.9.10 — dezembro de 2026
 
 - **Fotos da página inicial sem esticar e sem cortar:** cards, destaques (mosaico), listas e vídeos mostram a foto inteira, na proporção original, sem faixa desfocada. O título sobre a foto continua funcionando.
