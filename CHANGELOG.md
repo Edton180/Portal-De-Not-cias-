@@ -2,7 +2,7 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
-## 1.9.8 — dezembro de 2026
+## 1.9.9 — dezembro de 2026
 
 - **Busca do topo redesenhada em todos os temas:** campo em formato de pílula, com o botão da lupa redondo dentro dele, foco com contorno e, no celular, só a lupa.
 - **Visibilidade da cor também na letra da etiqueta de crédito:** duas barras (cor da etiqueta e cor da letra), com padrão do site em Configurações › Logo e ícone, valor próprio da capa de cada matéria e de cada foto do texto. A visibilidade vale mesmo sem marcar "usar cores próprias".
