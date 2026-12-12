@@ -68,14 +68,6 @@
 
 @if (\App\Support\LiveMedia::radioAt('topbar'))<div class="radio-topbar">@include('site.partials.radio-player', ['variant' => 'bar'])</div>@endif
 
-@if (setting('ui.show_date', true) || \App\Support\LiveMedia::weatherOn())
-<div class="topbar">
-    <div class="wrap topbar-in">
-        @if (setting('ui.show_date', true))<span class="topbar-date">{{ ucfirst(date_long_br()) }}</span>@endif
-        @if (\App\Support\LiveMedia::weatherOn())<a class="topbar-weather" href="{{ \App\Support\LiveMedia::safeUrl((string) setting('weather.url')) }}" target="_blank" rel="noopener">@include('site.partials.icon', ['n' => 'cloud', 'size' => 16]) {{ setting('weather.city') ?: 'Clima' }}</a>@endif
-    </div>
-</div>
-@endif
 
 <header class="site-header">
     <div class="wrap header-in">
@@ -196,6 +188,12 @@
     </div>
     <div class="wrap">@ad('footer_bottom')</div>
     <div class="wrap footer-bottom">
+        @if (setting('ui.show_date', true) || \App\Support\LiveMedia::weatherOn())
+        <p class="footer-date">
+            @if (setting('ui.show_date', true))<span class="topbar-date">{{ ucfirst(date_long_br()) }}</span>@endif
+            @if (\App\Support\LiveMedia::weatherOn())<a class="topbar-weather" href="{{ \App\Support\LiveMedia::safeUrl((string) setting('weather.url')) }}" target="_blank" rel="noopener">@include('site.partials.icon', ['n' => 'cloud', 'size' => 16]) {{ setting('weather.city') ?: 'Clima' }}</a>@endif
+        </p>
+        @endif
         <p>
             @if (trim((string) setting('site.copyright')) !== ''){{ str_replace('{ano}', (string) now()->year, trim((string) setting('site.copyright'))) }}@else© {{ now()->year }} {{ $siteName }}. Todos os direitos reservados.@endif
             @if (setting('site.cnpj')) CNPJ {{ setting('site.cnpj') }}. @endif

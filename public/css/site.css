@@ -819,5 +819,7 @@ body.theme-hs .ad--header_top .ad-body{line-height:0}
 body.theme-hs .mainnav{border-bottom:0}
 body.theme-hs .mainnav{border-top:1px solid rgba(255,255,255,.18)}
 
-/* faixa de cima (só a data) não ocupa espaço no celular */
-@media (max-width:768px){.topbar{display:none}}
+.footer-date{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 6px}
+
+/* logos e ícones: sempre exatamente como foram enviados, em qualquer tema */
+body .site-header .brand img,body .footer-brand img{background:none!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;filter:none!important;outline:0!important}

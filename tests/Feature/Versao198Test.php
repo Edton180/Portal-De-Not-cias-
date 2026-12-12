@@ -44,7 +44,7 @@ class Versao198Test extends TestCase
     {
         $css = (string) file_get_contents(public_path('css/site.css'));
         $this->assertStringNotContainsString('theme-hs .site-header .brand img', $css);
-        $this->assertStringContainsString('@media (max-width:768px){.topbar{display:none}}', $css);
+        $this->assertStringContainsString('body .site-header .brand img,body .footer-brand img{background:none!important', $css);
         $this->assertStringContainsString('border-radius:50%;background:var(--c-primary)', $css);
     }
 
@@ -54,5 +54,12 @@ class Versao198Test extends TestCase
         $post = $this->makePost(['body' => '<p>x</p>']);
         $html = $this->get('/painel/noticias/'.$post->id.'/edit')->assertOk()->getContent();
         $this->assertLessThan(strpos($html, 'name="body"'), strpos($html, 'name="font_family"'));
+    }
+
+    public function test_data_vai_para_o_rodape_e_nao_ha_faixa_no_topo(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('class="topbar"', $html);
+        $this->assertGreaterThan(strpos($html, '<footer'), strpos($html, 'topbar-date'));
     }
 }

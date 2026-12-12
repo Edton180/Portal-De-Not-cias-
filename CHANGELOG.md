@@ -6,8 +6,8 @@
 
 - **Busca do topo redesenhada em todos os temas:** campo em formato de pílula, com o botão da lupa redondo dentro dele, foco com contorno e, no celular, só a lupa.
 - **Visibilidade da cor também na letra da etiqueta de crédito:** duas barras (cor da etiqueta e cor da letra), com padrão do site em Configurações › Logo e ícone, valor próprio da capa de cada matéria e de cada foto do texto. A visibilidade vale mesmo sem marcar "usar cores próprias".
-- **Logo do cabeçalho sem moldura criada pelo sistema** no tema HS: o logo aparece exatamente como foi enviado.
-- **Faixa branca vazia do topo no celular removida** (só continha a data, que já não aparece no celular).
+- **Logo do cabeçalho e do rodapé sem moldura criada pelo sistema, em todos os temas:** aparece exatamente como foi enviado.
+- **Faixa do topo removida:** a data (e o clima, se ligado) agora ficam no rodapé, em todos os temas, no computador e no celular.
 - **Fonte e tamanho da matéria** passam a ficar logo acima do texto no editor, onde são fáceis de achar.
 
 ## 1.9.7 — dezembro de 2026
