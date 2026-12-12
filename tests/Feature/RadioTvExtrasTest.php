@@ -219,13 +219,13 @@ class RadioTvExtrasTest extends TestCase
         $this->seed(DemoSeeder::class);
         $admin = $this->user(Role::SuperAdmin);
         $this->actingAs($admin)->get('/painel/configuracoes/botoes')->assertOk()->assertSee('Mostrar a lupa');
-        $this->get('/')->assertSee('search-toggle', false)->assertSee('topbar-date', false)->assertSee('topbar-login', false);
+        $this->get('/')->assertSee('search-toggle', false)->assertSee('topbar-date', false)->assertSee('footer-login', false);
         $this->actingAs($admin)->put('/painel/configuracoes/botoes', [])->assertSessionHasNoErrors();
         auth()->logout();
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringNotContainsString('search-toggle', $html);
         $this->assertStringNotContainsString('topbar-date', $html);
-        $this->assertStringNotContainsString('topbar-login', $html);
+        $this->assertStringNotContainsString('footer-login', $html);
     }
 
     public function test_social_counts_are_saved_with_the_networks_tab(): void

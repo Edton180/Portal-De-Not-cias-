@@ -321,7 +321,7 @@
             <p class="help" style="margin-bottom:12px">Ligue ou desligue partes fixas do site. Menus, redes sociais, rádio, TV, clima e podcast já somem sozinhos enquanto não forem configurados.</p>
             <label class="check"><input type="checkbox" name="ui[show_date]" value="1" @checked($chk('ui.show_date'))> Mostrar a data no topo</label>
             <label class="check"><input type="checkbox" name="ui[show_search]" value="1" @checked($chk('ui.show_search'))> Mostrar a lupa de busca</label>
-            <label class="check"><input type="checkbox" name="ui[show_login]" value="1" @checked($chk('ui.show_login'))> Mostrar o link "Entrar / Painel" no topo</label>
+            <label class="check"><input type="checkbox" name="ui[show_login]" value="1" @checked($chk('ui.show_login'))> Mostrar o link "Entrar / Painel" no rodapé (a página /entrar continua funcionando mesmo desligado)</label>
             <label class="check"><input type="checkbox" name="ui[footer_extra]" value="1" @checked($chk('ui.footer_extra'))> Mostrar a coluna "Interatividade" no rodapé (Últimas, Mais lidas, Vídeos, RSS)</label>
             <p class="help" style="margin-top:12px">Newsletter, "Envie sua notícia" e comentários têm o seu próprio interruptor em Conteúdo e comentários e nas seções da página inicial.</p>
             @break

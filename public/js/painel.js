@@ -923,3 +923,53 @@
     if (done) { var b = document.createElement('li'); b.innerHTML = '<b>' + done + ' música(s) enviada(s).</b> <a href="">Atualizar a lista</a>'; list.appendChild(b); }
   });
 })();
+
+/* Fotos repetidas nas matérias importadas (sem script na página: a segurança do site só aceita arquivos próprios) */
+(function () {
+  var box = document.getElementById('fotos-limpeza'); if (!box) return;
+  var token = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+  var h = { 'X-CSRF-TOKEN': token, Accept: 'application/json', 'Content-Type': 'application/json' };
+  var st = box.querySelector('[data-status]'), bar = box.querySelector('[data-bar]'), bb = box.querySelector('[data-barbox]');
+  var total = parseInt(box.dataset.total || '0', 10);
+  var fmt = function (n) { return Number(n || 0).toLocaleString('pt-BR'); };
+  async function post(url, body) {
+    var r = await fetch(url, { method: 'POST', headers: h, body: JSON.stringify(body || {}) });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(j.erro || ('erro ' + r.status));
+    return j;
+  }
+  box.querySelectorAll('[data-modo]').forEach(function (b) {
+    b.addEventListener('click', async function () {
+      var modo = b.dataset.modo;
+      if (modo === 'aplicar' && !box.querySelector('[data-backup]').checked) { st.textContent = 'Marque a caixa confirmando o backup.'; return; }
+      if (modo === 'aplicar' && !confirm('Aplicar a limpeza agora? O texto original de cada matéria alterada fica guardado e dá para desfazer.')) return;
+      box.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+      bb.hidden = false; bar.style.width = '0';
+      try {
+        var ini = await post(box.dataset.iniciar, { modo: modo, confirmo_backup: modo === 'aplicar' });
+        var falhas = 0, r;
+        while (true) {
+          try { r = await post(box.dataset.base + '/' + ini.rodada + '/passo'); falhas = 0; }
+          catch (e) { if (++falhas >= 5) throw e; st.textContent = 'Sem resposta, tentando de novo...'; await new Promise(function (ok) { setTimeout(ok, 3000); }); continue; }
+          bar.style.width = Math.min(100, Math.round(r.examinadas / Math.max(1, total) * 100)) + '%';
+          st.textContent = fmt(r.examinadas) + ' matérias examinadas · ' + fmt(r.com_duplicacao) + ' com foto repetida · ' + fmt(r.fotos_removidas) + (modo === 'aplicar' ? ' foto(s) removida(s)' : ' foto(s) seriam removidas');
+          if (r.fim) break;
+        }
+        st.textContent += ' — concluído. Recarregando...';
+        setTimeout(function () { location.reload(); }, 1200);
+      } catch (e) {
+        st.textContent = 'Parou: ' + e.message + '. Pode rodar de novo (nada é aplicado pela metade sem registro).';
+        box.querySelectorAll('button').forEach(function (x) { x.disabled = false; });
+      }
+    });
+  });
+  document.querySelectorAll('[data-desfazer]').forEach(function (b) {
+    b.addEventListener('click', async function () {
+      if (!confirm('Desfazer esta limpeza? Devolve o texto original só das matérias que não foram editadas depois.')) return;
+      b.disabled = true;
+      try { var r = await post(box.dataset.base + '/' + b.dataset.desfazer + '/desfazer'); st.textContent = r.restauradas + ' matéria(s) restaurada(s), ' + r.ignoradas + ' ignorada(s).'; setTimeout(function () { location.reload(); }, 1200); }
+      catch (e) { st.textContent = e.message; b.disabled = false; }
+    });
+  });
+})();
+

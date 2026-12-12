@@ -37,4 +37,23 @@ class OrdemDaMateriaTest extends TestCase
         $layout = (string) file_get_contents(resource_path('views/site/layouts/app.blade.php'));
         $this->assertGreaterThan(strpos($layout, '</header>'), strpos($layout, "@ad('header_top')"));
     }
+
+    public function test_topo_nao_repete_o_rodape_e_login_fica_no_rodape_com_chave(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('topbar-social', $html);
+        $this->assertStringNotContainsString('topbar-login', $html);
+        $this->assertStringNotContainsString('topbar-links', $html);
+        $this->assertStringContainsString('footer-login', $html);
+
+        \App\Support\Settings::set(['ui.show_login' => false]);
+        $this->get('/')->assertOk()->assertDontSee('footer-login');
+        $this->get('/entrar')->assertOk();
+    }
+
+    public function test_script_da_limpeza_de_fotos_fica_em_arquivo_e_nao_na_pagina(): void
+    {
+        $this->assertStringNotContainsString('<script>', (string) file_get_contents(resource_path('views/admin/fotos/index.blade.php')));
+        $this->assertStringContainsString("getElementById('fotos-limpeza')", (string) file_get_contents(public_path('js/painel.js')));
+    }
 }
