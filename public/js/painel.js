@@ -424,7 +424,8 @@
         + '<div class="modal-body"><div class="field"><label>Texto do crédito (aparece numa etiqueta em cima da foto)</label><input type="text" maxlength="150" data-texto list="' + lista + '" placeholder="Ex.: Reprodução, Divulgação, Foto: Globo"><datalist id="' + lista + '"></datalist><small>Escreva o que quiser ou escolha um crédito pronto.</small></div>'
         + '<div class="field"><label>Posição</label><select data-pos><option value="">Padrão do site</option></select></div>'
         + '<div class="field"><label class="check"><input type="checkbox" data-cores> Usar cores próprias nesta etiqueta</label><div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap"><label style="margin:0">Cor da etiqueta <input type="color" data-fundo value="#000000"></label><label style="margin:0">Visibilidade da cor: <output data-opac-out>100</output>% <input type="range" min="0" max="100" step="5" value="100" data-opac></label><label style="margin:0">Cor da letra <input type="color" data-texto value="#ffffff"></label></div><small>Sem marcar, vale a cor padrão do site.</small></div>'
-        + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-ok>Salvar crédito</button><button type="button" class="btn btn-ghost" data-tirar>Tirar crédito</button><button type="button" class="btn btn-ghost" data-x>Cancelar</button></div></div></div>';
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-ok>Salvar crédito</button><button type="button" class="btn btn-ghost" data-tirar>Tirar crédito</button><button type="button" class="btn btn-ghost" data-x>Cancelar</button></div>'
+        + '<hr style="margin:14px 0 10px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost" data-retirar>Retirar da matéria</button><button type="button" class="btn btn-ghost" data-excluir style="color:#b00020">Excluir do sistema</button></div><small>Retirar só tira a foto deste texto; ela continua na biblioteca. Excluir apaga o arquivo da biblioteca.</small></div></div>';
       var dl = box.querySelector('datalist'); prontos.forEach(function (t) { var o = document.createElement('option'); o.value = t; dl.appendChild(o); });
       var sel = box.querySelector('[data-pos]'); Object.keys(posicoes).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = posicoes[k]; sel.appendChild(o); });
       var inp = box.querySelector('[data-texto]');
@@ -438,6 +439,22 @@
       box.querySelectorAll('[data-x]').forEach(function (b) { b.addEventListener('click', fechar); });
       box.addEventListener('click', function (e) { if (e.target === box) fechar(); });
       box.querySelector('[data-tirar]').addEventListener('click', function () { ['data-credito', 'data-credito-pos', 'data-credito-fundo', 'data-credito-texto', 'data-credito-opac'].forEach(function (a) { fig.removeAttribute(a); }); aplicarCores(fig); fechar(); });
+      var tirarDoTexto = function () {
+        var alvo = fig.closest('figure') || fig; var prox = alvo.nextElementSibling;
+        alvo.remove();
+        if (prox && prox.tagName === 'P' && !prox.textContent.trim() && prox.children.length <= 1 && !prox.querySelector('img')) prox.remove();
+        fechar();
+      };
+      box.querySelector('[data-retirar]').addEventListener('click', tirarDoTexto);
+      box.querySelector('[data-excluir]').addEventListener('click', function () {
+        var im = fig.querySelector('img'); if (!im) return tirarDoTexto();
+        if (!confirm('Excluir esta imagem do sistema? O arquivo some da biblioteca e de TODAS as matérias que usam ela. Para tirar só desta matéria, use "Retirar da matéria".')) return;
+        var url = (document.querySelector('[data-media-modal]') || {}).getAttribute ? document.querySelector('[data-media-modal]').getAttribute('data-url') : '/painel/midia';
+        fetch(url.replace(/\/$/, '') + '/excluir-por-url', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, body: JSON.stringify({ src: im.getAttribute('src') }) })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (r) { if (!r.ok) { alert((r.j && (r.j.erro || r.j.message)) || 'Não foi possível excluir.'); return; } tirarDoTexto(); })
+          .catch(function () { alert('Sem conexão. Tente de novo.'); });
+      });
       var salvar = function () {
         var t = inp.value.trim();
         if (t) { fig.setAttribute('data-credito', t); } else { fig.removeAttribute('data-credito'); }

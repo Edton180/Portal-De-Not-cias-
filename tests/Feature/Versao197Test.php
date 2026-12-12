@@ -82,4 +82,33 @@ class Versao197Test extends TestCase
         $this->assertStringContainsString('--etiq-op:35%', (string) $render('35'));
         $this->assertStringNotContainsString('--etiq-op', (string) $render('999'));
     }
+
+    public function test_excluir_imagem_do_sistema_pelo_editor_acha_pelo_tamanho_e_protege_o_logo(): void
+    {
+        $this->actingAs($this->user(Role::SuperAdmin));
+        $dir = public_path('uploads/2026/12');
+        @mkdir($dir, 0755, true);
+        file_put_contents($dir.'/foto-abc123.webp', 'x');
+        file_put_contents($dir.'/foto-abc123-large.webp', 'x');
+        $m = \App\Models\Media::create(['user_id' => auth()->id(), 'path' => '2026/12/foto-abc123.webp', 'original_name' => 'foto.webp', 'mime' => 'image/webp', 'size' => 1, 'width' => 10, 'height' => 10, 'sizes' => ['large' => '2026/12/foto-abc123-large.webp']]);
+
+        $this->postJson('/painel/midia/excluir-por-url', ['src' => '/uploads/2026/12/nao-existe-zzzzzz.webp'])->assertStatus(404);
+        $this->postJson('/painel/midia/excluir-por-url', ['src' => 'https://exemplo.com/outra.jpg'])->assertStatus(422);
+
+        Settings::set(['site.logo' => '2026/12/foto-abc123.webp']);
+        $this->postJson('/painel/midia/excluir-por-url', ['src' => '/uploads/2026/12/foto-abc123-large.webp'])->assertStatus(422);
+        $this->assertNotNull($m->fresh());
+
+        Settings::set(['site.logo' => '']);
+        $this->postJson('/painel/midia/excluir-por-url', ['src' => '/uploads/2026/12/foto-abc123-large.webp'])->assertOk();
+        $this->assertNull(\App\Models\Media::find($m->id));
+        $this->assertFileDoesNotExist($dir.'/foto-abc123.webp');
+    }
+
+    public function test_editor_tem_os_botoes_retirar_e_excluir(): void
+    {
+        $js = (string) file_get_contents(public_path('js/painel.js'));
+        $this->assertStringContainsString('data-retirar', $js);
+        $this->assertStringContainsString('excluir-por-url', $js);
+    }
 }

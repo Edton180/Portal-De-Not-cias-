@@ -71,6 +71,7 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
         Route::get('midia', [Admin\MediaController::class, 'index'])->name('media.index');
         Route::post('midia', [Admin\MediaController::class, 'store'])->name('media.store');
         Route::put('midia/{media}', [Admin\MediaController::class, 'update'])->name('media.update');
+        Route::post('midia/excluir-por-url', [Admin\MediaController::class, 'destroyByUrl'])->middleware('throttle:60,1')->name('media.destroy_url');
         Route::delete('midia/{media}', [Admin\MediaController::class, 'destroy'])->name('media.destroy');
     });
 
