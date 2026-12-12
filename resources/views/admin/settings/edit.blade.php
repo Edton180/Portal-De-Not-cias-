@@ -43,6 +43,8 @@
                                 <option value="{{ $pos }}" @selected(old('cabecalho_nome_posicao', setting('site.cabecalho_nome_posicao', 'lado')) === $pos)>{{ $rotulo }}</option>
                             @endforeach
                         </select></div>
+                    <div class="field"><label>Cor do nome do site (quando aparece ao lado do logo ou sozinho)</label><input type="color" name="nome_cor" value="{{ old('nome_cor', setting('site.nome_cor') ?: '#0b57d0') }}">
+                        <label class="check" style="margin-top:6px"><input type="checkbox" name="remove_nome_cor" value="1" @checked(! setting('site.nome_cor'))> usar a cor do tema</label></div>
                     <div class="field"><label>Logo ao lado (logo corrido, opcional)</label><input type="file" name="logo_lateral" accept="image/*">
                         @if (setting('site.logo_lateral'))<label class="check" style="margin-top:6px"><input type="checkbox" name="remove_logo_lateral" value="1"> remover</label><img src="{{ media_url(setting('site.logo_lateral'), 'original') }}" alt="" style="max-height:40px;margin-top:6px">@endif</div>
                 </div>
@@ -53,6 +55,7 @@
                 <div class="row" style="align-items:center">
                     <div class="field"><label>Cor do fundo</label><input type="color" name="etiqueta_fundo" value="{{ old('etiqueta_fundo', setting('site.etiqueta_fundo')) }}"></div>
                     <div class="field"><label>Cor do texto</label><input type="color" name="etiqueta_texto" value="{{ old('etiqueta_texto', setting('site.etiqueta_texto')) }}"></div>
+                    <div class="field"><label>Visibilidade da cor do fundo: <output data-range-out>{{ (int) old('etiqueta_opacidade', setting('site.etiqueta_opacidade', 100)) }}</output>%</label><input type="range" min="0" max="100" step="5" name="etiqueta_opacidade" value="{{ (int) old('etiqueta_opacidade', setting('site.etiqueta_opacidade', 100)) }}" data-range><small>100% = cor cheia; menos deixa a foto aparecer por baixo.</small></div>
                     <div class="field"><label>Posição padrão da etiqueta</label><select name="etiqueta_posicao">@foreach (\App\Support\CreditTag::POSITIONS as $code => $rotulo)<option value="{{ $code }}" @selected(old('etiqueta_posicao', setting('site.etiqueta_posicao')) === $code)>{{ $rotulo }}</option>@endforeach</select></div>
                 </div>
                 <div style="margin-top:10px"><span style="display:inline-block;padding:4px 9px;border-radius:4px;background:{{ setting('site.etiqueta_fundo') }};color:{{ setting('site.etiqueta_texto') }};font-size:12px">Reprodução</span> <small class="muted">exemplo com as cores salvas</small></div>
@@ -193,7 +196,6 @@
             <label class="check"><input type="checkbox" name="ads[enabled]" value="1" @checked($chk('ads.enabled'))> Mostrar anúncios no site <small>Desligado, nenhum anúncio aparece (nem AdSense).</small></label>
             <div class="row" style="margin-top:10px">
                 <div class="field"><label>ID de editor do Google AdSense</label><input type="text" name="ads[adsense_client]" value="{{ $v('ads.adsense_client') }}" placeholder="ca-pub-1234567890123456"><small>Em AdSense › Conta › Informações da conta.</small></div>
-                <div class="field"><label>Rótulo acima dos anúncios</label><input type="text" name="ads[label]" value="{{ $v('ads.label') }}" maxlength="40"><small>Ex.: Publicidade. Em branco = sem rótulo.</small></div>
             </div>
             <label class="check"><input type="checkbox" name="ads[adsense_auto]" value="1" @checked($chk('ads.adsense_auto'))> Usar anúncios automáticos do AdSense (Auto ads) <small>Carrega o script do AdSense em todas as páginas; o Google escolhe onde mostrar.</small></label>
             <label class="check"><input type="checkbox" name="ads[require_consent]" value="1" @checked($chk('ads.require_consent'))> Só carregar redes de anúncio depois que o leitor aceitar os cookies (LGPD) <small>Banners próprios aparecem sempre.</small></label>
@@ -215,6 +217,15 @@
             <div class="row-3">
                 <div class="field"><label>Mais lidas: quantos dias</label><input type="number" name="home[most_read_days]" min="1" max="60" value="{{ $v('home.most_read_days') }}"></div>
                 <div class="field"><label>Matérias relacionadas</label><input type="number" name="post[related_count]" min="0" max="12" value="{{ $v('post.related_count') }}"></div>
+            </div>
+            <div class="card" style="margin:14px 0;padding:14px">
+                <h3 style="margin:0 0 6px">Fonte e tamanho padrão do texto</h3>
+                <p class="help">Vale para todas as matérias que não tiverem fonte e tamanho próprios (cada matéria pode escolher os dela no editor). Em branco = o do tema.</p>
+                <div class="row-3">
+                    <div class="field"><label>Fonte do texto das matérias</label><select name="typo[post_font]"><option value="">Padrão do tema</option>@foreach (config('themes.fonts') as $k => $f)<option value="{{ $k }}" @selected(setting('typo.post_font') === $k)>{{ $f['label'] }}</option>@endforeach</select></div>
+                    <div class="field"><label>Tamanho do texto das matérias</label><select name="typo[post_size]"><option value="">Padrão do tema (19 px)</option>@foreach ([15, 16, 17, 18, 19, 20, 21, 22, 24, 26] as $n)<option value="{{ $n }}" @selected((int) setting('typo.post_size') === $n)>{{ $n }} px</option>@endforeach</select></div>
+                    <div class="field"><label>Fonte do editor (ao escrever)</label><select name="typo[editor_font]"><option value="">Serifada (padrão)</option>@foreach (config('themes.fonts') as $k => $f)<option value="{{ $k }}" @selected(setting('typo.editor_font') === $k)>{{ $f['label'] }}</option>@endforeach</select></div>
+                </div>
             </div>
             <label class="check"><input type="checkbox" name="home[breaking_enabled]" value="1" @checked($chk('home.breaking_enabled'))> Mostrar faixa “Urgente”</label>
             <label class="check"><input type="checkbox" name="post[read_also]" value="1" @checked($chk('post.read_also'))> Bloco “Leia também” no texto</label>

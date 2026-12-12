@@ -100,7 +100,7 @@
                         <img class="marca-foto marca-{{ setting('site.marca_foto_posicao') }}" src="{{ media_url(setting('site.marca_foto'), 'original') }}" alt="" style="width:{{ (int) setting('site.marca_foto_tamanho', 22) }}%">
                     @endif
                     @if ($sobre)
-                        @php($estiloCredito = trim(($post->cover_credit_bg ? 'background:'.$post->cover_credit_bg.';' : '').($post->cover_credit_color ? 'color:'.$post->cover_credit_color.';' : '')))
+                        @php($estiloCredito = trim(($post->cover_credit_bg ? '--etiq-bg:'.$post->cover_credit_bg.';' : '').($post->cover_credit_opacity !== null ? '--etiq-op:'.(int) $post->cover_credit_opacity.'%;' : '').($post->cover_credit_color ? 'color:'.$post->cover_credit_color.';' : '')))
                         <span class="etq etq-{{ $posCredito }}"{!! $estiloCredito !== '' ? ' style="'.e($estiloCredito).'"' : '' !!}>{{ $post->cover_credit }}</span>
                     @endif
                 </div>
@@ -115,7 +115,7 @@
             @ad('article_before', $adCtx)
         @endunless
 
-        <div class="post-body richtext">{!! $body !!}</div>
+        <div class="post-body richtext"@if ($post->bodyStyle() !== '') style="{{ $post->bodyStyle() }}"@endif>{!! $body !!}</div>
 
         @if (empty($isPreview ?? false) && $post->type->value === 'live')
             <section class="live" data-live data-endpoint="{{ route('post.live', [$post->category?->slug ?? 'noticias', $post->slug]) }}" data-last="{{ (int) $liveUpdates->max('id') }}">

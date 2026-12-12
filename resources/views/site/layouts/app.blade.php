@@ -48,7 +48,7 @@
     @if (setting('ads.adsense_client'))<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>@endif
     @if (setting('site.rss_enabled'))<link rel="alternate" type="application/rss+xml" title="{{ $siteName }}" href="{{ route('feed') }}">@endif
     <style>{!! \App\Support\Theme::cssVariables() !!}</style>
-    <style>:root{--etiq-bg:{{ setting('site.etiqueta_fundo', '#000000') }};--etiq-txt:{{ setting('site.etiqueta_texto', '#ffffff') }}}</style>
+    <style>:root{--etiq-bg:{{ setting('site.etiqueta_fundo', '#000000') }};--etiq-txt:{{ setting('site.etiqueta_texto', '#ffffff') }};--etiq-op:{{ (int) setting('site.etiqueta_opacidade', 100) }}%@if (preg_match('/^#[0-9a-fA-F]{6}$/', (string) setting('site.nome_cor')));--brand-color:{{ setting('site.nome_cor') }}@endif}</style>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ config('portal.version') }}">
     @if (setting('theme.custom_css'))<style>{!! str_replace('<', '\\3C ', (string) setting('theme.custom_css')) !!}</style>@endif
     @if (! $isPreview)<script type="application/ld+json">{!! json_encode(array_filter([

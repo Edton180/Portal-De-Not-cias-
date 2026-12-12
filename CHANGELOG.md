@@ -2,6 +2,16 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.7 — dezembro de 2026
+
+- **Novo tema HS:** o Horizonte com a mesma paleta, só que com a faixa do nome do portal em azul e o anúncio do topo logo abaixo do menu, sem o espaço em branco.
+- **Cor do nome do site** (Configurações › Logo e ícone): escolhe a cor do nome ao lado do logo.
+- **Crédito da foto com visibilidade da cor (0 a 100%)**, no padrão do site, na capa de cada matéria e em cada foto do texto.
+- **Sem a palavra "Publicidade"** em cima dos anúncios, em todo o site (a configuração do rótulo foi retirada).
+- **Fonte e tamanho do texto por matéria**, mais um padrão do site (Configurações › Conteúdo). O editor mostra a fonte e o tamanho enquanto se escreve. Novas fontes: Georgia, Verdana e máquina de escrever.
+- **Colar texto no editor** passa a limpar fonte, tamanho e cores do original (Word, sites, WhatsApp), o que evitava partes da matéria com aparência diferente.
+- Manual do sistema, documentação e prints atualizados.
+
 ## 1.9.6 — dezembro de 2026
 
 - **Fotos repetidas:** a tela do painel não fazia nada porque a política de segurança do site bloqueia scripts escritos dentro da página. O script foi para o arquivo do painel e a simulação/limpeza passam a rodar.
