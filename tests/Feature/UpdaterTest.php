@@ -269,4 +269,26 @@ class UpdaterTest extends TestCase
         $this->assertFileExists($file);
         Http::assertNotSent(fn ($r) => str_contains($r->url(), 'api.github.com'));
     }
+
+    public function test_download_confere_com_a_impressao_digital_atual_do_github_e_nao_com_a_do_cache(): void
+    {
+        $conteudo = str_repeat('pacote-novo', 200);
+        $sha = hash('sha256', $conteudo);
+        $n = 0;
+        Http::fake(function () use ($conteudo, $sha, &$n) {
+            // 1ª chamada: baixa o pacote; 2ª: consulta a impressão digital atual
+            return ++$n === 1 ? Http::response($conteudo, 200) : Http::response(['id' => 123, 'digest' => 'sha256:'.$sha], 200);
+        });
+        // o cache guardou o digest de um pacote antigo (reenviado depois): o download ainda deve funcionar
+        $file = app(UpdateService::class)->download(['id' => 123, 'digest' => 'sha256:'.str_repeat('a', 64)], '9.9.9');
+        $this->assertFileExists($file);
+
+        // pacote realmente diferente do publicado: recusa
+        $m = 0;
+        Http::fake(function () use ($conteudo, &$m) {
+            return ++$m === 1 ? Http::response($conteudo.'x', 200) : Http::response(['id' => 123, 'digest' => 'sha256:'.hash('sha256', $conteudo)], 200);
+        });
+        $this->expectException(RuntimeException::class);
+        app(UpdateService::class)->download(['id' => 123, 'digest' => null], '9.9.8');
+    }
 }

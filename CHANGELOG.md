@@ -2,6 +2,10 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.15 — dezembro de 2026
+
+- **Atualização pelo painel mais confiável:** a conferência do pacote agora usa a impressão digital (SHA-256) consultada na hora no GitHub, e não a guardada em cache. Isso evita o erro "pacote corrompido" quando o pacote da versão foi reenviado depois de o painel ter verificado a versão.
+
 ## 1.9.14 — dezembro de 2026
 
 - **Títulos não ficam mais cortados nos destaques da página inicial:** o card cresce para caber o título inteiro sobre a foto; a foto só é aparada quando o título é mais alto que ela. Os cards de uma mesma linha ficam com a mesma altura.

@@ -322,6 +322,19 @@ final class UpdateService
         return trim(implode("\n", $out));
     }
 
+    /** Impressão digital SHA-256 do pacote consultada agora no GitHub (a guardada no cache pode ser de um pacote antigo). */
+    private function digestAtual(array $asset): string
+    {
+        try {
+            $res = $this->github(30)->get($this->api('/releases/assets/'.$asset['id']));
+            $digest = $res->successful() ? (string) ($res->json('digest') ?? '') : (string) ($asset['digest'] ?? '');
+        } catch (\Throwable) {
+            $digest = (string) ($asset['digest'] ?? '');
+        }
+
+        return str_starts_with($digest, 'sha256:') ? strtolower(substr($digest, 7)) : '';
+    }
+
     /** Baixa o pacote da versão publicada e devolve o caminho do .zip. */
     public function download(array $asset, string $version): string
     {
@@ -334,10 +347,13 @@ final class UpdateService
             @unlink($file);
             throw new RuntimeException('Não foi possível baixar o pacote (erro '.$res->status().').');
         }
-        if (! empty($asset['digest']) && str_starts_with((string) $asset['digest'], 'sha256:')
-            && ! hash_equals(substr((string) $asset['digest'], 7), (string) hash_file('sha256', $file))) {
+        $real = (string) hash_file('sha256', $file);
+        $esperado = $this->digestAtual($asset);
+        if ($esperado !== '' && ! hash_equals($esperado, $real)) {
             @unlink($file);
-            throw new RuntimeException('O pacote baixado está corrompido (a conferência SHA-256 não bateu). Tente de novo.');
+            // a informação guardada da versão pode estar velha (o pacote foi reenviado depois): limpa para a próxima conferência buscar a nova
+            Cache::forget('update.check.'.md5($this->repository()));
+            throw new RuntimeException('O pacote baixado não confere com o publicado no GitHub (a informação da versão estava velha ou o download veio incompleto). Clique em "Verificar agora" e tente de novo.');
         }
 
         return $file;
