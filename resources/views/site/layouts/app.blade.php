@@ -48,6 +48,9 @@
     @if (setting('ads.adsense_client'))<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>@endif
     @if (setting('site.rss_enabled'))<link rel="alternate" type="application/rss+xml" title="{{ $siteName }}" href="{{ route('feed') }}">@endif
     <style>{!! \App\Support\Theme::cssVariables() !!}</style>
+@php($gl = ['padrao' => [12, 12, 8, 4, 4, 4], 'medio' => [24, 22, 16, 10, 10, 8], 'grande' => [36, 32, 24, 16, 14, 12], 'extra' => [48, 42, 32, 24, 20, 16]])
+    @php($gd = $gl[setting('site.gap_pc', 'padrao')] ?? $gl['padrao'])@php($gt = $gl[setting('site.gap_tab', 'padrao')] ?? $gl['padrao'])@php($gc = $gl[setting('site.gap_cel', 'padrao')] ?? $gl['padrao'])
+    <style>:root{--gap-d:{{ $gd[0] }}px;--gap-t:{{ $gt[1] }}px;--gap-c:{{ $gc[2] }}px;--gapv-d:{{ $gd[3] }}px;--gapv-t:{{ $gt[4] }}px;--gapv-c:{{ $gc[5] }}px}</style>
     <style>:root{--etiq-bg:{{ setting('site.etiqueta_fundo', '#000000') }};--etiq-txt:{{ setting('site.etiqueta_texto', '#ffffff') }};--etiq-op:{{ (int) setting('site.etiqueta_opacidade', 100) }}%;--etiq-top:{{ (int) setting('site.etiqueta_texto_opacidade', 100) }}%@if (preg_match('/^#[0-9a-fA-F]{6}$/', (string) setting('site.nome_cor')));--brand-color:{{ setting('site.nome_cor') }}@endif}@if (setting('ui.cantos_retos', true))body{--radius:0px;--radius-etq:0px}@endif</style>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ config('portal.version') }}">
     @if (setting('theme.custom_css'))<style>{!! str_replace('<', '\\3C ', (string) setting('theme.custom_css')) !!}</style>@endif

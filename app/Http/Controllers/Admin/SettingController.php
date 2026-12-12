@@ -93,7 +93,12 @@ class SettingController extends Controller
                 'typo.post_font' => ['nullable', 'in:'.implode(',', array_keys(config('themes.fonts')))],
                 'typo.post_size' => ['nullable', 'integer', 'min:14', 'max:28'],
                 'typo.editor_font' => ['nullable', 'in:'.implode(',', array_keys(config('themes.fonts')))],
-            ]) + ['home.breaking_enabled' => $request->boolean('home.breaking_enabled'), 'post.read_also' => $request->boolean('post.read_also'), 'post.share_buttons' => $request->boolean('post.share_buttons'), 'newsletter.enabled' => $request->boolean('newsletter.enabled'), 'tips.enabled' => $request->boolean('tips.enabled')],
+                'typo.sub_font' => ['nullable', 'in:'.implode(',', array_keys(config('themes.fonts')))],
+                'typo.sub_size' => ['nullable', 'integer', 'min:14', 'max:36'],
+                'site.fim_texto' => ['nullable', 'string', 'max:300'],
+                'site.fim_fundo' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+                'site.fim_cor' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            ]) + ['home.breaking_enabled' => $request->boolean('home.breaking_enabled'), 'post.read_also' => $request->boolean('post.read_also'), 'post.share_buttons' => $request->boolean('post.share_buttons'), 'site.fim_ativo' => $request->boolean('site.fim_ativo'), 'site.fim_negrito' => $request->boolean('site.fim_negrito'), 'newsletter.enabled' => $request->boolean('newsletter.enabled'), 'tips.enabled' => $request->boolean('tips.enabled')],
             'privacidade' => $request->validate([
                 'privacy.cookie_text' => ['nullable', 'string', 'max:500'],
                 'privacy.policy_page' => ['nullable', 'string', 'max:150'],
@@ -401,6 +406,11 @@ class SettingController extends Controller
         }
         if ($request->has('etiqueta_opacidade')) {
             $out['site.etiqueta_opacidade'] = max(0, min(100, (int) $request->input('etiqueta_opacidade', 100)));
+        }
+        foreach (['gap_pc', 'gap_tab', 'gap_cel'] as $g) {
+            if ($request->has($g)) {
+                $out['site.'.$g] = in_array($request->input($g), ['padrao', 'medio', 'grande', 'extra'], true) ? $request->input($g) : 'padrao';
+            }
         }
         if ($request->has('etiqueta_texto_opacidade')) {
             $out['site.etiqueta_texto_opacidade'] = max(0, min(100, (int) $request->input('etiqueta_texto_opacidade', 100)));

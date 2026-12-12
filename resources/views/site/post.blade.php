@@ -78,7 +78,7 @@
             @php($nomesCaminho = collect([$post->category?->name, $post->category?->parent?->name])->filter()->map(fn ($n) => mb_strtolower(trim($n)))->all())
             @if ($post->kickerText() !== '' && ! in_array(mb_strtolower(trim($post->kickerText())), $nomesCaminho, true))<span class="kicker">{{ $post->kickerText() }}</span>@endif
             <h1 class="post-title">{{ $post->title }}</h1>
-            @if ($post->subtitle)<p class="post-sub">{{ $post->subtitle }}</p>@endif
+            @if ($post->subtitle)<p class="post-sub"@if ($post->subStyle() !== '') style="{{ $post->subStyle() }}"@endif>{{ $post->subtitle }}</p>@endif
             @if ($post->is_sponsored)<p class="sponsored-box">Conteúdo patrocinado{{ $post->sponsor_name ? ' por '.$post->sponsor_name : '' }}. Produzido com apoio comercial e identificado conforme as boas práticas de publicidade.</p>@endif
 
         </header>
@@ -116,7 +116,14 @@
             @ad('article_before', $adCtx)
         @endunless
 
-        <div class="post-body richtext"@if ($post->bodyStyle() !== '') style="{{ $post->bodyStyle() }}"@endif>{!! $body !!}</div>
+        @php($fimTexto = trim((string) setting('site.fim_texto')))
+        @php($fimAtivo = setting('site.fim_ativo') && $fimTexto !== '')
+        @php($fimFundo = preg_match('/^#[0-9a-fA-F]{6}$/', (string) setting('site.fim_fundo')) ? setting('site.fim_fundo') : '#0b57d0')
+        @php($fimCor = preg_match('/^#[0-9a-fA-F]{6}$/', (string) setting('site.fim_cor')) ? setting('site.fim_cor') : '#ffffff')
+        @php($fimEstilo = 'background:'.$fimFundo.';color:'.$fimCor.';font-weight:'.(setting('site.fim_negrito', true) ? 800 : 400))
+        @php($fim = $fimAtivo ? \App\Support\TextoFinal::aplicar((string) $body, $fimTexto, $fimEstilo) : ['html' => (string) $body, 'tem' => true])
+        <div class="post-body richtext"@if ($post->bodyStyle() !== '') style="{{ $post->bodyStyle() }}"@endif>{!! $fim['html'] !!}</div>
+        @if ($fimAtivo && ! $fim['tem'])<p class="post-fim" style="{{ $fimEstilo }}">{{ $fimTexto }}</p>@endif
 
         @if (empty($isPreview ?? false) && $post->type->value === 'live')
             <section class="live" data-live data-endpoint="{{ route('post.live', [$post->category?->slug ?? 'noticias', $post->slug]) }}" data-last="{{ (int) $liveUpdates->max('id') }}">
