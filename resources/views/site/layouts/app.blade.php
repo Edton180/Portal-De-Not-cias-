@@ -68,8 +68,6 @@
 
 @if (\App\Support\LiveMedia::radioAt('topbar'))<div class="radio-topbar">@include('site.partials.radio-player', ['variant' => 'bar'])</div>@endif
 
-@ad('header_top')
-
 <div class="topbar">
     <div class="wrap topbar-in">
         @if (setting('ui.show_date', true))<span class="topbar-date">{{ ucfirst(date_long_br()) }}</span>@endif
@@ -143,6 +141,8 @@
     </nav>
 </header>
 
+@ad('header_top')
+
 @include('site.partials.breaking', ['items' => $feed->breaking()])
 
 <div class="rail rail-left">@ad('rail_left')</div>
@@ -202,6 +202,7 @@
             @endif
         </div>
     </div>
+    <div class="wrap">@ad('footer_bottom')</div>
     <div class="wrap footer-bottom">
         <p>
             @if (trim((string) setting('site.copyright')) !== ''){{ str_replace('{ano}', (string) now()->year, trim((string) setting('site.copyright'))) }}@else© {{ now()->year }} {{ $siteName }}. Todos os direitos reservados.@endif

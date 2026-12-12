@@ -20,6 +20,7 @@
             ['admin.comments.index', 'Comentários', 'chat', $can('comments.moderate'), $pendingComments],
             ['admin.pages.index', 'Páginas', 'page', $can('pages.manage'), 0],
             ['admin.import.index', 'Importar matérias', 'inbox', $can('posts.edit_all'), 0],
+            ['admin.fotos.index', 'Fotos repetidas', 'image', $can('system.manage'), 0],
             ['admin.sources.index', 'Fontes automáticas', 'rss', $can('posts.edit_all'), 0],
             ['admin.bulk.index', 'Adicionar em massa', 'stack', $can('posts.edit_all'), 0],
         ]],

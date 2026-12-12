@@ -16,6 +16,7 @@ use App\Models\Post;
 use App\Models\User;
 use App\Services\BackupService;
 use App\Services\Importer;
+use App\Services\LimpezaFotos;
 use App\Services\Legado\PastaAntiga;
 use App\Services\Legado\PortalHsImporter;
 use App\Services\Legado\SqlDumpReader;
@@ -75,6 +76,53 @@ Artisan::command('portal:import {arquivo} {--tipo=} {--editoria=} {--autor=} {--
 
     return 0;
 })->purpose('Importa matérias de WordPress (XML), CSV ou RSS mantendo as datas originais');
+
+// Tira a segunda cópia das fotos repetidas nas matérias importadas do site antigo (veja docs/fotos-duplicadas.md).
+Artisan::command('portal:limpar-fotos-duplicadas
+    {--aplicar : grava a limpeza (sem isto é só uma SIMULAÇÃO, que não muda nada)}
+    {--confirmo-backup : confirmo que já baixei o backup do banco e dos arquivos na Hostinger}
+    {--desfazer= : código de uma limpeza aplicada, para devolver o texto original}
+    {--lote=40 : matérias por rodada}
+    {--id= : examina só a matéria com este número}', function (LimpezaFotos $limpeza): int {
+    sem_limite_de_tempo(0);
+    aumentar_memoria('512M');
+    if ($codigo = (string) $this->option('desfazer')) {
+        try {
+            $r = $limpeza->desfazer($codigo);
+        } catch (\Throwable $e) {
+            $this->error($e->getMessage());
+
+            return 1;
+        }
+        $this->info("Texto original devolvido em {$r['restauradas']} matéria(s); {$r['ignoradas']} ignorada(s) (editadas depois da limpeza).");
+
+        return 0;
+    }
+    $aplicar = (bool) $this->option('aplicar');
+    if ($aplicar && ! $this->option('confirmo-backup')) {
+        $this->error('Para aplicar, baixe antes o backup do banco e dos arquivos na Hostinger e rode de novo com --confirmo-backup.');
+
+        return 1;
+    }
+    try {
+        $rodada = $limpeza->nova($aplicar ? 'aplicar' : 'simulacao');
+    } catch (\Throwable $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+    $this->info(($aplicar ? 'APLICANDO' : 'SIMULAÇÃO (nada será alterado)').' — rodada '.$rodada);
+    do {
+        $rel = $limpeza->passo($rodada, max(1, (int) $this->option('lote')), $this->option('id') ? (int) $this->option('id') : null);
+    } while (! $rel['fim']);
+    $this->table(['Matérias examinadas', 'Com foto repetida', $aplicar ? 'Fotos removidas' : 'Fotos que seriam removidas', 'Não confirmadas', 'Conflitos'], [[$rel['examinadas'], $rel['com_duplicacao'], $rel['fotos_removidas'], $rel['nao_confirmadas'], $rel['conflitos']]]);
+    foreach (array_slice($rel['exemplos'], 0, 5) as $e) {
+        $this->line("  #{$e['id']} {$e['titulo']} — {$e['fotos_removidas']} foto(s)");
+    }
+    $this->info('Relatório: storage/app/limpeza-fotos/'.$rodada.'/relatorio.json'.($aplicar ? ' · para desfazer: --desfazer='.$rodada : ''));
+
+    return 0;
+})->purpose('Tira a segunda cópia das fotos repetidas nas matérias importadas (simulação por padrão)');
 
 // Migração do sistema antigo do Portal HS (PHP próprio): editorias, notícias com fotos, banners, equipe e logos.
 Artisan::command('portal:importar-portalhs {sql : arquivo .sql exportado do phpMyAdmin}

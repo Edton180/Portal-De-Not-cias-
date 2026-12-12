@@ -81,6 +81,13 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
         Route::delete('{id}', [Admin\ImportUploadController::class, 'discard'])->where('id', '[0-9a-f]{16}')->name('discard');
     });
 
+    Route::middleware('can.do:system.manage')->prefix('fotos-duplicadas')->name('fotos.')->group(function () {
+        Route::get('/', [Admin\FotosDuplicadasController::class, 'index'])->name('index');
+        Route::post('iniciar', [Admin\FotosDuplicadasController::class, 'iniciar'])->middleware('throttle:20,1')->name('iniciar');
+        Route::post('{rodada}/passo', [Admin\FotosDuplicadasController::class, 'passo'])->where('rodada', '[0-9a-z\-]+')->middleware('throttle:600,1')->name('passo');
+        Route::post('{rodada}/desfazer', [Admin\FotosDuplicadasController::class, 'desfazer'])->where('rodada', '[0-9a-z\-]+')->middleware('throttle:10,1')->name('desfazer');
+    });
+
     Route::middleware('can.do:posts.edit_all')->group(function () {
         Route::get('importar', [Admin\ImportController::class, 'index'])->name('import.index');
         Route::post('importar', [Admin\ImportController::class, 'store'])->name('import.store');

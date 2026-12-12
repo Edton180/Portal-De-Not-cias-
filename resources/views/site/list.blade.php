@@ -42,6 +42,7 @@
                 @endforeach
             </div>
             {{ $posts->links() }}
+            @ad('list_bottom', $context ?? [])
         @endif
         @if (! empty($feedUrl))<p class="rss-link"><a href="{{ $feedUrl }}">@include('site.partials.icon', ['n' => 'rss', 'size' => 14]) RSS desta editoria</a></p>@endif
     </div>

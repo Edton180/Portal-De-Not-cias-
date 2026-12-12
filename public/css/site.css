@@ -798,3 +798,6 @@ body.theme-canopy .header-live{border-radius:999px}
 .radio-btn svg{color:#fff}
 .skin-faixa .radio-btn svg,.radio-bar .radio-btn svg{color:inherit}
 .radio-bar .radio-btn svg{color:#1b1b1b}
+
+.post-end{margin:28px 0 8px;padding-top:6px}
+.post-end .byline{border-top:1px solid var(--c-border);margin-bottom:14px}
