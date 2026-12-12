@@ -2,6 +2,13 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.5 — dezembro de 2026
+
+- **Fotos repetidas nas matérias importadas, corrigido.** O site antigo guardava cada foto em dois arquivos com o mesmo nome (`.webp` e o original `.jpeg`/`.png`) e a importação tratava cada arquivo como uma foto: a capa saía repetida no começo do texto e cada foto da galeria saía em par. O importador agora traz uma foto por nome-base (prefere `.webp`).
+- **Limpeza segura das matérias já importadas.** Novo comando `php artisan portal:limpar-fotos-duplicadas` e tela **Fotos repetidas** no painel (Conteúdo). Começa sempre por uma simulação (não muda nada), só tira a segunda cópia de uma foto repetida logo em seguida (ou a capa repetida no começo do texto) depois de conferir o conteúdo dos arquivos, não apaga nenhum arquivo, guarda o texto original de cada matéria alterada e pode ser desfeita. Passo a passo em `docs/fotos-duplicadas.md`.
+- **Matéria:** autor, data, tempo de leitura e botões de compartilhar agora ficam só no final da matéria, depois do texto.
+- **Anúncios:** o banner "Topo do site" passa a aparecer logo abaixo do nome do site e do menu (antes ficava acima). Novas posições para escolher em Anúncios: logo abaixo do título, antes de "Veja também", final da coluna lateral, final das listas e acima dos direitos reservados.
+
 ## 1.9.4 — dezembro de 2026
 
 **Segurança: feed RSS (/feed) e proteção contra abuso**

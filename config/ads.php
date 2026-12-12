@@ -22,7 +22,7 @@ return [
 
     'positions' => [
         'header_top' => [
-            'label' => 'Topo do site (acima do cabeçalho)',
+            'label' => 'Topo do site (logo abaixo do nome do site e do menu)',
             'sizes' => '970x90, 728x90 ou 970x250 (super banner / billboard)',
         ],
         'header_side' => [
@@ -60,6 +60,26 @@ return [
         'article_after' => [
             'label' => 'Notícia: depois do texto',
             'sizes' => '728x90, 300x250 ou recomendação de conteúdo (Taboola, Outbrain...)',
+        ],
+        'article_top' => [
+            'label' => 'Notícia: logo abaixo do título',
+            'sizes' => '728x90, 336x280 ou 300x250',
+        ],
+        'article_related' => [
+            'label' => 'Notícia: antes de "Veja também"',
+            'sizes' => '728x90, 970x90 ou nativo',
+        ],
+        'sidebar_bottom' => [
+            'label' => 'Coluna lateral: final',
+            'sizes' => '300x250 (retângulo médio)',
+        ],
+        'list_bottom' => [
+            'label' => 'Editoria, tag, busca e autor: final da lista',
+            'sizes' => '728x90 ou 970x90',
+        ],
+        'footer_bottom' => [
+            'label' => 'Rodapé: acima dos direitos reservados',
+            'sizes' => '970x90 ou 728x90',
         ],
         'list_top' => [
             'label' => 'Editoria, tag, busca e autor: topo da lista',

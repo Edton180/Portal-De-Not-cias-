@@ -542,6 +542,29 @@ class PortalHsImporter
 
     // ------------------------------------------------------------------ arquivos
 
+    /**
+     * O site antigo guardava cada foto duas vezes com o mesmo nome (o ".webp" e o original ".jpeg"/".png").
+     * Sem isto cada arquivo virava uma foto: a capa saía repetida no começo do texto e a galeria saía em pares.
+     * Fica um arquivo por nome-base, preferindo o .webp, depois jpg/jpeg, png, gif e avif.
+     *
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    private function umaPorFoto(array $names): array
+    {
+        $ordem = ['webp' => 0, 'jpg' => 1, 'jpeg' => 1, 'png' => 2, 'gif' => 3, 'avif' => 4];
+        $melhor = [];
+        foreach ($names as $f) {
+            $base = strtolower(pathinfo($f, PATHINFO_FILENAME));
+            $peso = $ordem[strtolower(pathinfo($f, PATHINFO_EXTENSION))] ?? 9;
+            if (! isset($melhor[$base]) || $peso < $melhor[$base][0]) {
+                $melhor[$base] = [$peso, $f];
+            }
+        }
+
+        return array_values(array_map(fn ($m) => $m[1], $melhor));
+    }
+
     /** @return array<string, list<string>> 'pcipal', '2'...'6' e 'outros' => caminhos relativos */
     private function filesFor(int $id): array
     {
@@ -562,7 +585,7 @@ class PortalHsImporter
         }
         natsort($names);
         $out = [];
-        foreach ($names as $f) {
+        foreach ($this->umaPorFoto($names) as $f) {
             if (preg_match('/^\d+_midia_(pcipal|\d)_img_\d+\.\w+$/i', $f, $m)) {
                 $out[strtolower($m[1])][] = 'editor/midia/'.$f;
             } elseif (preg_match('/\.(jpe?g|png|webp|gif|avif)$/i', $f)) {

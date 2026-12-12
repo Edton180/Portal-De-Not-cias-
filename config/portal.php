@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 
 return [
-    'version' => '1.9.4',
+    'version' => '1.9.5',
 
     'author' => [
         'name' => 'Edton Braz',

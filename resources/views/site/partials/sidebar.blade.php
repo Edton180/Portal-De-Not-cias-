@@ -15,5 +15,6 @@
     @if (setting('newsletter.enabled', true))
         <section class="box">@include('site.partials.newsletter-form')</section>
     @endif
+    @ad('sidebar_bottom', $context ?? [])
     <div class="sticky-ad">@ad('sidebar_sticky', $context ?? [])</div>
 </aside>

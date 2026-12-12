@@ -80,23 +80,9 @@
             @if ($post->subtitle)<p class="post-sub">{{ $post->subtitle }}</p>@endif
             @if ($post->is_sponsored)<p class="sponsored-box">Conteúdo patrocinado{{ $post->sponsor_name ? ' por '.$post->sponsor_name : '' }}. Produzido com apoio comercial e identificado conforme as boas práticas de publicidade.</p>@endif
 
-            <div class="byline">
-                @if ($post->author)
-                    <a class="byline-author" href="{{ $post->author->show_author_page ? route('author.show', $post->author->slug) : '#' }}">
-                        @if ($post->author->avatarUrl())<img src="{{ $post->author->avatarUrl() }}" alt="" width="40" height="40">@else<span class="avatar">{{ $post->author->initials() }}</span>@endif
-                        <span><strong>Por {{ $post->author->name }}</strong>@if ($post->location)<em>{{ $post->location }}</em>@endif</span>
-                    </a>
-                @elseif ($post->location)<span>{{ $post->location }}</span>@endif
-                <div class="byline-dates">
-                    <time datetime="{{ $post->published_at?->toIso8601String() }}">{{ $post->published_at?->timezone(config('app.timezone'))->format('d/m/Y H\hi') }}</time>
-                    @if ($post->displayModifiedAt())
-                        <span>· Atualizado em <time datetime="{{ $post->displayModifiedAt()->toIso8601String() }}">{{ $post->displayModifiedAt()->timezone(config('app.timezone'))->format('d/m/Y H\hi') }}</time></span>
-                    @endif
-                    <span>· @include('site.partials.icon', ['n' => 'clock', 'size' => 14]) {{ $post->reading_time }} min de leitura</span>
-                </div>
-            </div>
-            @if (empty($isPreview ?? false) && setting('post.share_buttons', true))@include('site.partials.share')@endif
         </header>
+
+        @unless ($post->hide_ads)@ad('article_top', $adCtx)@endunless
 
         @if ($post->video_url && $post->video_link_out && in_array(\App\Support\Embed::provider($post->video_url), \App\Support\Embed::LINKABLE, true))
             <figure class="post-cover embed">{!! \App\Support\Embed::card($post->video_url, $post->cover_path, 'auto', $post->coverUrl('large'), $post->title) !!}
@@ -148,7 +134,24 @@
             <div class="post-tags"><span>Assuntos:</span>@foreach ($post->tags as $postTag)<a href="{{ $postTag->url() }}">{{ $postTag->name }}</a>@endforeach</div>
         @endif
 
-        @if (empty($isPreview ?? false) && setting('post.share_buttons', true))@include('site.partials.share')@endif
+        <div class="post-end">
+            <div class="byline">
+                @if ($post->author)
+                    <a class="byline-author" href="{{ $post->author->show_author_page ? route('author.show', $post->author->slug) : '#' }}">
+                        @if ($post->author->avatarUrl())<img src="{{ $post->author->avatarUrl() }}" alt="" width="40" height="40">@else<span class="avatar">{{ $post->author->initials() }}</span>@endif
+                        <span><strong>Por {{ $post->author->name }}</strong>@if ($post->location)<em>{{ $post->location }}</em>@endif</span>
+                    </a>
+                @elseif ($post->location)<span>{{ $post->location }}</span>@endif
+                <div class="byline-dates">
+                    <time datetime="{{ $post->published_at?->toIso8601String() }}">{{ $post->published_at?->timezone(config('app.timezone'))->format('d/m/Y H\hi') }}</time>
+                    @if ($post->displayModifiedAt())
+                        <span>· Atualizado em <time datetime="{{ $post->displayModifiedAt()->toIso8601String() }}">{{ $post->displayModifiedAt()->timezone(config('app.timezone'))->format('d/m/Y H\hi') }}</time></span>
+                    @endif
+                    <span>· @include('site.partials.icon', ['n' => 'clock', 'size' => 14]) {{ $post->reading_time }} min de leitura</span>
+                </div>
+            </div>
+            @if (empty($isPreview ?? false) && setting('post.share_buttons', true))@include('site.partials.share')@endif
+        </div>
 
         @unless ($post->hide_ads)@ad('article_after', $adCtx)@endunless
 
@@ -162,6 +165,8 @@
                 </div>
             </aside>
         @endif
+
+        @unless ($post->hide_ads)@ad('article_related', $adCtx)@endunless
 
         @if ($related->isNotEmpty())
             <section class="related">
