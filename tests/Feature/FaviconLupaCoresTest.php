@@ -45,7 +45,7 @@ class FaviconLupaCoresTest extends TestCase
         $this->seed(DemoSeeder::class);
         $post = $this->makePost(['cover_path' => 'demo/capa.jpg', 'cover_credit' => 'Foto X', 'cover_credit_bg' => '#ff0000', 'cover_credit_color' => '#00ff00']);
         $html = $this->get($post->url())->getContent();
-        $this->assertStringContainsString('style="background:#ff0000;color:#00ff00;"', $html);
+        $this->assertStringContainsString('style="--etiq-bg:#ff0000;color:#00ff00;"', $html);
         $this->assertStringNotContainsString('Crédito:', $html);
     }
 
@@ -56,7 +56,7 @@ class FaviconLupaCoresTest extends TestCase
         $this->assertStringNotContainsString('red;x', $limpo);
         $post = $this->makePost(['body' => '<figure data-credito="A" data-credito-fundo="#112233" data-credito-texto="#ffffff"><img src="/uploads/a.jpg" alt=""></figure>']);
         $html = app(ContentRenderer::class)->render($post);
-        $this->assertStringContainsString('background:#112233;color:#ffffff;', $html);
+        $this->assertStringContainsString('--etiq-bg:#112233;color:#ffffff;', $html);
     }
 
     public function test_system_page_shows_upload_check_and_clean_buttons_work(): void
