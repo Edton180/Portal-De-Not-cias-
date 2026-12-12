@@ -206,6 +206,7 @@ class PostController extends Controller
             'cover_credit_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'cover_credit_custom' => ['nullable', 'boolean'],
             'cover_credit_opacity' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'cover_credit_text_opacity' => ['nullable', 'integer', 'min:0', 'max:100'],
             'font_family' => ['nullable', 'in:'.implode(',', array_keys(config('themes.fonts')))],
             'font_size' => ['nullable', 'integer', 'min:14', 'max:28'],
             'video_url' => ['nullable', 'string', 'max:255'],
@@ -256,7 +257,8 @@ class PostController extends Controller
             'cover_credit_position' => ! empty($data['cover_credit_position']) ? CreditTag::normalize($data['cover_credit_position'], CreditTag::default()) : null,
             'cover_credit_bg' => $request->boolean('cover_credit_custom') ? ($data['cover_credit_bg'] ?? null) : null,
             'cover_credit_color' => $request->boolean('cover_credit_custom') ? ($data['cover_credit_color'] ?? null) : null,
-            'cover_credit_opacity' => $request->boolean('cover_credit_custom') ? ($data['cover_credit_opacity'] ?? null) : null,
+            'cover_credit_opacity' => $this->opacidadeDaEtiqueta($data['cover_credit_opacity'] ?? null, 'site.etiqueta_opacidade'),
+            'cover_credit_text_opacity' => $this->opacidadeDaEtiqueta($data['cover_credit_text_opacity'] ?? null, 'site.etiqueta_texto_opacidade'),
             'font_family' => ($data['font_family'] ?? null) ?: null,
             'font_size' => ($data['font_size'] ?? null) ?: null,
             'video_url' => ($data['video_url'] ?? null) && Embed::supports($data['video_url']) ? $data['video_url'] : null,
@@ -419,6 +421,7 @@ class PostController extends Controller
             'cover_credit_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'cover_credit_custom' => ['nullable', 'boolean'],
             'cover_credit_opacity' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'cover_credit_text_opacity' => ['nullable', 'integer', 'min:0', 'max:100'],
             'font_family' => ['nullable', 'in:'.implode(',', array_keys(config('themes.fonts')))],
             'font_size' => ['nullable', 'integer', 'min:14', 'max:28'],
             'video_url' => ['nullable', 'url', 'max:255'],
@@ -467,7 +470,8 @@ class PostController extends Controller
             'cover_credit_position' => ! empty($data['cover_credit_position']) ? CreditTag::normalize($data['cover_credit_position'], CreditTag::default()) : null,
             'cover_credit_bg' => $request->boolean('cover_credit_custom') ? ($data['cover_credit_bg'] ?? null) : null,
             'cover_credit_color' => $request->boolean('cover_credit_custom') ? ($data['cover_credit_color'] ?? null) : null,
-            'cover_credit_opacity' => $request->boolean('cover_credit_custom') ? ($data['cover_credit_opacity'] ?? null) : null,
+            'cover_credit_opacity' => $this->opacidadeDaEtiqueta($data['cover_credit_opacity'] ?? null, 'site.etiqueta_opacidade'),
+            'cover_credit_text_opacity' => $this->opacidadeDaEtiqueta($data['cover_credit_text_opacity'] ?? null, 'site.etiqueta_texto_opacidade'),
             'font_family' => ($data['font_family'] ?? null) ?: null,
             'font_size' => ($data['font_size'] ?? null) ?: null,
             'video_url' => $data['video_url'] ?? null,
@@ -589,5 +593,15 @@ class PostController extends Controller
                 Cache::forget("most_read.$d.$n");
             }
         }
+    }
+
+    /** Só guarda a visibilidade da etiqueta quando é diferente do padrão do site (assim mudar o padrão vale para quem não escolheu). */
+    private function opacidadeDaEtiqueta(mixed $valor, string $chave): ?int
+    {
+        if ($valor === null || $valor === '' || (int) $valor === (int) setting($chave, 100)) {
+            return null;
+        }
+
+        return max(0, min(100, (int) $valor));
     }
 }

@@ -2,6 +2,14 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.8 — dezembro de 2026
+
+- **Busca do topo redesenhada em todos os temas:** campo em formato de pílula, com o botão da lupa redondo dentro dele, foco com contorno e, no celular, só a lupa.
+- **Visibilidade da cor também na letra da etiqueta de crédito:** duas barras (cor da etiqueta e cor da letra), com padrão do site em Configurações › Logo e ícone, valor próprio da capa de cada matéria e de cada foto do texto. A visibilidade vale mesmo sem marcar "usar cores próprias".
+- **Logo do cabeçalho sem moldura criada pelo sistema** no tema HS: o logo aparece exatamente como foi enviado.
+- **Faixa branca vazia do topo no celular removida** (só continha a data, que já não aparece no celular).
+- **Fonte e tamanho da matéria** passam a ficar logo acima do texto no editor, onde são fáceis de achar.
+
 ## 1.9.7 — dezembro de 2026
 
 - **Novo tema HS:** o Horizonte com a mesma paleta, só que com a faixa do nome do portal em azul e o anúncio do topo logo abaixo do menu, sem o espaço em branco.

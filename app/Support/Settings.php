@@ -38,6 +38,7 @@ final class Settings
         'site.etiqueta_fundo' => '#000000',
         'site.etiqueta_texto' => '#ffffff',
         'site.etiqueta_opacidade' => 100,
+        'site.etiqueta_texto_opacidade' => 100,
         'site.nome_cor' => null,
         'typo.post_font' => '',
         'typo.post_size' => '',
