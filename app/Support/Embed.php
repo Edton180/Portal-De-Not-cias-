@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+
 /**
  * Vídeos e posts de redes sociais dentro das notícias. O editor guarda só o endereço; o código de
  * incorporação é montado aqui, sempre pelo formato oficial de cada rede.
@@ -58,13 +61,46 @@ final class Embed
 
     public const NAMES = ['youtube' => 'YouTube', 'vimeo' => 'Vimeo', 'tiktok' => 'TikTok', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'x' => 'X'];
 
+    /**
+     * O vídeo do YouTube é um Short (vídeo curto em pé), mesmo quando o link é youtu.be ou watch?v=?
+     * O YouTube abre /shorts/ID só para Shorts; para os outros vídeos ele redireciona. O resultado fica guardado.
+     */
+    public static function youtubeShort(string $id): bool
+    {
+        if (strlen($id) !== 11 || ! config('portal.youtube_probe', true)) {
+            return false;
+        }
+        $key = 'yt.short.'.$id;
+        $guardado = Cache::get($key);
+        if ($guardado !== null) {
+            return (bool) $guardado;
+        }
+        try {
+            $r = Http::withoutRedirecting()->timeout(4)->connectTimeout(2)
+                ->withHeaders(['Accept-Language' => 'pt-BR,pt;q=0.9', 'User-Agent' => 'Mozilla/5.0 (compatible; PortalBot/1.0)'])
+                ->head('https://www.youtube.com/shorts/'.$id);
+        } catch (\Throwable) {
+            Cache::put($key.'.falha', 1, 600);
+
+            return false;
+        }
+        if ($r->status() === 200 || $r->redirect()) {
+            $short = $r->status() === 200;
+            Cache::put($key, $short, 60 * 60 * 24 * 90);
+
+            return $short;
+        }
+
+        return false;
+    }
+
     /** Vídeo em pé? (Reels, TikTok, Shorts) */
     public static function isVertical(string $url): bool
     {
         $p = self::provider($url);
 
         return $p === 'tiktok'
-            || ($p === 'youtube' && str_contains($url, '/shorts/'))
+            || ($p === 'youtube' && (str_contains($url, '/shorts/') || self::youtubeShort((string) self::youtubeId($url))))
             || ($p === 'instagram' && (bool) preg_match('#/(reel|reels|tv)/#', $url))
             || ($p === 'facebook' && (bool) preg_match('#/(reel|reels)/#', $url));
     }
@@ -117,7 +153,7 @@ final class Embed
                 if ($id === null) {
                     return '';
                 }
-                $short = str_contains($url, '/shorts/');
+                $short = self::isVertical($url);
 
                 return '<div class="embed-video'.($short ? ' embed-vertical' : '').'"><iframe src="https://www.youtube-nocookie.com/embed/'.$id.'" title="Vídeo do YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>';
 
