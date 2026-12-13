@@ -71,7 +71,12 @@ final class NewsFeed
     /** Últimas notícias. Na página inicial, sem repetir as que já apareceram nas manchetes. */
     public function latest(int $limit = 10, bool $skipUsed = false): Collection
     {
-        return ($skipUsed ? $this->withoutUsed($this->base()) : $this->base())->limit($limit)->get();
+        $items = ($skipUsed ? $this->withoutUsed($this->base()) : $this->base())->limit($limit)->get();
+        if ($skipUsed) {
+            $this->markUsed($items);
+        }
+
+        return $items;
     }
 
     public function breaking(): Collection

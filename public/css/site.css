@@ -885,3 +885,10 @@ body .site-header .brand img,body .footer-brand img{background:none!important;bo
 /* posts antigos que já guardam a caixa 16:9 do Facebook: publicação ganha altura própria e reel vira caixa em pé */
 .richtext .embed-video:has(iframe[src*="plugins/post.php"]){aspect-ratio:auto;height:680px;max-width:500px;margin:16px auto;background:#fff}
 .richtext .embed-video:has(iframe[src*="%2Freel"]){aspect-ratio:9/16;max-width:360px;margin:16px auto}
+
+/* 1.9.19: trecho com cor de fundo (marca-texto) ganha respiro nas laterais */
+.richtext span[style*="background-color"]{padding:0 .18em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* 1.9.19: banners nos tamanhos padrão do Google AdSense (o tamanho de cada imagem vem do servidor) */
+.ad-body img{height:auto}
+.ad--adsense .ad-body,.ad--admanager .ad-body{max-width:970px;margin-left:auto;margin-right:auto}

@@ -21,6 +21,18 @@
             </div>
 
             <div class="card" data-show-when="type:image">
+                <h2>Pré-visualização</h2>
+                <p class="help">Mostra como o banner vai aparecer no computador e no celular, já no tamanho padrão do AdSense. Ao escolher uma imagem, a prévia muda na hora. Se o tamanho não agradou, troque a imagem por uma de outra proporção.</p>
+                <div class="ad-prev" data-ad-prev data-ligado="{{ (bool) setting('ads.padrao_adsense', true) ? 1 : 0 }}"
+                     data-tamanhos="{{ json_encode(collect(\App\Support\AdSizes::PADRAO)->map(fn ($t, $n) => ['nome' => $n, 'l' => $t[0], 'a' => $t[1]])->values()) }}"
+                     data-src="{{ $ad->image_path ? media_url($ad->image_path, 'original') : '' }}"
+                     data-src-cel="{{ $ad->image_mobile_path ? media_url($ad->image_mobile_path, 'original') : '' }}">
+                    <div class="ad-prev-quadro"><strong>Computador</strong><div class="ad-prev-tela ad-prev-pc"><img alt="" hidden></div><p class="ad-prev-info" data-prev-info="pc">Escolha uma imagem para ver a prévia.</p></div>
+                    <div class="ad-prev-quadro"><strong>Celular</strong><div class="ad-prev-tela ad-prev-cel"><img alt="" hidden></div><p class="ad-prev-info" data-prev-info="cel">Escolha uma imagem para ver a prévia.</p></div>
+                </div>
+            </div>
+
+            <div class="card" data-show-when="type:image">
                 <h2>Banner próprio</h2>
                 <div class="row" style="margin-top:12px">
                     <div class="field"><label>Imagem (computador)</label>

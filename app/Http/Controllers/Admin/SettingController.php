@@ -383,6 +383,7 @@ class SettingController extends Controller
             'ads.require_consent' => $request->boolean('ads.require_consent'),
             'ads.lazy' => $request->boolean('ads.lazy'),
             'ads.hide_for_logged' => $request->boolean('ads.hide_for_logged'),
+            'ads.padrao_adsense' => $request->boolean('ads.padrao_adsense'),
         ];
     }
 

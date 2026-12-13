@@ -25,7 +25,7 @@ final class HtmlSanitizer
     /** @var array<string, list<string>> etiqueta => atributos permitidos */
     private const ALLOWED = [
         'p' => [], 'br' => [], 'h2' => ['id'], 'h3' => ['id'], 'h4' => ['id'],
-        'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [], 'mark' => [], 'sub' => [], 'sup' => [], 'small' => [],
+        'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [], 'mark' => [], 'sub' => [], 'sup' => [], 'small' => [], 'span' => ['style'],
         'a' => ['href', 'title', 'target', 'rel'],
         'ul' => [], 'ol' => [], 'li' => [],
         'blockquote' => ['class'], 'cite' => [], 'q' => [],
@@ -109,6 +109,17 @@ final class HtmlSanitizer
 
             self::cleanAttributes($child, $tag);
 
+            // span só fica quando tem cor de letra ou de fundo válida; sem isso, mantém só o conteúdo
+            if ($tag === 'span' && ! $child->hasAttribute('style')) {
+                self::walk($child);
+                while ($child->firstChild) {
+                    $node->insertBefore($child->firstChild, $child);
+                }
+                $node->removeChild($child);
+
+                continue;
+            }
+
             if ($tag === 'figure' && $child->hasAttribute('data-embed-url')) {
                 $url = $child->getAttribute('data-embed-url');
                 if (! Embed::supports($url)) {
@@ -141,6 +152,57 @@ final class HtmlSanitizer
         }
     }
 
+    /** Do estilo só passam cor da letra e cor de fundo, em código de cor; tudo o mais é descartado. */
+    public static function cleanStyle(string $style): string
+    {
+        $out = [];
+        foreach (explode(';', $style) as $decl) {
+            if (! str_contains($decl, ':')) {
+                continue;
+            }
+            [$prop, $val] = array_map('trim', explode(':', $decl, 2));
+            $prop = strtolower($prop);
+            if (! in_array($prop, ['color', 'background-color', 'background'], true)) {
+                continue;
+            }
+            $hex = self::colorToHex($val);
+            if ($hex !== null) {
+                $out[$prop === 'color' ? 'color' : 'background-color'] = $hex;
+            }
+        }
+        $txt = '';
+        foreach ($out as $p => $h) {
+            $txt .= $p.':'.$h.';';
+        }
+
+        return $txt;
+    }
+
+    private static function colorToHex(string $v): ?string
+    {
+        $v = strtolower(trim($v));
+        if (preg_match('/^#([0-9a-f]{6})$/', $v, $m)) {
+            return '#'.$m[1];
+        }
+        if (preg_match('/^#([0-9a-f])([0-9a-f])([0-9a-f])$/', $v, $m)) {
+            return '#'.$m[1].$m[1].$m[2].$m[2].$m[3].$m[3];
+        }
+        if (preg_match('/^rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*(?:[,\/]\s*([\d.]+%?)\s*)?\)$/', $v, $m)) {
+            if (isset($m[4]) && (float) $m[4] === 0.0) {
+                return null;
+            }
+            foreach ([1, 2, 3] as $i) {
+                if ((int) $m[$i] > 255) {
+                    return null;
+                }
+            }
+
+            return sprintf('#%02x%02x%02x', $m[1], $m[2], $m[3]);
+        }
+
+        return null;
+    }
+
     private static function hasBlockChild(DOMElement $el): bool
     {
         foreach ($el->childNodes as $c) {
@@ -163,6 +225,12 @@ final class HtmlSanitizer
                 continue;
             }
             $value = trim($attr->value);
+            if ($name === 'style') {
+                $limpo = self::cleanStyle($value);
+                $limpo === '' ? $el->removeAttribute($attr->name) : $el->setAttribute('style', $limpo);
+
+                continue;
+            }
             if (in_array($name, ['href', 'src'], true) && ! self::safeUrl($value, $name === 'src')) {
                 $el->removeAttribute($attr->name);
             }

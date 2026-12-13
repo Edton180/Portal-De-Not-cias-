@@ -299,6 +299,9 @@
       }],
       ['✕🔗', 'Tirar link', function () { exec('unlink'); }],
       '|',
+      ['<span style="border-bottom:3px solid #d93025;line-height:1">A</span>', 'Cor da letra do trecho selecionado (qualquer cor)', function (e) { abrirCores('letra', e.currentTarget); }],
+      ['<span style="background:#ffd400;padding:0 4px;line-height:1">A</span>', 'Cor de fundo atrás do trecho selecionado (qualquer cor)', function (e) { abrirCores('fundo', e.currentTarget); }],
+      '|',
       ['• Lista', 'Lista', function () { exec('insertUnorderedList'); }],
       ['1. Lista', 'Lista numerada', function () { exec('insertOrderedList'); }],
       ['❝', 'Citação', function () { exec('formatBlock', '<blockquote>'); }],
@@ -349,6 +352,47 @@
         else { sync(); wrap.classList.add('source'); }
       }]
     ];
+    // cores do texto: letra e fundo (marca-texto), com cores prontas e seletor livre
+    var PALETA = ['#000000', '#ffffff', '#ffd400', '#1a73e8', '#0b57d0', '#d93025', '#188038', '#f57c00', '#7b1fa2', '#5f6368'];
+    var tirarCor = function (tipo, range) {
+      var prop = tipo === 'fundo' ? 'background-color' : 'color';
+      Array.prototype.slice.call(area.querySelectorAll('span[style]')).forEach(function (sp) {
+        if (range && !range.intersectsNode(sp)) return;
+        sp.style.removeProperty(prop);
+        if (!sp.getAttribute('style')) { while (sp.firstChild) sp.parentNode.insertBefore(sp.firstChild, sp); sp.remove(); }
+      });
+      sync();
+    };
+    var abrirCores = function (tipo, ancora) {
+      var antigo = bar.querySelector('.cor-pop');
+      if (antigo) { var igual = antigo.getAttribute('data-tipo') === tipo; antigo.remove(); if (igual) return; }
+      var range = saveRange();
+      if (!range || range.collapsed) { window.alert('Primeiro selecione, no texto, a palavra ou o trecho que vai receber a cor.'); return; }
+      var pop = document.createElement('div'); pop.className = 'cor-pop'; pop.setAttribute('data-tipo', tipo);
+      bar.appendChild(pop);
+      pop.style.left = Math.max(0, Math.min(ancora.offsetLeft - 6, bar.clientWidth - pop.offsetWidth - 4)) + 'px';
+      pop.addEventListener('mousedown', function (e) { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
+      var aplicar = function (cor) {
+        area.focus();
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        try { document.execCommand('styleWithCSS', false, true); } catch (er) {}
+        if (!document.execCommand(tipo === 'fundo' ? 'hiliteColor' : 'foreColor', false, cor) && tipo === 'fundo') document.execCommand('backColor', false, cor);
+        try { document.execCommand('styleWithCSS', false, false); } catch (er) {}
+        pop.remove(); sync();
+      };
+      var titulo = document.createElement('div'); titulo.className = 'cor-tit'; titulo.textContent = tipo === 'fundo' ? 'Cor de fundo do trecho' : 'Cor da letra do trecho'; pop.appendChild(titulo);
+      var grade = document.createElement('div'); grade.className = 'cor-grade';
+      PALETA.forEach(function (c) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'cor-bola'; b.style.background = c; b.title = c; b.setAttribute('aria-label', 'Cor ' + c);
+        b.addEventListener('click', function () { aplicar(c); }); grade.appendChild(b);
+      });
+      pop.appendChild(grade);
+      var linha = document.createElement('label'); linha.className = 'cor-livre'; linha.appendChild(document.createTextNode('Outra cor: '));
+      var inp = document.createElement('input'); inp.type = 'color'; inp.value = tipo === 'fundo' ? '#000000' : '#1a73e8';
+      inp.addEventListener('change', function () { aplicar(inp.value); }); linha.appendChild(inp); pop.appendChild(linha);
+      var tirar = document.createElement('button'); tirar.type = 'button'; tirar.className = 'cor-tirar'; tirar.textContent = 'Tirar a cor';
+      tirar.addEventListener('click', function () { tirarCor(tipo, range); pop.remove(); }); pop.appendChild(tirar);
+    };
     buttons.forEach(function (b) {
       if (b === '|') { var s = document.createElement('span'); s.className = 'sep'; bar.appendChild(s); return; }
       var btn = document.createElement('button'); btn.type = 'button'; btn.innerHTML = b[0]; btn.title = b[1];
@@ -1057,4 +1101,52 @@ document.addEventListener('input', function (e) {
     caixas.forEach(function (c) { c.classList.toggle('aparelho-atual', c.getAttribute('data-aparelho-box') === k); });
   };
   window.addEventListener('resize', atual); atual();
+})();
+
+/* 1.9.19: prévia do banner no padrão AdSense (mesma regra do servidor: AdSizes::maisParecido) */
+(function () {
+  var box = document.querySelector('[data-ad-prev]');
+  if (!box) return;
+  var lista = []; try { lista = JSON.parse(box.getAttribute('data-tamanhos') || '[]'); } catch (e) {}
+  var ligado = box.getAttribute('data-ligado') === '1';
+  var pegar = function (w, h) {
+    var r = w / Math.max(1, h), melhor = null, dist = Infinity;
+    lista.forEach(function (t) {
+      var d = Math.abs(Math.log(r / (t.l / t.a)));
+      if (d < dist - 1e-9 || (Math.abs(d - dist) < 1e-9 && t.l <= w)) { dist = d; melhor = t; }
+    });
+    return melhor;
+  };
+  var quadros = { pc: box.querySelector('.ad-prev-pc'), cel: box.querySelector('.ad-prev-cel') };
+  var infos = { pc: box.querySelector('[data-prev-info="pc"]'), cel: box.querySelector('[data-prev-info="cel"]') };
+  var mostrar = function (quem, src) {
+    var tela = quadros[quem], info = infos[quem], img = tela && tela.querySelector('img');
+    if (!img || !src) return;
+    var teste = new Image();
+    teste.onload = function () {
+      var t = teste.naturalWidth && lista.length ? pegar(teste.naturalWidth, teste.naturalHeight) : null;
+      img.src = src; img.hidden = false;
+      img.style.maxWidth = ligado && t ? t.l + 'px' : '';
+      var med = teste.naturalWidth + '×' + teste.naturalHeight;
+      info.textContent = !t ? 'Imagem ' + med + '.'
+        : (ligado ? 'Imagem ' + med + ' → aparece como ' + t.nome + ', com no máximo ' + t.l + ' px de largura.'
+                  : 'Imagem ' + med + '. O limite do padrão AdSense está desligado em Configurações › Anúncios: o banner usa a largura toda.');
+    };
+    teste.src = src;
+  };
+  var atual = { pc: box.getAttribute('data-src'), cel: box.getAttribute('data-src-cel') };
+  var redesenhar = function () { mostrar('pc', atual.pc); mostrar('cel', atual.cel || atual.pc); };
+  var ler = function (campo, chave) {
+    var inp = document.querySelector('input[type=file][name="' + campo + '"]');
+    if (!inp) return;
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function () { atual[chave] = String(fr.result); redesenhar(); };
+      fr.readAsDataURL(f);
+    });
+  };
+  ler('image', 'pc'); ler('image_mobile', 'cel');
+  redesenhar();
 })();

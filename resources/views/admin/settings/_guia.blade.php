@@ -15,6 +15,9 @@
         ['Cantos quadrados ou arredondados', 'botoes', 'aj-cantos'],
         ['Cards com título sobre a foto ou foto separada do título', 'botoes', 'aj-card-estilo'],
     ],
+    'Anúncios' => [
+        ['Banners nos tamanhos padrão do Google AdSense', 'anuncios', 'aj-banner-padrao'],
+    ],
     'Rádio' => [
         ['Programa ao vivo (YouTube, link de áudio ou gravação)', 'aovivo', 'aj-radio-live'],
         ['Visual (tema) do player da rádio', 'aovivo', 'aj-radio-visual'],

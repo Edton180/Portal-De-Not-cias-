@@ -2,6 +2,16 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.19 — dezembro de 2026
+
+- **Organizar matérias antigas** (Conteúdo › Organizar matérias): coloca matérias importadas sem editoria na editoria certa (pelo título e pelo texto) e liga as tags de cidade/região que aparecem no texto. Mostra uma prévia para marcar/desmarcar, ou organiza tudo sozinho em lotes. Só preenche: nunca apaga tags nem muda editoria sem você pedir.
+- **Prévia do banner** no cadastro de anúncios: mostra, no computador e no celular, o tamanho padrão AdSense que o banner vai usar (muda na hora ao escolher a imagem).
+- **Menos repetição na página inicial**: "Mais lidas" não aparece na lateral quando já existe o bloco de Mais lidas, e as notícias do bloco "Últimas" não se repetem nos blocos das editorias.
+
+- **Cor da letra e cor de fundo no editor:** dois botões novos ("A" sublinhado e "A" amarelo) mudam a cor de uma palavra ou trecho. Há cores prontas, um seletor para **qualquer cor** e "Tirar a cor". O botão de link (🔗) continua ali para transformar a palavra em link. Por segurança, só cor da letra e cor de fundo passam; qualquer outro estilo é removido ao salvar.
+- **Banners no padrão do Google AdSense:** todos os banners (os cadastrados no sistema e os blocos de AdSense/Ad Manager) passam a aparecer nos tamanhos padrão do AdSense (728x90, 970x90, 970x250, 468x60, 300x250, 336x280, 250x250, 300x600, 160x600, 320x50, 320x100 e outros). Para os banners próprios o sistema escolhe o tamanho padrão mais parecido com a imagem, nunca estica imagem pequena e mantém a proporção. Liga e desliga em Configurações › Anúncios (vem ligado). No celular a imagem continua se ajustando à largura da tela.
+- O guia "Onde fica cada ajuste?" ganhou o item dos banners.
+
 ## 1.9.18 — dezembro de 2026
 
 - **Vídeos de redes sociais sem corte:** uma regra de 16:9 aplicada a todo `iframe` das matérias cortava Instagram, TikTok, X e Facebook. Agora só YouTube e Vimeo usam 16:9; Instagram, TikTok e X usam a altura que a própria rede manda; Reels do Facebook ganham caixa em pé e publicações do Facebook ganham altura própria. Vale para matérias novas e antigas, porque o código é montado na hora de exibir.

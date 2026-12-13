@@ -215,7 +215,8 @@
             </div>
             <label class="check"><input type="checkbox" name="ads[adsense_auto]" value="1" @checked($chk('ads.adsense_auto'))> Usar anúncios automáticos do AdSense (Auto ads) <small>Carrega o script do AdSense em todas as páginas; o Google escolhe onde mostrar.</small></label>
             <label class="check"><input type="checkbox" name="ads[require_consent]" value="1" @checked($chk('ads.require_consent'))> Só carregar redes de anúncio depois que o leitor aceitar os cookies (LGPD) <small>Banners próprios aparecem sempre.</small></label>
-            <label class="check"><input type="checkbox" name="ads[lazy]" value="1" @checked($chk('ads.lazy'))> Carregar banners só quando aparecerem na tela (mais rápido)</label>
+            <label id="aj-banner-padrao" class="check"><input type="checkbox" name="ads[padrao_adsense]" value="1" @checked($v('ads.padrao_adsense'))> Mostrar todos os banners nos tamanhos padrão do Google AdSense <small>(728x90, 970x250, 300x250, 336x280, 300x600, 320x100...). O sistema escolhe o tamanho mais parecido com a imagem; nada é esticado. Vale para os banners do AdSense e para os que você cadastra.</small></label>
+                <label class="check"><input type="checkbox" name="ads[lazy]" value="1" @checked($chk('ads.lazy'))> Carregar banners só quando aparecerem na tela (mais rápido)</label>
             <label class="check"><input type="checkbox" name="ads[hide_for_logged]" value="1" @checked($chk('ads.hide_for_logged'))> Esconder anúncios para quem está logado no painel</label>
             <div class="row-3" style="margin-top:10px">
                 <div class="field"><label>Anúncio dentro do texto: depois do parágrafo</label><input type="number" name="ads[inside_paragraph]" min="1" max="30" value="{{ $v('ads.inside_paragraph') }}"></div>

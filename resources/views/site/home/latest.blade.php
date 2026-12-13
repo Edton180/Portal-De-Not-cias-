@@ -9,6 +9,6 @@
                 @endforeach
             </div>
         </div>
-        @include('site.partials.sidebar', ['mostRead' => app(\App\Services\NewsFeed::class)->mostRead(5), 'context' => ['home' => true]])
+        @include('site.partials.sidebar', ['mostRead' => \App\Models\HomeSection::where('is_active', true)->where('type', 'most_read')->exists() ? collect() : app(\App\Services\NewsFeed::class)->mostRead(5), 'context' => ['home' => true]])
     </div>
 </section>
