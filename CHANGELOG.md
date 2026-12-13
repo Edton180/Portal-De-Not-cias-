@@ -4,6 +4,7 @@
 
 ## 1.9.18 — dezembro de 2026
 
+- **Vídeos de redes sociais sem corte:** uma regra de 16:9 aplicada a todo `iframe` das matérias cortava Instagram, TikTok, X e Facebook. Agora só YouTube e Vimeo usam 16:9; Instagram, TikTok e X usam a altura que a própria rede manda; Reels do Facebook ganham caixa em pé e publicações do Facebook ganham altura própria. Vale para matérias novas e antigas, porque o código é montado na hora de exibir.
 - **Verificação em duas etapas (2FA):** em Meu perfil cada pessoa pode ligar um código de 6 dígitos de aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy). Com ela ligada, a senha sozinha não entra no painel. Vem com 8 códigos de recuperação de uso único, limite de 5 tentativas, código que não pode ser reutilizado e senha para desligar. O segredo fica criptografado no banco.
 
 ## 1.9.17 — dezembro de 2026

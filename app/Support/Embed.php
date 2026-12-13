@@ -140,7 +140,18 @@ final class Embed
                 return '<blockquote class="twitter-tweet" data-dnt="true"><a href="'.e(str_replace('x.com', 'twitter.com', $url)).'">Ver no X</a></blockquote><script async src="https://platform.twitter.com/widgets.js"></script>';
 
             case 'facebook':
-                return '<div class="embed-video"><iframe src="https://www.facebook.com/plugins/'.(str_contains($url, '/videos/') || str_contains($url, 'fb.watch') ? 'video' : 'post').'.php?href='.rawurlencode($url).'&show_text=true" title="Publicação do Facebook" loading="lazy" allowfullscreen></iframe></div>';
+                $href = rawurlencode($url);
+                $fb = static fn (string $tipo, string $texto, int $largura): string => 'https://www.facebook.com/plugins/'.$tipo.'.php?href='.$href.'&show_text='.$texto.'&width='.$largura;
+                if (preg_match('#/(reel|reels)/#', $url)) {
+                    // Reels são vídeos em pé: caixa vertical, sem cortar
+                    return '<div class="embed-video embed-vertical"><iframe src="'.e($fb('video', 'false', 360)).'" title="Reel do Facebook" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>';
+                }
+                if (str_contains($url, '/videos/') || str_contains($url, 'fb.watch') || str_contains($url, '/watch')) {
+                    return '<div class="embed-video"><iframe src="'.e($fb('video', 'false', 560)).'" title="Vídeo do Facebook" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>';
+                }
+
+                // publicação com texto e foto: altura própria, sem a caixa 16:9 que cortava o final
+                return '<div class="embed-fb-post"><iframe src="'.e($fb('post', 'true', 500)).'" title="Publicação do Facebook" loading="lazy" allowfullscreen></iframe></div>';
 
             case 'spotify':
                 $path = (string) parse_url($url, PHP_URL_PATH);
