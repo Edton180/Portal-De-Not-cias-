@@ -550,7 +550,10 @@ h1,h2,h3,h4{font-family:var(--f-heading);line-height:1.2;margin:0}
 @media (max-width:640px){.wrap{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}}
 .mobile-sticky,.cookie-bar{padding-bottom:max(8px,env(safe-area-inset-bottom))}
 iframe,video,embed,object{max-width:100%}
-.richtext iframe{width:100%;aspect-ratio:16/9;height:auto;border:0}
+.richtext iframe{width:100%;border:0}
+/* só vídeos de YouTube/Vimeo ficam em 16:9; Instagram, TikTok, X e Facebook usam a altura que a própria rede manda */
+.richtext iframe[src*="youtube"],.richtext iframe[src*="youtu.be"],.richtext iframe[src*="vimeo"]{aspect-ratio:16/9;height:auto}
+.richtext .embed-video iframe{aspect-ratio:auto;height:100%}
 .richtext pre,.richtext code{overflow-x:auto;max-width:100%;overflow-wrap:anywhere}
 .richtext,.card-title,.post-title,h1,h2,h3{overflow-wrap:anywhere}
 button,.btn,.share-btn,.mainnav a,.search-toggle{min-height:40px;touch-action:manipulation}
@@ -871,3 +874,14 @@ body .site-header .brand img,body .footer-brand img{background:none!important;bo
 .hl-mosaic{align-items:stretch}
 .card-overlay .card-title{overflow-wrap:break-word;hyphens:auto}
 @media (max-width:768px){.card-overlay .card-body{padding:12px}.hl-mosaic .card-title{font-size:clamp(14px,4.2vw,17px)}.hl-mosaic>.card:first-child .card-title{font-size:clamp(20px,6vw,28px)}}
+/* 1.9.18: vídeos e publicações de redes sociais nunca cortados */
+.richtext blockquote.instagram-media,.richtext iframe.instagram-media{margin:16px auto!important;min-width:300px!important;max-width:540px!important;width:100%!important;aspect-ratio:auto!important}
+.richtext blockquote.tiktok-embed{margin:16px auto;min-width:300px;max-width:605px;width:100%}
+.richtext iframe[src*="instagram.com"],.richtext iframe[src*="tiktok.com"],.richtext iframe[src*="twitter.com"],.richtext iframe[src*="x.com"]{aspect-ratio:auto;max-width:100%}
+.richtext .twitter-tweet,.richtext .twitter-tweet-rendered{margin:16px auto!important}
+.embed-fb-post{max-width:500px;margin:16px auto}
+.embed-fb-post iframe{display:block;width:100%;height:680px;border:0;overflow:hidden;background:#fff}
+.embed-video.embed-vertical iframe{aspect-ratio:auto}
+/* posts antigos que já guardam a caixa 16:9 do Facebook: publicação ganha altura própria e reel vira caixa em pé */
+.richtext .embed-video:has(iframe[src*="plugins/post.php"]){aspect-ratio:auto;height:680px;max-width:500px;margin:16px auto;background:#fff}
+.richtext .embed-video:has(iframe[src*="%2Freel"]){aspect-ratio:9/16;max-width:360px;margin:16px auto}
