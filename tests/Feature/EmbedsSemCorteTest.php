@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Support\Embed;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class EmbedsSemCorteTest extends TestCase
@@ -33,5 +34,26 @@ class EmbedsSemCorteTest extends TestCase
         $this->assertStringNotContainsString('class="embed-video"', $post);
         $video = Embed::render('https://www.facebook.com/portalhs/videos/555');
         $this->assertStringContainsString('class="embed-video"', $video);
+    }
+
+    public function test_short_do_youtube_em_link_comum_vira_caixa_em_pe(): void
+    {
+        config(['portal.youtube_probe' => true]);
+        Http::fake([
+            'www.youtube.com/shorts/SHORTabc123' => Http::response('', 200),
+            'www.youtube.com/shorts/NORMALvid12' => Http::response('', 303, ['Location' => 'https://www.youtube.com/watch?v=NORMALvid12']),
+        ]);
+        $this->assertStringContainsString('embed-vertical', Embed::render('https://youtu.be/SHORTabc123'));
+        $this->assertStringContainsString('embed-vertical', Embed::render('https://www.youtube.com/watch?v=SHORTabc123'));
+        $this->assertStringNotContainsString('embed-vertical', Embed::render('https://youtu.be/NORMALvid12'));
+        $this->assertStringContainsString('embed-vertical', Embed::render('https://www.youtube.com/shorts/ABCDEFGHIJK'));
+        Http::assertSentCount(2);
+    }
+
+    public function test_falha_ao_consultar_o_youtube_nao_derruba_a_materia(): void
+    {
+        config(['portal.youtube_probe' => true]);
+        Http::fake(fn () => throw new \Illuminate\Http\Client\ConnectionException('sem rede'));
+        $this->assertStringContainsString('<iframe', Embed::render('https://youtu.be/ABCDEFGHIJK'));
     }
 }
