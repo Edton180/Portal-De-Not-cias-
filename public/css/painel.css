@@ -306,3 +306,6 @@ legend{font-weight:800;padding:0 6px}
 .editor-area figure[data-credito]::before{content:attr(data-credito);position:absolute;left:8px;top:8px;background:color-mix(in srgb,var(--q-bg,#000) var(--q-op,75%),transparent);color:color-mix(in srgb,var(--q-txt,#fff) var(--q-top,100%),transparent);font-size:12px;padding:3px 8px;border-radius:4px;pointer-events:none}
 .editor-area figure:not([data-credito]):not(.embed):not(.video-file)::before{content:"Clique na foto para pôr crédito";position:absolute;left:8px;top:8px;background:rgba(255,255,255,.85);color:#333;font-size:11px;padding:2px 7px;border-radius:4px;pointer-events:none}
 
+/* 1.9.17: destaque do ajuste aberto pelo guia "Onde fica cada ajuste?" */
+[id^="aj-"]:target{outline:3px solid var(--p,#c8150b);outline-offset:4px;border-radius:6px;scroll-margin-top:90px}
+[data-aparelho-box].aparelho-atual{outline:2px solid var(--p,#c8150b)}
