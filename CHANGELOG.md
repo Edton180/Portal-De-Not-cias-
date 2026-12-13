@@ -2,6 +2,12 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.17 — dezembro de 2026
+
+- **"Onde fica cada ajuste?"**: em todas as abas de Configurações há um guia que leva direto, com destaque, a cada ajuste (posição do logo, fontes e tamanhos, faixa colorida do nome antes do autor, redes sociais no fim da matéria, cantos, cards, rádio ao vivo).
+- **Logo por aparelho mais claro:** cada aparelho mostra a faixa de tela que ele cobre (celular até 768 px, tablet 769 a 1100 px, computador 1101 px ou mais) e o painel avisa qual regra a janela atual está usando. Dar zoom no navegador muda a regra, por isso o computador com zoom pode cair na regra do tablet.
+- **Aba Conteúdo:** corrigida uma caixa que ficava sem fechar entre "Fonte e tamanho do texto" e "Linha fina".
+
 ## 1.9.16 — dezembro de 2026
 
 - **Download da atualização mais resistente:** o painel confere o tamanho e o SHA-256 do pacote, baixa sem compressão e tenta até 3 vezes. Se mesmo assim não vier inteiro, o erro diz quantos bytes chegaram e orienta usar "Enviar pacote" na mesma página.

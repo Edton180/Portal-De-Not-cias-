@@ -7,6 +7,7 @@
         @if (! in_array($k, ['codigos', 'dominio'], true) || auth()->user()->hasPermission('system.manage'))<a href="{{ route('admin.settings.edit', $k) }}" class="{{ $tab === $k ? 'on' : '' }}">{{ $l }}</a>@endif
     @endforeach
 </nav>
+@include('admin.settings._guia')
 @php($v = fn ($k) => old($k, setting($k)))
 @php($chk = fn ($k) => (bool) setting($k))
 <form class="card" method="post" action="{{ route('admin.settings.update', $tab) }}" enctype="multipart/form-data" style="max-width:980px">
@@ -28,7 +29,7 @@
             @endforeach
             <p class="help">Sem logo, o nome do portal aparece escrito com a fonte do tema.</p>
             <div class="card" style="margin-top:18px;padding:14px">
-                <h3 style="margin:0 0 6px">Cabeçalho do site</h3>
+                <h3 id="aj-cabecalho" style="margin:0 0 6px">Cabeçalho do site</h3>
                 <p class="help">Escolha o que aparece no topo: o logo, o nome do site, ou os dois. Você também pode colocar um segundo logo (logo corrido) ao lado do principal.</p>
                 <div class="row" style="align-items:center">
                     <div class="field"><label>O que mostrar</label>
@@ -50,17 +51,18 @@
                 </div>
             </div>
             <div class="card" style="margin-top:18px;padding:14px">
-                <h3 style="margin:0 0 6px">Etiqueta de crédito nas fotos</h3>
+                <h3 id="aj-etiqueta" style="margin:0 0 6px">Etiqueta de crédito nas fotos</h3>
                 <p class="help">A etiqueta aparece em cima da foto (capa e fotos do texto) com o crédito ou direitos autorais. O texto é escrito em cada matéria.</p>
                 <div class="row" style="align-items:center">
                     <div class="field"><label>Cor do fundo</label><input type="color" name="etiqueta_fundo" value="{{ old('etiqueta_fundo', setting('site.etiqueta_fundo')) }}"></div>
                     <div class="field"><label>Cor do texto</label><input type="color" name="etiqueta_texto" value="{{ old('etiqueta_texto', setting('site.etiqueta_texto')) }}"></div>
                     <div class="field"><label>Visibilidade da cor do fundo: <output data-range-out>{{ (int) old('etiqueta_opacidade', setting('site.etiqueta_opacidade', 100)) }}</output>%</label><input type="range" min="0" max="100" step="5" name="etiqueta_opacidade" value="{{ (int) old('etiqueta_opacidade', setting('site.etiqueta_opacidade', 100)) }}" data-range><small>100% = cor cheia; menos deixa a foto aparecer por baixo.</small></div>
-                    <h4 style="margin:14px 0 4px">Espaço e posição do logo e do nome do portal</h4>
-                    <p class="help">Cada aparelho tem a sua própria escolha: o <b>espaço</b> entre o logo e o nome, e se o logo (com o nome) fica à <b>esquerda</b> ou <b>centralizado</b> no cabeçalho. Vale para todos os temas.</p>
+                    <h4 id="aj-logo-posicao" style="margin:14px 0 4px">Espaço e posição do logo e do nome do portal</h4>
+                    <p class="help">Cada aparelho tem a sua própria escolha: o <b>espaço</b> entre o logo e o nome, e se o logo (com o nome) fica à <b>esquerda</b> ou <b>centralizado</b> no cabeçalho. Vale para todos os temas. <b data-aparelho-agora></b></p>
                     <div class="row-3">
-                    @foreach (['cel' => 'Celular', 'tab' => 'Tablet', 'pc' => 'Computador'] as $ap => $apNome)
-                        <div class="field" style="background:var(--surface-2,#f4f6f8);border-radius:8px;padding:10px"><strong>{{ $apNome }}</strong>
+                    @foreach (['cel' => 'Celular|telas até 768 px', 'tab' => 'Tablet|telas de 769 a 1100 px', 'pc' => 'Computador|telas de 1101 px ou mais'] as $ap => $apNome)
+                        @php([$apTitulo, $apFaixa] = explode('|', $apNome))
+                        <div class="field" data-aparelho-box="{{ $ap }}" style="background:var(--surface-2,#f4f6f8);border-radius:8px;padding:10px"><strong>{{ $apTitulo }}</strong> <small>({{ $apFaixa }})</small>
                             <label>Espaço entre logo e nome</label><select name="gap_{{ $ap }}">@foreach (['padrao' => 'Padrão', 'medio' => 'Médio', 'grande' => 'Grande', 'extra' => 'Extra grande'] as $kk => $ll)<option value="{{ $kk }}" @selected(setting('site.gap_'.$ap, 'padrao') === $kk)>{{ $ll }}</option>@endforeach</select>
                             <label>Posição do logo</label><select name="alinha_{{ $ap }}"><option value="esquerda" @selected(setting('site.alinha_'.$ap, 'esquerda') !== 'centro')>À esquerda (padrão)</option><option value="centro" @selected(setting('site.alinha_'.$ap, 'esquerda') === 'centro')>Centralizado</option></select></div>
                     @endforeach
@@ -75,7 +77,7 @@
                     <small>Aparecem como sugestão ao digitar o crédito da capa e das fotos do texto. Crie, edite ou apague à vontade; o crédito de cada foto continua podendo ser qualquer texto.</small></div>
             </div>
             <div class="card" style="margin-top:18px;padding:14px">
-                <h3 style="margin:0 0 6px">Marca d'água na foto da matéria</h3>
+                <h3 id="aj-marcadagua" style="margin:0 0 6px">Marca d'água na foto da matéria</h3>
                 <p class="help">Logo colocado por cima da foto de capa, em um dos cantos. Use PNG com fundo transparente. O crédito da foto pode ficar no canto oposto.</p>
                 <div class="row" style="align-items:center">
                     <div class="field"><label>Arquivo da marca</label><input type="file" name="marca_foto" accept="image/*">
@@ -93,7 +95,7 @@
             @break
         @case('redes')
             <p class="help" style="margin-bottom:12px">Os ícones aparecem no topo e no rodapé. Deixe em branco o que não usar. Cada rede pode ter um ícone próprio (PNG ou SVG convertido em PNG, 64×64).</p>
-            <div class="row" style="align-items:end;border-bottom:1px solid var(--bd);padding-bottom:8px;margin-bottom:12px">
+            <div id="aj-redes-materia" class="row" style="align-items:end;border-bottom:1px solid var(--bd);padding-bottom:8px;margin-bottom:12px">
                 <div class="field" style="margin:0"><label>Título do bloco no fim de cada matéria</label><input type="text" name="titulo" maxlength="60" value="{{ old('titulo', setting('social.titulo', 'Nossas redes sociais')) }}"></div>
                 <label class="check" style="margin:0"><input type="checkbox" name="redes_materia" value="1" @checked(setting('ui.redes_materia', true))> Mostrar este bloco no fim das matérias</label>
             </div>
@@ -233,15 +235,16 @@
                 <div class="field"><label>Matérias relacionadas</label><input type="number" name="post[related_count]" min="0" max="12" value="{{ $v('post.related_count') }}"></div>
             </div>
             <div class="card" style="margin:14px 0;padding:14px">
-                <h3 style="margin:0 0 6px">Fonte e tamanho padrão do texto</h3>
+                <h3 id="aj-fonte-texto" style="margin:0 0 6px">Fonte e tamanho padrão do texto</h3>
                 <p class="help">Vale para todas as matérias que não tiverem fonte e tamanho próprios (cada matéria pode escolher os dela no editor). Em branco = o do tema.</p>
                 <div class="row-3">
                     <div class="field"><label>Fonte do texto das matérias</label><select name="typo[post_font]"><option value="">Padrão do tema</option>@foreach (config('themes.fonts') as $k => $f)<option value="{{ $k }}" @selected(setting('typo.post_font') === $k)>{{ $f['label'] }}</option>@endforeach</select></div>
                     <div class="field"><label>Tamanho do texto das matérias</label><select name="typo[post_size]"><option value="">Padrão do tema (19 px)</option>@foreach ([15, 16, 17, 18, 19, 20, 21, 22, 24, 26] as $n)<option value="{{ $n }}" @selected((int) setting('typo.post_size') === $n)>{{ $n }} px</option>@endforeach</select></div>
                     <div class="field"><label>Fonte do editor (ao escrever)</label><select name="typo[editor_font]"><option value="">Serifada (padrão)</option>@foreach (config('themes.fonts') as $k => $f)<option value="{{ $k }}" @selected(setting('typo.editor_font') === $k)>{{ $f['label'] }}</option>@endforeach</select></div>
                 </div>
+            </div>
             <div class="card" style="margin:14px 0;padding:14px">
-                <h3 style="margin:0 0 6px">Fonte e tamanho padrão da linha fina (subtítulo)</h3>
+                <h3 id="aj-fonte-sub" style="margin:0 0 6px">Fonte e tamanho padrão da linha fina (subtítulo)</h3>
                 <p class="help">Vale automaticamente para todas as matérias, novas e antigas, que não tiverem fonte e tamanho próprios da linha fina. Em branco = o do tema.</p>
                 <div class="row">
                     <div class="field"><label>Fonte da linha fina</label><select name="typo[sub_font]"><option value="">Padrão do tema</option>@foreach (config('themes.fonts') as $k => $f)<option value="{{ $k }}" @selected(setting('typo.sub_font') === $k)>{{ $f['label'] }}</option>@endforeach</select></div>
@@ -249,7 +252,7 @@
                 </div>
             </div>
             <div class="card" style="margin:14px 0;padding:14px">
-                <h3 style="margin:0 0 6px">Texto fixo no fim de todas as matérias</h3>
+                <h3 id="aj-fim-texto" style="margin:0 0 6px">Texto fixo no fim de todas as matérias (faixa colorida com o nome)</h3>
                 <p class="help">Aparece logo antes do nome de quem escreveu. Se a matéria já terminar com esse mesmo texto, ele não é repetido.</p>
                 <label class="check"><input type="checkbox" name="site[fim_ativo]" value="1" @checked(setting('site.fim_ativo'))> Mostrar o texto fixo</label>
                 <div class="field"><label>Texto</label><input type="text" name="site[fim_texto]" maxlength="300" value="{{ old('site.fim_texto', setting('site.fim_texto')) }}" placeholder="Portal HS - Você por Dentro da Notícia!"></div>
@@ -258,7 +261,6 @@
                     <div class="field"><label>Cor do fundo</label><input type="color" name="site[fim_fundo]" value="{{ setting('site.fim_fundo', '#0b57d0') }}"></div>
                     <div class="field"><label>Cor da letra</label><input type="color" name="site[fim_cor]" value="{{ setting('site.fim_cor', '#ffffff') }}"></div>
                 </div>
-            </div>
             </div>
             <label class="check"><input type="checkbox" name="home[breaking_enabled]" value="1" @checked($chk('home.breaking_enabled'))> Mostrar faixa “Urgente”</label>
             <label class="check"><input type="checkbox" name="post[read_also]" value="1" @checked($chk('post.read_also'))> Bloco “Leia também” no texto</label>
@@ -306,7 +308,7 @@
 <div class="row"><div class="field"><label>Nome da rádio</label><input type="text" name="radio[name]" value="{{ $v('radio.name') }}" maxlength="80" placeholder="Rádio do Portal 104,7"></div><div class="field"><label>Link do áudio (stream) — só no modo "link de uma rádio"</label><input type="url" name="radio[stream]" value="{{ $v('radio.stream') }}" placeholder="https://servidor.com:8000/radio"><small>É o endereço que a sua plataforma de rádio (Icecast, Shoutcast, Radios.com.br, Zeno...) fornece. Use <strong>https://</strong>: o navegador bloqueia áudio http em site seguro.</small></div></div>
             <div class="row"><div class="field"><label>Programa no ar (texto fixo)</label><input type="text" name="radio[program]" value="{{ $v('radio.program') }}" maxlength="120" placeholder="Comando da Madrugada"><small>Usado quando nenhum horário da programação estiver valendo.</small></div>
             <div class="field"><label>Logo da rádio (opcional)</label>@if (setting('radio.logo'))<img src="{{ media_url(setting('radio.logo'), 'original') }}" alt="" style="height:36px;display:block;margin-bottom:4px"><label class="check"><input type="checkbox" name="remove_radio_logo" value="1"> remover</label>@endif<input type="file" name="radio[logo_file]" accept="image/*"></div></div>
-            <h3 style="margin-top:16px">Programa ao vivo</h3>
+            <h3 id="aj-radio-live" style="margin-top:16px">Programa ao vivo</h3>
             <p class="help">Coloque um programa ao vivo no ar por cima da programação normal. Para entrar e sair do ar mais rápido, use o botão em <a href="{{ route('admin.radio.index') }}">Rádio e músicas</a>.</p>
             <label class="check"><input type="checkbox" name="radio[live_on]" value="1" @checked($chk('radio.live_on'))> No ar agora (programa ao vivo ligado)</label>
             <div class="row">
@@ -326,7 +328,7 @@
                 <div class="field"><label>Gravação do sistema: qual lista toca</label><select name="radio[live_playlist]"><option value="">Escolha uma lista</option>@foreach ($listas as $l)<option value="{{ $l->id }}" @selected((int) $v('radio.live_playlist') === $l->id)>{{ $l->name }}</option>@endforeach</select><small>Envie o programa gravado em <a href="{{ route('admin.radio.index') }}">Rádio e músicas</a>, monte uma lista e escolha aqui.</small></div>
                 <div class="field"><label>Logo do programa ao vivo (opcional)</label>@if (setting('radio.live_logo'))<img src="{{ media_url(setting('radio.live_logo'), 'original') }}" alt="" style="height:36px;display:block;margin-bottom:4px"><label class="check"><input type="checkbox" name="remove_radio_live_logo" value="1"> remover</label>@endif<input type="file" name="radio[live_logo_file]" accept="image/*"><small>Aparece no player enquanto o programa estiver no ar.</small></div>
             </div>
-            <h3 style="margin-top:16px">Visual do player</h3>
+            <h3 id="aj-radio-visual" style="margin-top:16px">Visual do player</h3>
             <div class="row">
                 <div class="field"><label>Estilo do player</label>
                     <select name="radio[skin]">@foreach (\App\Support\LiveMedia::RADIO_SKINS as $k => $l)<option value="{{ $k }}" @selected($v('radio.skin') === $k || ($v('radio.skin') === '' && $k === 'moderno'))>{{ $l }}</option>@endforeach</select>
@@ -385,8 +387,8 @@
             <p class="help" style="margin-bottom:12px">Ligue ou desligue partes fixas do site. Menus, redes sociais, rádio, TV, clima e podcast já somem sozinhos enquanto não forem configurados.</p>
             <label class="check"><input type="checkbox" name="ui[show_date]" value="1" @checked($chk('ui.show_date'))> Mostrar a data no topo</label>
             <label class="check"><input type="checkbox" name="ui[show_search]" value="1" @checked($chk('ui.show_search'))> Mostrar a lupa de busca</label>
-            <label class="check"><input type="checkbox" name="ui[cantos_retos]" value="1" @checked($chk('ui.cantos_retos'))> Cantos quadrados (sem arredondar fotos, vídeos e etiquetas), em todos os temas</label>
-            <div class="field"><label>Cards da home com título sobre a foto</label>
+            <label id="aj-cantos" class="check"><input type="checkbox" name="ui[cantos_retos]" value="1" @checked($chk('ui.cantos_retos'))> Cantos quadrados (sem arredondar fotos, vídeos e etiquetas), em todos os temas</label>
+            <div id="aj-card-estilo" class="field"><label>Cards da home com título sobre a foto</label>
                 <select name="ui[card_estilo]">
                     <option value="sobre" @selected(setting('ui.card_estilo', 'sobre') === 'sobre')>Título sobre a foto (como é hoje)</option>
                     <option value="separado" @selected(setting('ui.card_estilo', 'sobre') === 'separado')>Foto em cima e título embaixo, separados</option>

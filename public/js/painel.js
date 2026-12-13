@@ -1043,3 +1043,18 @@ document.addEventListener('input', function (e) {
   [fSel, sSel].forEach(function (el) { if (el) el.addEventListener('change', aplicar); });
   window.addEventListener('load', aplicar); setTimeout(aplicar, 400);
 })();
+
+/* 1.9.17: mostra qual aparelho a janela atual representa (celular, tablet ou computador) nos ajustes do logo */
+(function () {
+  var rot = document.querySelector('[data-aparelho-agora]');
+  if (!rot) return;
+  var caixas = document.querySelectorAll('[data-aparelho-box]');
+  var atual = function () {
+    var w = window.innerWidth;
+    var k = w >= 1101 ? 'pc' : (w >= 769 ? 'tab' : 'cel');
+    var nome = { pc: 'Computador', tab: 'Tablet', cel: 'Celular' }[k];
+    rot.textContent = 'Esta janela tem ' + w + ' px, então o site aqui usa a regra de ' + nome + '. Se der zoom no navegador, a regra muda.';
+    caixas.forEach(function (c) { c.classList.toggle('aparelho-atual', c.getAttribute('data-aparelho-box') === k); });
+  };
+  window.addEventListener('resize', atual); atual();
+})();
