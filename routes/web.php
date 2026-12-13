@@ -133,6 +133,12 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
         Route::delete('listas/{playlist}', [Admin\RadioStudioController::class, 'destroyPlaylist'])->name('playlist.destroy');
     });
 
+    Route::middleware('can.do:posts.edit_all')->prefix('organizar-materias')->name('organizar.')->group(function () {
+        Route::get('/', [Admin\OrganizarController::class, 'index'])->name('index');
+        Route::post('aplicar', [Admin\OrganizarController::class, 'aplicar'])->name('aplicar');
+        Route::post('automatico', [Admin\OrganizarController::class, 'automatico'])->name('auto');
+    });
+
     Route::middleware('can.do:tags.manage')->group(function () {
         Route::get('tags', [Admin\TagController::class, 'index'])->name('tags.index');
         Route::post('tags', [Admin\TagController::class, 'store'])->name('tags.store');

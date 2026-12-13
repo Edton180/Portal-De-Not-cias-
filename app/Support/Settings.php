@@ -127,6 +127,7 @@ final class Settings
         'ads.inside_repeat' => 0,
         'ads.inside_list' => '',
         'ads.popup_hours' => 12,
+        'ads.padrao_adsense' => true,
         'ads.require_consent' => false,
         'ads.lazy' => true,
         'ads.hide_for_logged' => false,

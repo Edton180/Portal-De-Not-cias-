@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Ad;
+use App\Support\AdSizes;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -174,6 +175,28 @@ final class AdService
             .'<div class="ad-dots">'.$dots.'</div></div></div>';
     }
 
+    /** Atributo que limita o banner ao tamanho padrão do AdSense mais parecido (sem esticar imagem pequena). */
+    private function tamanhoPadrao(Ad $ad): string
+    {
+        if (! (bool) setting('ads.padrao_adsense', true)) {
+            return '';
+        }
+        $w = (int) $ad->width;
+        $h = (int) $ad->height;
+        if (($w < 1 || $h < 1) && $ad->image_path && ! preg_match('#^https?://#i', (string) $ad->image_path)) {
+            // banner antigo sem medida gravada: lê do arquivo
+            $arq = public_path('uploads/'.ltrim((string) $ad->image_path, '/'));
+            $info = is_file($arq) ? @getimagesize($arq) : false;
+            [$w, $h] = $info ? [(int) $info[0], (int) $info[1]] : [0, 0];
+        }
+        if ($w < 1 || $h < 1) {
+            return '';
+        }
+        $t = AdSizes::maisParecido($w, $h);
+
+        return ' style="width:100%;max-width:'.$t['largura'].'px;height:auto" data-ad-size="'.$t['largura'].'x'.$t['altura'].'"';
+    }
+
     public function markup(Ad $ad): string
     {
         $client = trim((string) setting('ads.adsense_client'));
@@ -185,7 +208,7 @@ final class AdService
                 }
                 $img = '<picture>'
                     .($ad->image_mobile_path ? '<source media="(max-width: 640px)" srcset="'.e(media_url($ad->image_mobile_path, 'original')).'">' : '')
-                    .'<img src="'.e(media_url($ad->image_path, 'original')).'" alt="'.e($ad->alt ?: $ad->name).'"'
+                    .'<img src="'.e(media_url($ad->image_path, 'original')).'" alt="'.e($ad->alt ?: $ad->name).'"'.$this->tamanhoPadrao($ad)
                     .($ad->width ? ' width="'.(int) $ad->width.'"' : '').($ad->height ? ' height="'.(int) $ad->height.'"' : '')
                     .((bool) setting('ads.lazy', true) ? ' loading="lazy"' : '').'></picture>';
                 if (! $ad->link_url) {
