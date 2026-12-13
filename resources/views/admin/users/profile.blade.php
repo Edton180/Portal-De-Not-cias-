@@ -26,4 +26,5 @@
     </details>
     <button class="btn">Salvar</button>
 </form>
+@include('admin.users._2fa')
 @endsection

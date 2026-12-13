@@ -36,7 +36,7 @@ class User extends Authenticatable
         'is_active', 'show_author_page', 'last_login_at',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     /** Valores padrão antes de gravar (iguais aos do banco). */
     protected $attributes = ['is_active' => true, 'show_author_page' => true, 'role' => 'reporter'];
@@ -51,7 +51,16 @@ class User extends Authenticatable
             'is_active' => 'boolean',
             'show_author_page' => 'boolean',
             'last_login_at' => 'datetime',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /** Verificação em duas etapas ligada e confirmada. */
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && ! empty($this->two_factor_secret);
     }
 
     public function posts(): HasMany

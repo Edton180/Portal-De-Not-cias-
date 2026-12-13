@@ -660,6 +660,7 @@
     <li><b>Matérias relacionadas</b>: quantas mostrar (padrão 4).</li>
     <li><b>Fonte e tamanho padrão do texto</b>: a fonte e o tamanho do texto das matérias que não tiverem os seus, e a fonte usada no editor ao escrever. Em branco = o do tema.</li>
     <li><b>Fonte e tamanho padrão da linha fina</b>: vale sozinho para todas as matérias, novas e antigas, que não tiverem a sua.</li>
+    <li><b>Mais segurança:</b> em Meu perfil, ligue a "Verificação em duas etapas". Depois disso o login pede também o código do aplicativo autenticador. Guarde os códigos de recuperação.</li>
     <li><b>Não achou um ajuste?</b> Em Configurações, abra "Onde fica cada ajuste?" no alto da página: cada item leva direto ao campo.</li>
     <li><b>Texto fixo no fim das matérias</b>: aparece antes do nome de quem escreveu. Defina o texto, negrito ou não, cor do fundo (azul) e da letra (branca). Matérias que já trazem esse texto no fim não ganham uma segunda cópia: o parágrafo existente só recebe o mesmo visual na tela, sem alterar o que está salvo.</li>
     <li>Caixas para ligar ou desligar: faixa <b>Urgente</b>, <b>Leia também</b>, botões de compartilhar, newsletter e <b>Envie sua notícia</b>.</li>

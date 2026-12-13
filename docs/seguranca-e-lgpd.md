@@ -10,6 +10,8 @@ Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os 
 - Senhas com bcrypt; mínimo de 8 caracteres; recuperação por link válido por 60 minutos.
 - Limite de tentativas de login por e-mail e IP (padrão 5, `LOGIN_ATTEMPTS` no `.env`), com bloqueio de 5
   minutos.
+- **Verificação em duas etapas (2FA)** opcional em Meu perfil: aplicativo autenticador (TOTP), 8 códigos de
+  recuperação de uso único, limite de tentativas e segredo criptografado. Recomendada para todos os administradores.
 - **Aviso por e-mail a cada login** (data, IP e navegador), com link para trocar a senha.
 - Contas desativadas saem do painel na hora. Registro de atividades (quem publicou, editou, apagou ou mudou
   configurações).

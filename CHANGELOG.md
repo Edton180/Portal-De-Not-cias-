@@ -2,6 +2,10 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.18 — dezembro de 2026
+
+- **Verificação em duas etapas (2FA):** em Meu perfil cada pessoa pode ligar um código de 6 dígitos de aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy). Com ela ligada, a senha sozinha não entra no painel. Vem com 8 códigos de recuperação de uso único, limite de 5 tentativas, código que não pode ser reutilizado e senha para desligar. O segredo fica criptografado no banco.
+
 ## 1.9.17 — dezembro de 2026
 
 - **"Onde fica cada ajuste?"**: em todas as abas de Configurações há um guia que leva direto, com destaque, a cada ajuste (posição do logo, fontes e tamanhos, faixa colorida do nome antes do autor, redes sociais no fim da matéria, cantos, cards, rádio ao vivo).

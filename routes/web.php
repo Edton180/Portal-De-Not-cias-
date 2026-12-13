@@ -32,6 +32,8 @@ Route::post('install', [InstallController::class, 'store'])->name('install.store
 Route::middleware('guest')->group(function () {
     Route::get('entrar', [LoginController::class, 'show'])->name('login');
     Route::post('entrar', [LoginController::class, 'login'])->middleware('throttle:10,1')->name('login.attempt');
+    Route::get('entrar/verificacao', [LoginController::class, 'desafio'])->name('login.2fa');
+    Route::post('entrar/verificacao', [LoginController::class, 'verificar'])->middleware('throttle:10,1')->name('login.2fa.attempt');
     Route::get('esqueci-a-senha', [PasswordController::class, 'request'])->name('password.request');
     Route::post('esqueci-a-senha', [PasswordController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
     Route::get('redefinir-senha/{token}', [PasswordController::class, 'reset'])->name('password.reset');
@@ -50,6 +52,10 @@ Route::prefix('painel')->name('admin.')->middleware(['auth', 'staff'])->group(fu
 
     Route::get('perfil', [Admin\ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('perfil', [Admin\ProfileController::class, 'update'])->name('profile.update');
+    Route::post('perfil/2fa/ativar', [Admin\TwoFactorController::class, 'ativar'])->middleware('throttle:10,1')->name('profile.2fa.ativar');
+    Route::post('perfil/2fa/confirmar', [Admin\TwoFactorController::class, 'confirmar'])->middleware('throttle:10,1')->name('profile.2fa.confirmar');
+    Route::post('perfil/2fa/codigos', [Admin\TwoFactorController::class, 'codigos'])->middleware('throttle:5,1')->name('profile.2fa.codigos');
+    Route::post('perfil/2fa/desativar', [Admin\TwoFactorController::class, 'desativar'])->middleware('throttle:5,1')->name('profile.2fa.desativar');
 
     // Notícias: quem escreve vê as próprias; editores veem todas (regras em PostPolicy).
     Route::middleware('can.do:posts.create|posts.edit_all')->group(function () {
