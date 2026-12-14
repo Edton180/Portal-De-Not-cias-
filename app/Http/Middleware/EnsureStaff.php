@@ -32,6 +32,14 @@ class EnsureStaff
             return redirect()->route('login')->withErrors(['email' => 'Sua conta está desativada. Fale com o administrador do portal.']);
         }
 
+        // último movimento da pessoa no painel (a cada minuto no máximo, para não pesar)
+        if ($user->last_seen_at === null || $user->last_seen_at->diffInSeconds(now(), true) >= 60) {
+            try {
+                \App\Models\User::query()->whereKey($user->id)->toBase()->update(['last_seen_at' => now()]);
+            } catch (\Throwable) {
+            }
+        }
+
         return $next($request);
     }
 }

@@ -160,3 +160,32 @@ if (! function_exists('aumentar_memoria')) {
         }
     }
 }
+
+if (! function_exists('tempo_atras')) {
+    /** "há 12 minutos", "há 3 horas", "há 5 dias", "há 2 meses": tempo exato desde a data. */
+    function tempo_atras(?DateTimeInterface $date): string
+    {
+        if ($date === null) {
+            return 'nunca';
+        }
+        $s = max(0, (int) Carbon::instance($date)->diffInSeconds(now(), true));
+        $plural = static fn (int $n, string $um, string $mais): string => 'há '.$n.' '.($n === 1 ? $um : $mais);
+        if ($s < 60) {
+            return 'agora mesmo';
+        }
+        if ($s < 3600) {
+            return $plural(intdiv($s, 60), 'minuto', 'minutos');
+        }
+        if ($s < 86400) {
+            return $plural(intdiv($s, 3600), 'hora', 'horas');
+        }
+        if ($s < 86400 * 60) {
+            return $plural(intdiv($s, 86400), 'dia', 'dias');
+        }
+        if ($s < 86400 * 365) {
+            return $plural(intdiv($s, 86400 * 30), 'mês', 'meses');
+        }
+
+        return $plural(intdiv($s, 86400 * 365), 'ano', 'anos');
+    }
+}

@@ -56,7 +56,12 @@ class UserController extends Controller
     {
         $this->guard($user);
 
-        return view('admin.users.form', ['user' => $user, 'roles' => $this->assignableRoles()]);
+        return view('admin.users.form', [
+            'user' => $user,
+            'roles' => $this->assignableRoles(),
+            'entradas' => \App\Models\ActivityLog::query()->where('user_id', $user->id)->where('action', 'login')->latest('id')->limit(10)->get(),
+            'entradas30' => \App\Models\ActivityLog::query()->where('user_id', $user->id)->where('action', 'login')->where('created_at', '>=', now()->subDays(30))->count(),
+        ]);
     }
 
     public function update(Request $request, User $user): RedirectResponse

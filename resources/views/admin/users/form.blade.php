@@ -43,6 +43,24 @@
     @endif
     <button class="btn" type="submit">Salvar</button>
 </form>
+@if ($user->exists)
+@php($sa = $user->situacaoAcesso())
+<div class="card">
+    <h2>Histórico de entradas</h2>
+    <p><span class="pill pill-{{ $sa['cor'] }}">{{ $sa['rotulo'] }}</span> @if ($sa['detalhe'])<small>último movimento em {{ $sa['detalhe'] }}</small>@endif</p>
+    <p class="help">Última entrada com senha: {{ $user->last_login_at ? $user->last_login_at->timezone(config('app.timezone'))->format('d/m/Y H\hi').' ('.tempo_atras($user->last_login_at).')' : 'nunca' }}. Entradas nos últimos 30 dias: <b>{{ $entradas30 }}</b>.</p>
+    @if ($entradas->isNotEmpty())
+        <div class="table-wrap"><table class="t">
+            <thead><tr><th>Quando</th><th>Aparelho</th><th>IP</th></tr></thead>
+            @foreach ($entradas as $e)
+                <tr><td>{{ $e->created_at->timezone(config('app.timezone'))->format('d/m/Y H\hi') }} <small>({{ tempo_atras($e->created_at) }})</small></td><td>{{ \Illuminate\Support\Str::of($e->description)->after('(')->beforeLast(')') }}</td><td>{{ $e->ip }}</td></tr>
+            @endforeach
+        </table></div>
+    @else
+        <p class="empty">Nenhuma entrada registrada ainda.</p>
+    @endif
+</div>
+@endif
 @if ($user->exists && $user->id !== auth()->id())
 <form class="card" method="post" action="{{ route('admin.users.destroy', $user) }}" data-confirm="Excluir {{ $user->name }}?">
     @csrf @method('DELETE')

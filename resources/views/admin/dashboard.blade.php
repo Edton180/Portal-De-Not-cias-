@@ -7,12 +7,12 @@
 @section('content')
 @php($canPosts = auth()->user()->hasPermission('posts.create') || auth()->user()->hasPermission('posts.edit_all'))
 <div class="cards">
-    <div class="stat"><span>Leituras hoje</span><strong>{{ number_br($stats['views_today']) }}</strong><small>{{ number_br($stats['views_30']) }} nos últimos 30 dias</small></div>
+    <div class="stat" title="Conta uma leitura por visitante em cada notícia. Não conta a equipe logada nem robôs."><span>Leituras hoje</span><strong>{{ number_br($stats['views_today']) }}</strong><small>{{ number_br($stats['views_30']) }} nos últimos 30 dias</small></div>
     <div class="stat"><span>Publicadas hoje</span><strong>{{ $stats['today_posts'] }}</strong><small>{{ number_br($stats['published']) }} no total</small></div>
     <div class="stat {{ $stats['review'] ? 'alert-stat' : '' }}"><span>Aguardando revisão</span><strong>{{ $stats['review'] }}</strong>@if ($canPosts)<small><a href="{{ route('admin.posts.index', ['status' => 'review']) }}">ver fila</a></small>@endif</div>
     @if ($stats['comments'] !== null)<div class="stat {{ $stats['comments'] ? 'alert-stat' : '' }}"><span>Comentários para moderar</span><strong>{{ $stats['comments'] }}</strong><small><a href="{{ route('admin.comments.index') }}">moderar</a></small></div>@endif
     @if ($stats['tips'] !== null)<div class="stat {{ $stats['tips'] ? 'alert-stat' : '' }}"><span>Sugestões de leitores</span><strong>{{ $stats['tips'] }}</strong><small><a href="{{ route('admin.tips.index', ['status' => 'new']) }}">ver novas</a></small></div>@endif
-    <div class="stat"><span>Anúncios hoje</span><strong>{{ number_br($stats['ad_impressions']) }}</strong><small>{{ number_br($stats['ad_clicks']) }} cliques</small></div>
+    <div class="stat"><span>Anúncios veiculados hoje</span><strong>{{ number_br($stats['ad_impressions']) }}</strong><small>{{ number_br($stats['ad_clicks']) }} cliques{{ $stats['ad_impressions'] > 0 ? ' · '.number_format($stats['ad_clicks'] / $stats['ad_impressions'] * 100, 2, ',', '.').'%' : '' }}</small></div>
 </div>
 
 <div class="split">
@@ -49,6 +49,15 @@
         @endif
     </div>
     <div>
+        @if ($equipe->isNotEmpty())
+        <div class="card">
+            <div class="card-h"><h2>Equipe: último acesso</h2><a href="{{ route('admin.users.index') }}">ver todos</a></div>
+            @foreach ($equipe as $m)
+                @php($sa = $m->situacaoAcesso())
+                <div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd)"><span>{{ $m->name }}</span><span class="pill pill-{{ $sa['cor'] }}" @if ($sa['detalhe']) title="{{ $sa['detalhe'] }}" @endif>{{ $sa['rotulo'] }}</span></div>
+            @endforeach
+        </div>
+        @endif
         <div class="card">
             <h2>Mais lidas hoje</h2>
             <ol class="rank-list">

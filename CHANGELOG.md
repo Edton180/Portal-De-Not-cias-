@@ -2,6 +2,14 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.20 — dezembro de 2026
+
+- **Acessos por usuário com precisão**: o sistema passa a guardar o último movimento de cada pessoa no painel (atualizado a cada minuto de uso), além da última entrada com senha. Em Usuários e acessos aparece "Online agora", "há 3 horas", "há 12 dias" ou "Nunca acessou", com a data exata, e o aviso "Sem acessar há 30 dias ou mais". Antes só valia a última senha digitada, então quem ficava conectado parecia sumido.
+- **Histórico de entradas** na ficha de cada pessoa: as últimas 10 entradas com data, aparelho (ex.: Chrome no Android) e IP, e quantas entradas nos últimos 30 dias.
+- **Visão geral**: novo quadro "Equipe: último acesso" (para quem gerencia usuários), "Anúncios veiculados hoje" com a taxa de cliques, e a explicação de como as leituras são contadas (uma por visitante em cada notícia; equipe logada e robôs não entram).
+- **Anúncios**: impressões e cliques da equipe logada não contam mais (antes inflavam os números ao conferir o site); o ID do AdSense aceita `pub-123...`, `ca-pub-123...` ou só os números e corrige sozinho; o `ads.txt` sempre inclui a linha do Google quando há ID de AdSense, mesmo com outras redes escritas à mão.
+- Banner próprio, AdSense, Ad Manager e código de outras redes convivem na mesma posição (sorteio pelo peso), conferido em teste.
+
 ## 1.9.19 — dezembro de 2026
 
 - **Organizar matérias antigas** (Conteúdo › Organizar matérias): coloca matérias importadas sem editoria na editoria certa (pelo título e pelo texto) e liga as tags de cidade/região que aparecem no texto. Mostra uma prévia para marcar/desmarcar, ou organiza tudo sozinho em lotes. Só preenche: nunca apaga tags nem muda editoria sem você pedir.

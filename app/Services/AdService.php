@@ -338,7 +338,7 @@ final class AdService
 
     private function countImpression(Ad $ad): void
     {
-        if (is_bot_request()) {
+        if (is_bot_request() || auth()->check()) {
             return;
         }
         $this->bump($ad, 'impressions');
@@ -346,7 +346,7 @@ final class AdService
 
     public function countClick(Ad $ad): void
     {
-        if (is_bot_request()) {
+        if (is_bot_request() || auth()->check()) {
             return;
         }
         $this->bump($ad, 'clicks');

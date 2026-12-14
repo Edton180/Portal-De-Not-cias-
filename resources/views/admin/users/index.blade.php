@@ -10,7 +10,7 @@
             <td class="title" style="display:flex;gap:10px;align-items:center">@if ($u->avatarUrl())<img class="avatar" src="{{ $u->avatarUrl() }}" alt="">@else<span class="avatar">{{ $u->initials() }}</span>@endif<span><a href="{{ route('admin.users.edit', $u) }}">{{ $u->name }}</a><small>{{ $u->email }}</small></span></td>
             <td><span class="pill pill-{{ in_array($u->role->value, ['superadmin', 'admin'], true) ? 'red' : ($u->role->value === 'editor' ? 'blue' : 'gray') }}">{{ $u->role->label() }}</span></td>
             <td class="hide-sm">{{ $u->posts_count }}</td>
-            <td class="hide-sm">{{ $u->last_login_at ? date_br($u->last_login_at) : 'nunca' }}</td>
+            <td class="hide-sm">@php($sa = $u->situacaoAcesso())<span class="pill pill-{{ $sa['cor'] }}">{{ $sa['rotulo'] }}</span>@if ($sa['detalhe'])<br><small>{{ $sa['detalhe'] }}</small>@endif @if ($u->is_active && $u->ultimoAcesso() && $u->ultimoAcesso()->diffInDays(now(), true) >= 30)<br><small>Sem acessar há 30 dias ou mais</small>@endif</td>
             <td><span class="pill pill-{{ $u->is_active ? 'green' : 'gray' }}">{{ $u->is_active ? 'Ativo' : 'Desativado' }}</span></td>
             <td class="actions">@if (! $u->isAdmin() || auth()->user()->isSuperAdmin() || $u->id === auth()->id())<a class="btn btn-xs" href="{{ route('admin.users.edit', $u) }}">Editar</a>@endif</td>
         </tr>

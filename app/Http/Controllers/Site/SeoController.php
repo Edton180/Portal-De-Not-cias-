@@ -48,8 +48,12 @@ class SeoController extends Controller
     {
         $txt = trim((string) setting('ads.txt'));
         $client = trim((string) setting('ads.adsense_client'));
-        if ($txt === '' && $client !== '') {
-            $txt = 'google.com, '.str_replace('ca-', '', $client).', DIRECT, f08c47fec0942fa0';
+        if ($client !== '') {
+            $pub = str_replace('ca-', '', $client);
+            // o AdSense só paga bem com a linha dele no ads.txt: se o texto personalizado não tiver, entra no topo
+            if (! preg_match('/^\s*google\.com\s*,\s*'.preg_quote($pub, '/').'\s*,/mi', $txt)) {
+                $txt = trim('google.com, '.$pub.', DIRECT, f08c47fec0942fa0'."\n".$txt);
+            }
         }
         abort_if($txt === '', 404);
 

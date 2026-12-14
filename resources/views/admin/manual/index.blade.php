@@ -665,6 +665,7 @@
     <li><b>Banners no padrão do Google AdSense:</b> Configurações › Anúncios › "Mostrar todos os banners nos tamanhos padrão do Google AdSense". Ligado por padrão: cada banner aparece no tamanho padrão mais parecido com a imagem.</li>
     <li><b>Prévia do banner:</b> ao cadastrar um anúncio de imagem, a caixa "Pré-visualização" mostra como ele fica no computador e no celular.</li>
     <li><b>Organizar matérias antigas:</b> em Conteúdo › Organizar matérias, o sistema olha o título e o texto das matérias importadas, escolhe a editoria e liga as tags de cidade/região. Veja a prévia, desmarque o que não quiser e aplique, ou use "Organizar tudo sozinho".</li>
+    <li><b>Último acesso de cada pessoa:</b> em Usuários e acessos você vê "Online agora", "há 3 horas" ou "há 12 dias" e, na ficha da pessoa, as últimas entradas com aparelho e IP. O quadro "Equipe: último acesso" da Visão geral mostra o mesmo.</li>
     <li><b>Não achou um ajuste?</b> Em Configurações, abra "Onde fica cada ajuste?" no alto da página: cada item leva direto ao campo.</li>
     <li><b>Texto fixo no fim das matérias</b>: aparece antes do nome de quem escreveu. Defina o texto, negrito ou não, cor do fundo (azul) e da letra (branca). Matérias que já trazem esse texto no fim não ganham uma segunda cópia: o parágrafo existente só recebe o mesmo visual na tela, sem alterar o que está salvo.</li>
     <li>Caixas para ligar ou desligar: faixa <b>Urgente</b>, <b>Leia também</b>, botões de compartilhar, newsletter e <b>Envie sua notícia</b>.</li>

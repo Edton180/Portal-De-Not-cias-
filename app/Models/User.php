@@ -33,7 +33,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name', 'slug', 'email', 'password', 'role', 'job_title', 'bio', 'avatar_path', 'social',
-        'is_active', 'show_author_page', 'last_login_at',
+        'is_active', 'show_author_page', 'last_login_at', 'last_seen_at',
     ];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
@@ -51,6 +51,7 @@ class User extends Authenticatable
             'is_active' => 'boolean',
             'show_author_page' => 'boolean',
             'last_login_at' => 'datetime',
+            'last_seen_at' => 'datetime',
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
@@ -117,5 +118,32 @@ class User extends Authenticatable
         $last = count($parts) > 1 ? mb_substr((string) end($parts), 0, 1) : '';
 
         return mb_strtoupper($first.$last);
+    }
+
+    /** Última vez que a pessoa fez qualquer coisa no painel (ou entrou), a mais recente das duas. */
+    public function ultimoAcesso(): ?\Illuminate\Support\Carbon
+    {
+        $a = $this->last_seen_at;
+        $b = $this->last_login_at;
+
+        return $a && $b ? ($a->greaterThan($b) ? $a : $b) : ($a ?: $b);
+    }
+
+    /** @return array{rotulo: string, cor: string, detalhe: string} situação de acesso para mostrar no painel */
+    public function situacaoAcesso(): array
+    {
+        $u = $this->ultimoAcesso();
+        if ($u === null) {
+            return ['rotulo' => 'Nunca acessou', 'cor' => 'gray', 'detalhe' => ''];
+        }
+        $min = (int) $u->diffInMinutes(now(), true);
+        $dias = (int) floor($min / 1440);
+        $cor = $min < 5 ? 'green' : ($dias >= 30 ? 'red' : ($dias >= 7 ? 'gray' : 'blue'));
+
+        return [
+            'rotulo' => $min < 5 ? 'Online agora' : tempo_atras($u),
+            'cor' => $cor,
+            'detalhe' => $u->copy()->timezone(config('app.timezone'))->format('d/m/Y H\hi'),
+        ];
     }
 }
