@@ -90,13 +90,13 @@ class SqlImportJob
 
         $tables = self::tables($sql);
         if (in_array('noticias_table', $tables, true)) {
-            $format = 'sistema_antigo';
+            $format = 'portalhs';
             $prefix = '';
         } elseif (($prefix = WordpressSqlImporter::detectPrefix($tables)) !== null) {
             $format = 'wordpress';
         } else {
             self::remove($id);
-            throw new RuntimeException('Formato não reconhecido. Este importador aceita backups do WordPress e do sistema antigo (PHP próprio). Tabelas encontradas: '.Str::limit(implode(', ', $tables), 300));
+            throw new RuntimeException('Formato não reconhecido. Este importador aceita backups do WordPress e do sistema antigo do Portal HS. Tabelas encontradas: '.Str::limit(implode(', ', $tables), 300));
         }
 
         $job = new self($id, [
@@ -171,8 +171,8 @@ class SqlImportJob
             return $this->data + ['busy' => true];
         }
         try {
-            if ($this->data['format'] === 'sistema_antigo') {
-                $imp = $this->sistemaAntigo($media);
+            if ($this->data['format'] === 'portalhs') {
+                $imp = $this->portalHs($media);
                 if (! $this->data['prepared']) {
                     $imp->categories();
                     $imp->users();
@@ -211,18 +211,18 @@ class SqlImportJob
         return $this->data + ['just_finished' => $this->data['finished']];
     }
 
-    private function importer(MediaService $media): SistemaAntigoImporter|WordpressSqlImporter
+    private function importer(MediaService $media): PortalHsImporter|WordpressSqlImporter
     {
-        return $this->data['format'] === 'sistema_antigo'
-            ? $this->sistemaAntigo($media)
+        return $this->data['format'] === 'portalhs'
+            ? $this->portalHs($media)
             : new WordpressSqlImporter(new SqlDumpReader($this->sqlPath()), (string) $this->data['prefix'], $this->baseImporter($media), $this->data['options']['pasta'] ?? null);
     }
 
-    private function sistemaAntigo(MediaService $media): SistemaAntigoImporter
+    private function portalHs(MediaService $media): PortalHsImporter
     {
         $o = $this->data['options'];
 
-        return new SistemaAntigoImporter(new SqlDumpReader($this->sqlPath()), $media, [
+        return new PortalHsImporter(new SqlDumpReader($this->sqlPath()), $media, [
             'pasta' => $o['pasta'] ?? null,
             'url' => $o['url'] ?? null,
             'autor' => $o['autor'] ?? null,

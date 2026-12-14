@@ -87,12 +87,12 @@ class CoverCreditTest extends TestCase
     {
         $this->seed(DemoSeeder::class);
         $this->actingAs($this->user(Role::SuperAdmin))
-            ->put('/painel/configuracoes/marca', ['creditos_prontos' => "Reprodução\nFoto: Meu Portal\n\n<b>Imagem: TV</b>"])
+            ->put('/painel/configuracoes/marca', ['creditos_prontos' => "Reprodução\nFoto: Portal HS\n\n<b>Imagem: TV</b>"])
             ->assertSessionHasNoErrors();
-        $this->assertSame(['Reprodução', 'Foto: Meu Portal', 'Imagem: TV'], CreditTag::presets());
+        $this->assertSame(['Reprodução', 'Foto: Portal HS', 'Imagem: TV'], CreditTag::presets());
 
         $this->actingAs($this->user(Role::Editor))->get('/painel/noticias/create')->assertOk()
-            ->assertSee('<option value="Foto: Meu Portal">', false)
+            ->assertSee('<option value="Foto: Portal HS">', false)
             ->assertSee('data-credit-presets=', false);
     }
 
@@ -102,10 +102,10 @@ class CoverCreditTest extends TestCase
         $post = $this->makePost();
         $this->actingAs($this->user(Role::Editor))->put(route('admin.posts.update', $post), [
             'title' => $post->title, 'category_id' => $post->category_id, 'type' => 'news', 'action' => 'publish',
-            'body' => '<p>Texto</p><figure data-credito="Foto: Meu Portal" data-credito-pos="br"><img src="/uploads/x.jpg" alt=""></figure>',
+            'body' => '<p>Texto</p><figure data-credito="Foto: Portal HS" data-credito-pos="br"><img src="/uploads/x.jpg" alt=""></figure>',
         ])->assertSessionHasNoErrors();
 
         $this->assertStringContainsString('data-credito-pos="br"', $post->fresh()->body);
-        $this->assertStringContainsString('<span class="etq etq-br">Foto: Meu Portal</span>', $this->get($post->fresh()->url())->getContent());
+        $this->assertStringContainsString('<span class="etq etq-br">Foto: Portal HS</span>', $this->get($post->fresh()->url())->getContent());
     }
 }

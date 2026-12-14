@@ -199,10 +199,10 @@ class FotosDuplicadasTest extends TestCase
             match (pathinfo($f, PATHINFO_EXTENSION)) { 'webp' => imagewebp($im, "$pasta/editor/midia/$f"), 'png' => imagepng($im, "$pasta/editor/midia/$f"), default => imagejpeg($im, "$pasta/editor/midia/$f") };
         }
         $this->user(Role::SuperAdmin);
-        $this->artisan('portal:importar-sistema-antigo', ['sql' => base_path('tests/fixtures/legado-sistema-antigo.sql'), '--pasta' => $pasta])->assertSuccessful();
+        $this->artisan('portal:importar-portalhs', ['sql' => base_path('tests/fixtures/legado-portalhs.sql'), '--pasta' => $pasta])->assertSuccessful();
         File::deleteDirectory($pasta);
 
-        $post = \App\Models\Post::where('legacy_ref', 'antigo:10')->firstOrFail();
+        $post = \App\Models\Post::where('legacy_ref', 'portalhs:10')->firstOrFail();
         $this->assertNotNull($post->cover_path);
         $this->assertSame(1, substr_count((string) $post->body, 'midia-2-img-1'), 'a foto da galeria entra uma vez só');
         $this->assertSame(0, substr_count((string) $post->body, 'midia-pcipal-img-1'), 'a capa não se repete no texto');

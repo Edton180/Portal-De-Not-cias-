@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-class ImportarSistemaAntigoTest extends TestCase
+class ImportarPortalHsTest extends TestCase
 {
     private string $pasta;
 
@@ -47,15 +47,14 @@ class ImportarSistemaAntigoTest extends TestCase
 
     private function importar(array $extra = []): void
     {
-        \App\Support\Settings::set(['site.name' => 'Meu Portal']);
-        $this->artisan('portal:importar-sistema-antigo', ['sql' => base_path('tests/fixtures/legado-sistema-antigo.sql'), '--pasta' => $this->pasta] + $extra)->assertSuccessful();
+        $this->artisan('portal:importar-portalhs', ['sql' => base_path('tests/fixtures/legado-portalhs.sql'), '--pasta' => $this->pasta] + $extra)->assertSuccessful();
     }
 
     public function test_news_come_with_blocks_photos_credit_and_embeds(): void
     {
         $this->importar();
 
-        $post = Post::where('legacy_ref', 'antigo:10')->firstOrFail();
+        $post = Post::where('legacy_ref', 'portalhs:10')->firstOrFail();
         $this->assertSame('Ponte nova é inaugurada na cidade', $post->title);
         $this->assertSame('Obras', $post->kicker);
         $this->assertSame('Educação', $post->category->name);
@@ -81,14 +80,14 @@ class ImportarSistemaAntigoTest extends TestCase
     {
         $this->importar();
 
-        $video = Post::where('legacy_ref', 'antigo:11')->firstOrFail();
+        $video = Post::where('legacy_ref', 'portalhs:11')->firstOrFail();
         $this->assertSame('video', $video->type->value);
         $this->assertSame('https://www.youtube.com/watch?v=KWfafVUj3bw', $video->video_url);
         $this->assertNull($video->kicker);
 
-        $this->assertNull(Post::where('legacy_ref', 'antigo:12')->first(), 'matéria de teste não entra');
-        $this->assertSame(PostStatus::Archived, Post::where('legacy_ref', 'antigo:13')->first()->status);
-        $this->assertStringContainsString('Texto do campo body', Post::where('legacy_ref', 'antigo:14')->first()->body);
+        $this->assertNull(Post::where('legacy_ref', 'portalhs:12')->first(), 'matéria de teste não entra');
+        $this->assertSame(PostStatus::Archived, Post::where('legacy_ref', 'portalhs:13')->first()->status);
+        $this->assertStringContainsString('Texto do campo body', Post::where('legacy_ref', 'portalhs:14')->first()->body);
     }
 
     public function test_team_banners_and_logos(): void
@@ -97,11 +96,11 @@ class ImportarSistemaAntigoTest extends TestCase
 
         $this->assertTrue(User::where('email', 'editora@exemplo.com')->where('role', Role::Editor->value)->exists());
         $this->assertFalse(User::where('email', 'leitor@exemplo.com')->exists(), 'leitores não são migrados');
-        $ad = Ad::where('name', 'Site antigo – HS_TOP_1')->firstOrFail();
+        $ad = Ad::where('name', 'Portal HS antigo – HS_TOP_1')->firstOrFail();
         $this->assertSame('header_top', $ad->position);
         $this->assertSame('https://exemplo.com/anunciante', $ad->link_url);
-        $this->assertFalse($ad->is_active, 'HS_TOP só aparecia numa página secundária: entra desligado');
-        $a = Ad::where('name', 'Site antigo – A_1')->firstOrFail();
+        $this->assertFalse($ad->is_active, 'HS_TOP só aparecia na página HS Comunicação: entra desligado');
+        $a = Ad::where('name', 'Portal HS antigo – A_1')->firstOrFail();
         $this->assertTrue($a->is_active, 'arquivo "A_1.webp" com letra maiúscula, como no site antigo');
         $this->assertSame('home_after_headline', $a->position);
         $this->assertSame('image', $a->type);
@@ -114,11 +113,11 @@ class ImportarSistemaAntigoTest extends TestCase
     {
         $this->importar();
 
-        $redacao = Post::where('legacy_ref', 'antigo:10')->first()->author;
-        $this->assertSame('Redação Exemplo', $redacao->name);
+        $redacao = Post::where('legacy_ref', 'portalhs:10')->first()->author;
+        $this->assertSame('Portal Hs', $redacao->name);
         $this->assertSame(Role::Reporter, $redacao->role);
-        $this->assertSame('Editora Exemplo', Post::where('legacy_ref', 'antigo:14')->first()->author->name, 'apelido acha a pessoa da equipe');
-        $this->assertSame(1, User::where('name', 'Redação Exemplo')->count(), 'um usuário por assinatura');
+        $this->assertSame('Editora Exemplo', Post::where('legacy_ref', 'portalhs:14')->first()->author->name, 'apelido acha a pessoa da equipe');
+        $this->assertSame(1, User::where('name', 'Portal Hs')->count(), 'um usuário por assinatura');
     }
 
     public function test_team_logs_in_with_the_old_password(): void
@@ -132,14 +131,14 @@ class ImportarSistemaAntigoTest extends TestCase
     public function test_old_links_redirect_to_the_new_pages(): void
     {
         $this->importar();
-        $post = Post::where('legacy_ref', 'antigo:10')->first();
+        $post = Post::where('legacy_ref', 'portalhs:10')->first();
 
         $this->get('/noticia.php?id=10')->assertStatus(301)->assertRedirect($post->url());
         $this->get('/materia.php?slug=ponte-nova-e-inaugurada-na-cidade')->assertRedirect($post->url());
         $this->get('/noticias.php?id=1')->assertRedirect(route('category.show', Category::where('name', 'Educação')->first()));
         $this->get('/index.php')->assertRedirect(route('home'));
         $this->get('/qualquer.php?id=99999')->assertRedirect(route('latest'));
-        // formato real do site antigo: meusite.com.br/nome-da-materia (o .htaccess mandava para noticia.php?slug=)
+        // formato real do site antigo: portalhs.com/nome-da-materia (o .htaccess mandava para noticia.php?slug=)
         $this->get('/ponte-nova-e-inaugurada-na-cidade')->assertStatus(301)->assertRedirect($post->url());
         $this->get('/noticia.php?slug=ponte-nova-e-inaugurada-na-cidade')->assertRedirect($post->url());
         $this->get('/nome-que-nao-existe')->assertNotFound();
@@ -165,10 +164,10 @@ class ImportarSistemaAntigoTest extends TestCase
             $z->addFile($f->getPathname(), 'public_html/'.str_replace('\\', '/', $f->getRelativePathname()));
         }
         $z->close();
-        $this->artisan('portal:importar-sistema-antigo', ['sql' => base_path('tests/fixtures/legado-sistema-antigo.sql'), '--pasta' => $zip])->assertSuccessful();
+        $this->artisan('portal:importar-portalhs', ['sql' => base_path('tests/fixtures/legado-portalhs.sql'), '--pasta' => $zip])->assertSuccessful();
         @unlink($zip);
 
-        $post = Post::where('legacy_ref', 'antigo:10')->firstOrFail();
+        $post = Post::where('legacy_ref', 'portalhs:10')->firstOrFail();
         $this->assertNotNull($post->cover_path, 'foto de capa saiu de dentro do zip');
         $this->assertStringContainsString('data-credito="Prefeitura"', $post->body);
         $this->assertSame(2, Ad::count());
@@ -180,9 +179,9 @@ class ImportarSistemaAntigoTest extends TestCase
         $pai = sys_get_temp_dir().'/hs-pai-'.uniqid();
         File::makeDirectory($pai);
         File::copyDirectory($this->pasta, $pai.'/public_html');
-        $this->artisan('portal:importar-sistema-antigo', ['sql' => base_path('tests/fixtures/legado-sistema-antigo.sql'), '--pasta' => $pai])->assertSuccessful();
+        $this->artisan('portal:importar-portalhs', ['sql' => base_path('tests/fixtures/legado-portalhs.sql'), '--pasta' => $pai])->assertSuccessful();
         File::deleteDirectory($pai);
 
-        $this->assertNotNull(Post::where('legacy_ref', 'antigo:10')->first()->cover_path);
+        $this->assertNotNull(Post::where('legacy_ref', 'portalhs:10')->first()->cover_path);
     }
 }

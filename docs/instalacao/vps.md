@@ -51,7 +51,7 @@ Ele pergunta:
 | Pergunta | Exemplo |
 |---|---|
 | Domínio do portal | `meuportal.com.br` |
-| Nome do portal | `Meu Portal` |
+| Nome do portal | `Portal HS` |
 | Seu nome (super admin) | `Edton Braz` |
 | Seu e-mail de acesso | `voce@gmail.com` |
 | Senha | Enter gera uma forte |
@@ -76,7 +76,7 @@ No fim ele mostra o endereço, o login e a senha, e guarda tudo em `/root/portal
 Sem perguntas (para automatizar):
 
 ```bash
-sudo DOMINIO=meuportal.com.br PORTAL="Meu Portal" ADMIN_NOME="Edton Braz" \
+sudo DOMINIO=meuportal.com.br PORTAL="Portal HS" ADMIN_NOME="Edton Braz" \
   ADMIN_EMAIL=voce@gmail.com EMAIL_SSL=voce@gmail.com DEMO=n bash instalar.sh
 ```
 

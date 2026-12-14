@@ -264,15 +264,15 @@ class FeedSegurancaTest extends TestCase
 
         $admin = $this->user();
         $this->actingAs($admin)->put('/painel/configuracoes/geral', [
-            'site' => ['name' => 'Meu Portal', 'copyright' => '© {ano} Exemplo Comunicação LTDA. <b>Tudo reservado</b>.'],
+            'site' => ['name' => 'Portal HS', 'copyright' => '© {ano} HS Comunicação LTDA. <b>Tudo reservado</b>.'],
         ])->assertSessionHasNoErrors();
 
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('© '.now()->year.' Exemplo Comunicação LTDA. &lt;b&gt;Tudo reservado&lt;/b&gt;.', $html);
+        $this->assertStringContainsString('© '.now()->year.' HS Comunicação LTDA. &lt;b&gt;Tudo reservado&lt;/b&gt;.', $html);
         $this->assertStringNotContainsString('Todos os direitos reservados. CNPJ', $html);
 
         \App\Support\Settings::set(['site.copyright' => '']);
-        $this->get('/')->assertOk()->assertSee('© '.now()->year.' Meu Portal. Todos os direitos reservados.', false);
+        $this->get('/')->assertOk()->assertSee('© '.now()->year.' Portal HS. Todos os direitos reservados.', false);
     }
 
     public function test_site_is_ready_for_browser_translation(): void

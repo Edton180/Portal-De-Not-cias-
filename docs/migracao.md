@@ -5,8 +5,8 @@ Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os 
 [← README](../README.md) · [Manual](manual/README.md) · [Trocar o site no ar, passo a passo](trocar-site-antigo-hostinger.md)
 
 Para trazer o arquivo de notícias de outro site **com as datas originais**. Sistemas próprios têm
-importador específico: veja [Sistema antigo (PHP próprio)](#sistema-antigo-php-proprio-passo-a-passo-na-hostinger). Fica em **Painel › Importar
-matérias** (Super admin, Dono e Editor). Backups `.sql` do WordPress e do sistema antigo (PHP próprio) também
+importador específico: veja [Sistema antigo do Portal HS](#sistema-antigo-do-portal-hs-passo-a-passo-na-hostinger). Fica em **Painel › Importar
+matérias** (Super admin, Dono e Editor). Backups `.sql` do WordPress e do sistema antigo do Portal HS também
 entram por lá (seção *Backup do banco de dados*), em etapas e com barra de progresso.
 
 ![Importar matérias](screenshots/painel/10-importar.png)
@@ -18,7 +18,7 @@ entram por lá (seção *Backup do banco de dados*), em etapas e com barra de pr
 | **WordPress** | No site antigo: **Ferramentas › Exportar › Posts › Baixar arquivo de exportação** (XML) | Título, texto, resumo, endereço, data de publicação e de edição, categoria, tags, imagem destacada e autor |
 | **Planilha CSV** | Excel ou Google Planilhas › Salvar como CSV | As colunas abaixo |
 | **Feed RSS** | Endereço `/feed` do site antigo | As matérias mais recentes do feed (normalmente 10 a 50) |
-| **Backup do banco (.sql)** | phpMyAdmin › **Exportar** (WordPress ou sistema antigo (PHP próprio)) | Todas as matérias, editorias, tags, autores (viram usuários) e fotos |
+| **Backup do banco (.sql)** | phpMyAdmin › **Exportar** (WordPress ou sistema antigo do Portal HS) | Todas as matérias, editorias, tags, autores (viram usuários) e fotos |
 
 ## Colunas da planilha CSV
 
@@ -88,9 +88,9 @@ site e do RSS, sem aparecer como "nova".
 
 ---
 
-## Sistema antigo (PHP próprio) (passo a passo na Hostinger)
+## Sistema antigo do Portal HS (passo a passo na Hostinger)
 
-O site antigo (PHP próprio) é um sistema em PHP próprio: as notícias estão no banco MySQL (tabela
+O site antigo do Portal HS é um sistema em PHP próprio: as notícias estão no banco MySQL (tabela
 `noticias_table`) e as fotos ficam na pasta `editor/midia/` do site. O comando abaixo traz tudo:
 
 | Do site antigo | Vira no portal |
@@ -101,7 +101,7 @@ O site antigo (PHP próprio) é um sistema em PHP próprio: as notícias estão 
 | Fotos dos blocos 2 a 6 e legendas | Fotos dentro do texto, cada uma com a sua etiqueta |
 | YouTube e Instagram dos blocos | Vídeos e posts incorporados no texto |
 | Notícias de vídeo | Matérias do tipo Vídeo, com a miniatura do YouTube como capa |
-| Palavra-chave | Chapéu (menos "MEU PORTAL") |
+| Palavra-chave | Chapéu (menos "PORTAL HS") |
 | Região (Tucuruí, Breu Branco...) | Campo "Local" e uma tag com o nome da cidade |
 | Notícias desativadas | Matérias arquivadas (fora do site, mas guardadas) |
 | Matérias de teste desativadas ("Teste", "Lorem ipsum"...) | Não entram |
@@ -140,11 +140,11 @@ Outras dicas:
 
 ### 1. Guardar o site antigo fora do ar
 
-No **Gerenciador de Arquivos**, dentro de `domains/meusite.com.br/`:
+No **Gerenciador de Arquivos**, dentro de `domains/portalhs.com/`:
 
 1. Crie a pasta `site-antigo`.
 2. Entre em `public_html`, selecione **tudo** e mova para `site-antigo`.
-3. Envie o arquivo `.sql` do banco antigo para `domains/meusite.com.br/` (fora da `public_html`) e renomeie
+3. Envie o arquivo `.sql` do banco antigo para `domains/portalhs.com/` (fora da `public_html`) e renomeie
    para `banco-antigo.sql`.
 
 O banco antigo continua no MySQL; não precisa apagar.
@@ -159,7 +159,7 @@ O banco antigo continua no MySQL; não precisa apagar.
 ### 3. Enviar e instalar o portal
 
 Siga os passos 4 e 5 de [Instalar no cPanel / hPanel](instalacao/cpanel.md): envie o
-`portal-de-noticias.zip` para a `public_html`, extraia, abra `https://meusite.com.br/install`, preencha o banco
+`portal-de-noticias.zip` para a `public_html`, extraia, abra `https://portalhs.com/install`, preencha o banco
 novo e crie a conta de super administrador.
 
 ### 4. Testar a migração com 20 notícias
@@ -167,8 +167,8 @@ novo e crie a conta de super administrador.
 Abra o **Terminal** (hPanel › Avançado › Acesso SSH, ou o terminal do navegador) e rode:
 
 ```bash
-cd ~/domains/meusite.com.br/public_html
-php artisan portal:importar-sistema-antigo ../banco-antigo.sql --pasta=../site-antigo --limite=20
+cd ~/domains/portalhs.com/public_html
+php artisan portal:importar-portalhs ../banco-antigo.sql --pasta=../site-antigo --limite=20
 ```
 
 Abra o site e confira as matérias, as fotos e os créditos.
@@ -176,12 +176,12 @@ Abra o site e confira as matérias, as fotos e os créditos.
 ### 5. Migrar tudo
 
 **No computador (localhost), para testar antes:** deixe o `.sql` e o `.zip` do site antigo numa pasta do
-computador (por exemplo `C:\migracao\`) e cole os dois caminhos nos campos abaixo. O arquivo de 4 GB **não**
+computador (por exemplo `C:\portalhs\`) e cole os dois caminhos nos campos abaixo. O arquivo de 4 GB **não**
 passa pelo botão de envio: ele é lido direto do disco.
 
 **Pelo painel (sem terminal):** Painel › Conteúdo › **Importar matérias** › *Backup do banco de dados (.sql)*.
-Em *Caminho do arquivo já no servidor* cole `/home/USUARIO/domains/meusite.com.br/banco-antigo.sql`, em
-*Arquivos do site antigo* cole `/home/USUARIO/domains/meusite.com.br/site-antigo` (ou o caminho do `.zip` do site
+Em *Caminho do arquivo já no servidor* cole `/home/USUARIO/domains/portalhs.com/banco-antigo.sql`, em
+*Arquivos do site antigo* cole `/home/USUARIO/domains/portalhs.com/site-antigo` (ou o caminho do `.zip` do site
 antigo baixado da hospedagem, sem extrair) e clique em **Enviar e conferir**
 e depois em **Começar importação**. A barra mostra o andamento; se a página fechar, abra de novo e clique em
 **Continuar importação**. Nada é duplicado.
@@ -190,8 +190,8 @@ e depois em **Começar importação**. A barra mostra o andamento; se a página 
 
 
 ```bash
-cd ~/domains/meusite.com.br/public_html
-nohup php artisan portal:importar-sistema-antigo ../banco-antigo.sql --pasta=../site-antigo > ../migracao.log 2>&1 &
+cd ~/domains/portalhs.com/public_html
+nohup php artisan portal:importar-portalhs ../banco-antigo.sql --pasta=../site-antigo > ../migracao.log 2>&1 &
 tail -f ../migracao.log
 ```
 
@@ -206,7 +206,7 @@ tail -f ../migracao.log
 hPanel › **Avançado › Cron Jobs** › crie um cron **a cada minuto** com o comando:
 
 ```
-cd /home/USUARIO/domains/meusite.com.br/public_html && php artisan portal:importar-sistema-antigo ../banco-antigo.sql --pasta=../site-antigo >> ../migracao.log 2>&1
+cd /home/USUARIO/domains/portalhs.com/public_html && php artisan portal:importar-portalhs ../banco-antigo.sql --pasta=../site-antigo >> ../migracao.log 2>&1
 ```
 
 Quando o arquivo `migracao.log` mostrar a linha final (`Editorias novas: ... notícias: ...`), **apague esse
@@ -216,7 +216,7 @@ duplica nada, mas gasta recursos à toa.
 ### 7. Depois da migração
 
 1. Crie o cron permanente do portal (passo 6 de [Instalar no cPanel / hPanel](instalacao/cpanel.md)).
-2. **Publicidade › Anúncios**: os banners entram com o nome `Site antigo – A_1` etc. Confira a posição de
+2. **Publicidade › Anúncios**: os banners entram com o nome `Portal HS antigo – A_1` etc. Confira a posição de
    cada grupo e ajuste se precisar. Posições usadas (tiradas das páginas do site antigo): DESTAQUE → topo;
    A → depois da manchete; B e E → entre seções; C e G → lateral (topo); D e M → lateral fixa; H → antes do
    rodapé; I e J → dentro das listas; N → depois da matéria. Em **Posições e carrossel**, ligue o carrossel nas posições com vários
@@ -225,14 +225,14 @@ duplica nada, mas gasta recursos à toa.
 4. **Configurações › Logo e ícone**: confira o logo, escolha o que mostrar no cabeçalho e as cores da etiqueta
    de crédito.
 5. **Usuários e acessos**: a equipe do site antigo entra com o mesmo e-mail e senha. Ajuste os perfis.
-6. Envie o mapa do site novo no Google Search Console: `https://meusite.com.br/sitemap.xml`.
+6. Envie o mapa do site novo no Google Search Console: `https://portalhs.com/sitemap.xml`.
 7. Guarde a pasta `site-antigo` por algumas semanas. Depois de conferir tudo, apague-a para liberar espaço.
 
 ### Voltar ao site antigo (se algo der errado)
 
 O banco antigo não foi tocado e os arquivos antigos estão em `site-antigo`. Para voltar:
 
-1. Gerenciador de Arquivos › `domains/meusite.com.br/`: crie a pasta `portal-novo`.
+1. Gerenciador de Arquivos › `domains/portalhs.com/`: crie a pasta `portal-novo`.
 2. Entre em `public_html`, selecione tudo e mova para `portal-novo`.
 3. Entre em `site-antigo`, selecione tudo e mova de volta para `public_html`.
 4. hPanel › **Avançado › Configuração do PHP**: volte para a versão que o site antigo usava (você anotou antes
@@ -251,10 +251,10 @@ baixe uma cópia de vez em quando. Guarde a pasta `site-antigo` e o `.sql` antig
 | Opção | Para que serve |
 |---|---|
 | `--pasta=` | Pasta do site antigo ou o `.zip` dele (o sistema acha `editor/midia` sozinho, mesmo dentro de `public_html/`) |
-| `--url=https://meusite.com.br` | Se a pasta não existir mais, baixa as fotos do site antigo ainda no ar |
+| `--url=https://portalhs.com` | Se a pasta não existir mais, baixa as fotos do site antigo ainda no ar |
 | `--limite=20` | Importa só algumas notícias, para testar |
 | `--a-partir-de=3000` | Continua a partir da notícia de número 3000 |
-| `--autor=email@...` | Quem assina as matérias "Redação Exemplo" (padrão: o super administrador) |
+| `--autor=email@...` | Quem assina as matérias "Portal Hs" (padrão: o super administrador) |
 | `--rascunho` | Importa como rascunho, para revisar antes de publicar |
 | `--atualizar` | Atualiza as matérias já importadas |
 | `--sem-fotos`, `--sem-banners`, `--sem-equipe`, `--sem-logos` | Pula essa parte |
