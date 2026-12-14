@@ -399,7 +399,7 @@
 
 <h2 id="temas">Temas e cores</h2>
 <p class="tela">Tela: Organização do site › Temas e cores. Quem vê: quem gerencia temas.</p>
-<p>Escolhe o visual do site. O tema <b>Horizonte Azul</b> é o Horizonte com a faixa do nome do portal em azul e o anúncio do topo logo abaixo do menu. Há temas prontos (ex.: Aurora, Gazeta, Horizonte, HS, Noturno, Amazônia, Arena, Essencial, Tribuna, Carajás). Só um tema fica ativo por vez.</p>
+<p>Escolhe o visual do site. O tema <b>HS</b> é o Horizonte com a faixa do nome do portal em azul e o anúncio do topo logo abaixo do menu. Há temas prontos (ex.: Aurora, Gazeta, Horizonte, HS, Noturno, Amazônia, Arena, Essencial, Tribuna, Carajás). Só um tema fica ativo por vez.</p>
 <table class="t">
 <tr><td>Ver o site ↗</td><td>Abre o site para conferir.</td></tr>
 <tr><td>Ativar</td><td>Usa este tema no site.</td></tr>

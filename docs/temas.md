@@ -13,7 +13,7 @@ Em **Painel › Temas e cores**, clique em **Ativar**. O site muda na hora.
 | **Aurora** | Vermelho e branco, títulos fortes; o visual mais comum dos grandes portais | Clássico | Logo à esquerda |
 | **Gazeta** | Preto e branco com fontes serifadas, como um jornal impresso | Jornal (3 colunas) | Logo centralizado |
 | **Horizonte** | Azul, cartões arredondados, mosaico de destaques | Revista | Logo à esquerda |
-| **Horizonte Azul** | O Horizonte com a faixa azul: mesma paleta, faixa do nome em azul e anúncio do topo colado ao menu | Revista | Logo à esquerda |
+| **HS** | O Horizonte do portal: mesma paleta, faixa do nome em azul e anúncio do topo colado ao menu | Revista | Logo à esquerda |
 | **Noturno** | Fundo escuro, confortável à noite | Revista | Logo à esquerda |
 | **Amazônia** | Verde e amarelo, para portais regionais do Norte | Clássico | Logo à esquerda |
 | **Arena** | Preto e laranja, fonte condensada; esportes e polícia | Compacto | Logo à esquerda |

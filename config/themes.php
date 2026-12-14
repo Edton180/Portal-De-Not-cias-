@@ -145,8 +145,8 @@ return [
         ],
 
         'hs' => [
-            'name' => 'Horizonte Azul',
-            'description' => 'O Horizonte com a faixa azul: mesma paleta, com a faixa do nome do portal em azul e o anúncio do topo logo abaixo do menu.',
+            'name' => 'HS',
+            'description' => 'O Horizonte do portal: mesma paleta, com a faixa do nome do portal em azul e o anúncio do topo logo abaixo do menu.',
             'layout' => 'revista',
             'header' => 'esquerda',
             'font_heading' => 'sans',

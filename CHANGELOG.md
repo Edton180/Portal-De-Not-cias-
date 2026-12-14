@@ -2,10 +2,14 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.25 — dezembro de 2026
+
+- **Tema HS de volta com o nome original**: a 1.9.24 tinha trocado o nome do tema por engano; o tema HS continua existindo e não foi alterado.
+
 ## 1.9.24 — dezembro de 2026
 
 - **ads.txt sempre responde direto**: o endereço `/ads.txt` não é mais redirecionado para a versão com ou sem `www` nem para https; o robô do Google lê o arquivo na primeira resposta. Ajuda quando o AdSense mostra "ads.txt não encontrado".
-- **Nomes genéricos**: o importador do sistema antigo passou a se chamar "sistema antigo (PHP próprio)", sem o nome de nenhum cliente (comando `php artisan portal:importar-sistema-antigo`). Uma migração troca, sem apagar nada, o prefixo guardado nas matérias já importadas e o nome dos banners trazidos do site antigo; os links antigos continuam levando à matéria certa. O tema "HS" agora aparece como "Horizonte Azul" (a escolha já salva é mantida).
+- **Nomes genéricos**: o importador do sistema antigo passou a se chamar "sistema antigo (PHP próprio)", sem o nome de nenhum cliente (comando `php artisan portal:importar-sistema-antigo`). Uma migração troca, sem apagar nada, o prefixo guardado nas matérias já importadas e o nome dos banners trazidos do site antigo; os links antigos continuam levando à matéria certa.
 - Documentação e testes sem nomes, domínios ou IDs de clientes.
 
 ## 1.9.23 — dezembro de 2026
