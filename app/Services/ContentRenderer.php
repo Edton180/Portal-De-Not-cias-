@@ -146,7 +146,7 @@ final class ContentRenderer
 
         foreach ($replacements as $marker => $content) {
             if ($content === '__AD__') {
-                $content = $post->hide_ads ? '' : $this->ads->render('article_inside', ['category_id' => $post->category_id, 'post_id' => $post->id]);
+                $content = $post->hide_ads ? '' : $this->ads->render('article_inside', ['category_id' => $post->category_id, 'post_id' => $post->id, 'repeat' => true]);
             }
             $out = str_replace($marker, $content, $out);
         }

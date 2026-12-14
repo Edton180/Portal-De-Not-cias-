@@ -221,6 +221,37 @@
             <p class="help">Com a barra de cookies ligada (aba Privacidade), esses códigos só rodam depois que o leitor aceita.</p>
             @break
         @case('anuncios')
+            @php($cobertura = app(\App\Services\AdService::class)->coberturaDasMaterias())
+            @php($clienteAds = trim((string) setting('ads.adsense_client')))
+            <div class="card" id="aj-google-codigo" style="margin:0 0 12px;padding:14px">
+                <strong>1. Licença e verificação do Google AdSense</strong>
+                <p class="help" style="margin:6px 0 8px">No AdSense, em <b>Sites › seu site › Verificar propriedade</b>, o Google mostra um código (um <code>&lt;script ...&gt;</code> ou uma <code>&lt;meta ...&gt;</code>). <b>Cole esse código inteiro aqui embaixo e clique em Salvar.</b> O sistema tira o seu ID (<code>ca-pub-...</code>), coloca o código no topo de todas as páginas e deixa a metatag pronta. Depois volte ao AdSense e clique em <b>Verificar</b>.</p>
+                <div class="field"><label>Colar o código do Google</label><textarea name="ads[google_codigo]" rows="3" maxlength="3000" placeholder='&lt;script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-..." crossorigin="anonymous"&gt;&lt;/script&gt;'></textarea>@error('ads.google_codigo')<small style="color:#b3261e">{{ $message }}</small>@enderror<small>Vale o código do método "Snippet de código do AdSense", o da "Metatag" ou até só o ID. Não precisa mexer em arquivos do site.</small></div>
+                <ul class="help" style="margin:8px 0 0 18px">
+                    <li>ID salvo: @if ($clienteAds !== '')<b>{{ $clienteAds }}</b>@else <b>ainda não informado</b>@endif.</li>
+                    <li>Se o Google pedir o <b>ads.txt</b>: o endereço já existe em <a href="{{ url('/ads.txt') }}" target="_blank" rel="noopener">{{ url('/ads.txt') }}</a> e é preenchido sozinho com o seu ID. Não precisa criar arquivo.</li>
+                    <li>Passo a passo completo: no <a href="{{ route('admin.manual.index') }}#google-adsense">Manual › Licença e verificação do Google AdSense</a>.</li>
+                </ul>
+            </div>
+            <div class="card" id="aj-anuncios-materias" style="margin:0 0 12px;padding:14px">
+                <strong>2. Anúncios nas matérias</strong>
+                <p class="help" style="margin:6px 0 8px">Portal de notícias vive das matérias: cada notícia deve ter anúncio. O Google pode escolher os lugares sozinho (anúncios automáticos) e você ainda pode fixar blocos no meio do texto.</p>
+                <ul class="help" style="margin:0 0 8px 18px">
+                    <li>Anúncios automáticos do Google nas notícias: @if ($cobertura['auto'])<b style="color:#1a7f37">ligados</b> (o Google escolhe onde: no meio do texto, nas laterais e em faixas)@else<b style="color:#b3261e">desligados</b>@endif.</li>
+                    <li>Blocos dentro do texto: {{ $cobertura['dentro'] }}.</li>
+                    @foreach ($cobertura['posicoes'] as $p)
+                        <li>{{ $p['rotulo'] }}: <b>{{ $p['qtd'] > 0 ? $p['qtd'].' no ar' : 'nenhum' }}</b></li>
+                    @endforeach
+                    @if ($cobertura['desligadas'] > 0)<li><b>{{ $cobertura['desligadas'] }}</b> matéria(s) estão com os anúncios desligados na própria matéria (opção "Sem anúncios" no editor).</li>@endif
+                </ul>
+                @if ($cobertura['sem_anuncio'])
+                    <p class="help" style="color:#b3261e"><b>Atenção:</b> hoje as matérias estão sem nenhum anúncio. Clique no botão abaixo para ligar os anúncios do Google em todas elas.</p>
+                @elseif ($cobertura['auto'] && $cobertura['manuais'] === 0)
+                    <p class="help">Só os anúncios automáticos aparecem nas matérias. Se quiser blocos fixos no meio do texto, crie um anúncio do Google na posição "Notícia: dentro do texto".</p>
+                @endif
+                <button class="btn" type="submit" name="ligar_materias" value="1">Ligar anúncios do Google em todas as matérias</button>
+                <small class="help" style="display:block;margin-top:4px">Liga os anúncios automáticos em todas as páginas, coloca o código no topo e, se ainda estiver em "só uma vez", repete o bloco dentro do texto a cada 4 parágrafos. Precisa do ID do AdSense (caixa acima). Quem escolhe os pontos exatos é o Google; para ajustar, use o AdSense em Anúncios › Por site › Editar.</small>
+            </div>
             <label class="check"><input type="checkbox" name="ads[enabled]" value="1" @checked($chk('ads.enabled'))> Mostrar anúncios no site <small>Desligado, nenhum anúncio aparece (nem AdSense).</small></label>
             <div class="row" style="margin-top:10px">
                 <div class="field"><label>ID de editor do Google AdSense</label><input type="text" name="ads[adsense_client]" value="{{ $v('ads.adsense_client') }}" placeholder="ca-pub-1234567890123456"><small>Em AdSense › Conta › Informações da conta.</small></div>

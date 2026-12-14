@@ -25,6 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /** Configurações do portal, em abas. Tudo fica na tabela settings (sem mexer em arquivos). */
 class SettingController extends Controller
@@ -132,7 +133,14 @@ class SettingController extends Controller
         Settings::set($this->flatten($values));
         ActivityLog::record('settings', 'Alterou as configurações: '.self::TABS[$tab]);
 
-        return back()->with('success', 'Configurações salvas.');
+        $aviso = 'Configurações salvas.';
+        if ($tab === 'anuncios' && $request->boolean('ligar_materias')) {
+            $aviso = 'Pronto: os anúncios automáticos do Google estão ligados em todas as páginas, inclusive em todas as matérias, e o código do AdSense está no topo do site. Veja o quadro "Anúncios nas matérias" abaixo.';
+        } elseif ($tab === 'anuncios' && trim((string) data_get($request->input('ads'), 'google_codigo', '')) !== '') {
+            $aviso = 'Código do Google lido: o ID de editor foi salvo e o código do AdSense já está no topo de todas as páginas. Agora volte ao AdSense e clique em Verificar.';
+        }
+
+        return back()->with('success', $aviso);
     }
 
     /** Rádio online, TV ao vivo, clima, podcast e botão flutuante: nada aparece até o link ser digitado. */
@@ -383,7 +391,19 @@ class SettingController extends Controller
     /** @return array<string, mixed> */
     private function adsValues(Request $request): array
     {
+        // "Colar o código do Google": o que o AdSense mostra (script, metatag ou só o ID) vira o ID de editor e liga o código no topo
+        $colado = trim((string) data_get($request->input('ads'), 'google_codigo', ''));
+        if ($colado !== '') {
+            if (! preg_match('/(?:ca-)?pub-(\d{10,20})/i', $colado, $m)) {
+                throw ValidationException::withMessages(['ads.google_codigo' => 'Não encontrei o ID do AdSense (ca-pub-...) no que você colou. Cole o código inteiro que o AdSense mostra, do começo ao fim.']);
+            }
+            $request->merge(['ads' => array_merge((array) $request->input('ads'), ['adsense_client' => 'ca-pub-'.$m[1], 'adsense_head' => '1'])]);
+        }
+        $ligar = $request->boolean('ligar_materias');
         $id = trim((string) data_get($request->input('ads'), 'adsense_client', ''));
+        if ($ligar && $id === '') {
+            throw ValidationException::withMessages(['ads.adsense_client' => 'Para ligar os anúncios do Google nas matérias, informe antes o ID do AdSense (ou cole o código do Google na caixa acima).']);
+        }
         if ($id !== '') {
             $id = strtolower((string) preg_replace('/\s+/', '', $id));
             $id = preg_match('/^pub-\d+$/', $id) ? 'ca-'.$id : (preg_match('/^\d{10,20}$/', $id) ? 'ca-pub-'.$id : $id);
@@ -398,7 +418,7 @@ class SettingController extends Controller
             'ads.popup_hours' => ['required', 'integer', 'min:1', 'max:720'],
         ], ['ads.adsense_client.regex' => 'O ID de editor do AdSense tem o formato ca-pub-1234567890123456.', 'ads.inside_list.regex' => 'Escreva só os números dos parágrafos, separados por vírgula. Ex.: 2, 5, 9']);
 
-        return $data + [
+        $out = $data + [
             'ads.enabled' => $request->boolean('ads.enabled'),
             'ads.adsense_auto' => $request->boolean('ads.adsense_auto'),
             'ads.adsense_head' => $request->boolean('ads.adsense_head'),
@@ -410,6 +430,19 @@ class SettingController extends Controller
             'ads.hide_for_logged' => $request->boolean('ads.hide_for_logged'),
             'ads.padrao_adsense' => $request->boolean('ads.padrao_adsense'),
         ];
+
+        // Botão "Ligar anúncios do Google em todas as matérias"
+        if ($ligar) {
+            $out['ads.enabled'] = true;
+            $out['ads.adsense_auto'] = true;
+            $out['ads.adsense_head'] = true;
+            $out['ads.auto_off_post'] = false;
+            if ((int) data_get($out, 'ads.inside_repeat', 0) === 0 && trim((string) data_get($out, 'ads.inside_list', '')) === '') {
+                $out['ads']['inside_repeat'] = 4;
+            }
+        }
+
+        return $out;
     }
 
     /** @return array<string, mixed> */

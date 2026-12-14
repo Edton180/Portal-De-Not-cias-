@@ -51,6 +51,7 @@
     <li><a href="#aovivo">Rádio, TV ao vivo, clima, podcast e botões</a></li>
     <li><a href="#radio-musicas">Rádio própria: músicas e listas (AutoDJ)</a></li>
     <li><a href="#anuncios">Anúncios</a></li>
+    <li><a href="#google-adsense">Licença e verificação do Google AdSense</a></li>
     <li><a href="#posicoes">Posições e carrossel</a></li>
     <li><a href="#relatorio">Relatório de anúncios</a></li>
     <li><a href="#anunciantes">Anunciantes</a></li>
@@ -487,6 +488,45 @@
     <li><b>Limite de impressões</b> e <b>Limite de cliques</b>: quando atingir, o anúncio para. "Sem limite" é o padrão.</li>
 </ul>
 
+<h2 id="google-adsense">Licença e verificação do Google AdSense</h2>
+<p class="tela">Tela: Configurações › Anúncios (os dois quadros do topo).</p>
+<p>Antes de mostrar anúncios, o Google precisa ter certeza de que o site é seu. Isso é a "verificação" (o que você chamou de licença). O Google mostra um código e você só precisa <b>colar esse código no painel</b>. Não precisa mexer em arquivo nenhum.</p>
+<h3>Passo a passo (o jeito mais fácil)</h3>
+<ol>
+    <li>Entre no <b>AdSense</b> (adsense.google.com) › <b>Sites</b> › clique no seu site › <b>Verificar propriedade</b> (ou "Precisa de revisão").</li>
+    <li>O Google oferece 3 métodos. Escolha <b>"Snippet de código do AdSense"</b> e copie o código que ele mostra (começa com <code>&lt;script async src="https://pagead2.googlesyndication.com...</code>).</li>
+    <li>Aqui no painel: <b>Configurações › Anúncios</b>. No quadro <b>"1. Licença e verificação do Google AdSense"</b>, cole o código na caixa <b>"Colar o código do Google"</b>.</li>
+    <li>Clique em <b>Salvar</b> (no fim da página). O sistema lê o seu ID (<code>ca-pub-...</code>), salva e já coloca o código no topo de todas as páginas do site.</li>
+    <li>Volte ao AdSense e clique em <b>Verificar</b>. Pode levar alguns minutos, às vezes até algumas horas ou um dia.</li>
+</ol>
+<h3>Os 3 métodos do Google e o que fazer em cada um</h3>
+<table class="t">
+<tr><td><b>Snippet de código do AdSense</b></td><td>Cole o código na caixa "Colar o código do Google" (passo a passo acima). É o mais fácil e também libera os anúncios automáticos.</td></tr>
+<tr><td><b>Metatag</b></td><td>Cole a linha <code>&lt;meta name="google-adsense-account" content="ca-pub-..."&gt;</code> na mesma caixa. O sistema já deixa essa metatag em todas as páginas assim que o ID está salvo.</td></tr>
+<tr><td><b>ads.txt</b></td><td>Não precisa criar arquivo. O endereço <code>seusite.com.br/ads.txt</code> já existe e se preenche sozinho com o seu ID. Basta ter salvo o ID. Se o Google disser "não encontrado", abra esse endereço no navegador: deve aparecer uma linha começando com <code>google.com, pub-...</code>.</td></tr>
+</table>
+<h3>Como conferir se deu certo</h3>
+<ul>
+    <li>Em Configurações › Anúncios, o quadro <b>"Conferência do AdSense"</b> mostra se o ID está salvo, se o código está no topo e o endereço do ads.txt.</li>
+    <li>Abra o site, clique com o botão direito › <b>Exibir código-fonte da página</b> e procure por <code>adsbygoogle</code> e <code>google-adsense-account</code>: os dois devem aparecer no começo da página.</li>
+    <li>Se o site pede aceite de cookies (aba Privacidade, "Só carregar redes de anúncio depois que o leitor aceitar"), o código só roda depois que o visitante aceitar. Mesmo assim a metatag aparece sempre.</li>
+</ul>
+<h3>E se aparecer "Precisa de revisão"?</h3>
+<ul>
+    <li>Quer dizer que o Google ainda não confirmou o site ou ainda está avaliando. Confira que o ID está salvo, que o código está no topo e clique em <b>Verificar</b> de novo mais tarde.</li>
+    <li>Se existir um arquivo <code>ads.txt</code> solto na pasta pública da hospedagem, ele passa na frente do do sistema. O painel avisa quando isso acontece; renomeie esse arquivo (só ele) pelo gerenciador de arquivos.</li>
+    <li>"Precisa de revisão" também aparece enquanto o site não tem conteúdo suficiente, política de privacidade e páginas de contato. O portal já tem essas páginas em Páginas.</li>
+</ul>
+<h3>Anúncios em todas as matérias</h3>
+<p>No quadro <b>"2. Anúncios nas matérias"</b> da mesma tela você vê o que aparece em cada notícia e pode clicar em <b>"Ligar anúncios do Google em todas as matérias"</b>. Esse botão:</p>
+<ul>
+    <li>liga os <b>anúncios automáticos do Google</b> em todas as páginas, inclusive nas notícias: quem escolhe os lugares (no meio do texto, nas laterais, em faixas) é o Google;</li>
+    <li>coloca o código do AdSense no topo;</li>
+    <li>repete o bloco que você cadastrou na posição "Notícia: dentro do texto" a cada 4 parágrafos, se ela estava em "só uma vez" (você pode mudar em "Anúncio dentro do texto" na mesma tela).</li>
+</ul>
+<p class="help">Os pontos exatos dos anúncios automáticos são decididos pelo Google e ajustados dentro do AdSense (Anúncios › Por site › Editar). Uma matéria específica pode ficar sem anúncio marcando "Sem anúncios" no editor; o quadro mostra quantas estão assim. A coluna lateral também recebe anúncios se houver algum cadastrado em "Coluna lateral".</p>
+<p class="help">Regra do Google: os anúncios não podem ocupar mais espaço que o conteúdo, e deve haver texto suficiente entre um anúncio e outro. Por isso o padrão é um bloco a cada 4 parágrafos; não diminua demais esse número.</p>
+
 <h2 id="posicoes">Posições e carrossel</h2>
 <p class="tela">Tela: Publicidade › Posições e carrossel.</p>
 <p>Define como cada posição do site exibe os anúncios: um só, alternado (rodízio), carrossel que passa sozinho, etc. Escolha o modo de cada posição e clique em <b>Salvar modos</b>. Os links <b>Anúncios</b> e <b>+</b> levam à lista ou a um novo anúncio daquela posição.</p>
@@ -666,6 +706,7 @@
     <li><b>Prévia do banner:</b> ao cadastrar um anúncio de imagem, a caixa "Pré-visualização" mostra como ele fica no computador e no celular.</li>
     <li><b>Organizar matérias antigas:</b> em Conteúdo › Organizar matérias, o sistema olha o título e o texto das matérias importadas, escolhe a editoria e liga as tags de cidade/região. Veja a prévia, desmarque o que não quiser e aplique, ou use "Organizar tudo sozinho".</li>
     <li><b>Último acesso de cada pessoa:</b> em Usuários e acessos você vê "Online agora", "há 3 horas" ou "há 12 dias" e, na ficha da pessoa, as últimas entradas com aparelho e IP. O quadro "Equipe: último acesso" da Visão geral mostra o mesmo.</li>
+    <li><b>Licença do Google (AdSense):</b> Configurações › Anúncios › cole o código que o Google mostra na caixa "Colar o código do Google" e salve. O botão "Ligar anúncios do Google em todas as matérias" liga os automáticos e repete o bloco dentro do texto. Passo a passo no capítulo "Licença e verificação do Google AdSense".</li>
     <li><b>Google AdSense completo:</b> em Configurações › Anúncios informe o ID (ca-pub-...) e ligue "Colocar o código do AdSense no topo". No AdSense, o site pode ser verificado por "Snippet de código", "Metatag" ou "ads.txt". Anúncios automáticos: cadastre um anúncio do tipo "Google AdSense: anúncios automáticos". Blocos manuais: cole o código do bloco no cadastro do anúncio.</li>
     <li><b>Verificação do site:</b> em Configurações › SEO e Google há campos para os códigos do Google Search Console, Bing, Facebook/Meta, Pinterest, Yandex e TikTok, outras etiquetas meta e arquivos de verificação (como google1a2b3c.html). Cole só o que o serviço pedir e clique em verificar no serviço.</li>
     <li><b>Não achou um ajuste?</b> Em Configurações, abra "Onde fica cada ajuste?" no alto da página: cada item leva direto ao campo.</li>
