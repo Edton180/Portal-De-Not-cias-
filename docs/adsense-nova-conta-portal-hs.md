@@ -56,6 +56,33 @@ Em **Sites › portalhs.com**, clicou em **"Pedir revisão"**. Resultado: **"Rev
 - A página inicial do AdSense mostra **"Conte sobre você"** como etapa obrigatória pendente (botão "Inserir informações"). A configuração parou nela, e ela continua pendente para o responsável pela conta.
 - Nenhum backup foi apagado e nenhum acesso foi alterado.
 
+## Observações e faltas encontradas durante a configuração
+
+Nenhuma delas tem relação com pagamentos.
+
+### 1. ads.txt "Não encontrado" no AdSense, mas correto no site
+Na lista de sites da nova conta (`pub-2649745243365082`), `portalhs.com` aparecia como **"Preparando"**, com **"Status do ads.txt: Não encontrado"** e última atualização em 14/12/2026 às 13:19 (GMT-3). Ao mesmo tempo, `https://portalhs.com/ads.txt` já respondia corretamente com `google.com, pub-2649745243365082, DIRECT, f08c47fec0942fa0`.
+
+- **Conclusão:** o arquivo está correto e acessível no site. O "Não encontrado" é o tempo de o Google reler o arquivo, não uma falta do sistema.
+- **Se persistir por mais de um dia:** conferir no servidor se o `ads.txt` responde **sem redirecionamento** e com o **ID novo**. O painel (Configurações › Anúncios › "Conferência do AdSense") também avisa se existe um `ads.txt` solto na pasta pública do site tomando o lugar do gerado pelo sistema.
+
+### 2. Troca de conta: código colado e campo de ID
+Ao trocar de conta AdSense, foi preciso trocar manualmente, em Configurações › Anúncios, **tanto o código colado quanto o campo "ID de editor do AdSense"**, e o `ads.txt` automático depende do campo de ID.
+
+- **Como o sistema se comporta na 1.9.23:** ao salvar com algo na caixa "Colar o código do Google", o sistema lê o `ca-pub-...` do código colado, grava esse ID (substituindo o do campo) e liga o código no topo. Isso foi coberto por teste automático. O sistema não guarda o código colado, só o ID, então o `ads.txt` e a metatag sempre usam o ID salvo.
+- **O que ainda falta (sugestão):** mostrar um aviso quando o ID digitado no campo for diferente do ID do código colado no mesmo envio (hoje o do código vence sem avisar), e avisar na tela quando o ID salvo for diferente do que o Google mostra. Ficou como melhoria para uma próxima versão.
+- **Na prática, ao trocar de conta:** cole o código novo, confira que o campo de ID mostra o ID novo, salve e abra `/ads.txt` para confirmar a linha com o ID novo.
+
+### 3. Anúncios automáticos: são dois lados, passos separados
+Na conta nova, os **"Anúncios automáticos" vieram DESATIVADOS no AdSense**. Foi preciso ligar em **Anúncios › portalhs.com › Editar › Aplicar ao site › Salvar**.
+
+- **Lado do Portal HS** (painel): "Ligar anúncios do Google em todas as matérias" coloca o código no topo e liga o uso dos automáticos no site.
+- **Lado do Google** (AdSense): a chave "Anúncios automáticos" do site precisa ser ligada por lá. **Ligar no painel do Portal HS não liga os automáticos do lado do Google.**
+- Os dois precisam estar ligados; sem o do AdSense, o código fica no site mas o Google não coloca anúncios.
+
+### 4. Pagamentos
+**Continua não tocado e pendente do proprietário da conta**, como já relatado acima ("Conte sobre você" segue pendente).
+
 ## Situação atual e ressalvas
 
 | Item | Situação |
