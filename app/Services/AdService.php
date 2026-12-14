@@ -65,7 +65,7 @@ final class AdService
         }
         $mobile = is_mobile_request();
         $candidates = $this->running()->filter(function (Ad $ad) use ($position, $context, $mobile): bool {
-            if ($ad->position !== $position || isset($this->shown[$ad->id])) {
+            if ($ad->position !== $position || (empty($context['repeat']) && isset($this->shown[$ad->id]))) {
                 return false;
             }
             if ($ad->device === 'mobile' && ! $mobile) {
@@ -91,6 +91,11 @@ final class AdService
 
         if ($candidates->isEmpty()) {
             return null;
+        }
+        // dentro da matéria o mesmo bloco pode repetir, mas só depois que todos os outros anúncios da posição já apareceram
+        if (! empty($context['repeat'])) {
+            $novos = $candidates->reject(fn (Ad $a) => isset($this->shown[$a->id]))->values();
+            $candidates = $novos->isNotEmpty() ? $novos : $candidates;
         }
 
         $total = (int) $candidates->sum(fn (Ad $a) => max(1, $a->weight));
@@ -150,6 +155,7 @@ final class AdService
     private function renderMany(string $position, array $context, string $mode): string
     {
         $slides = [];
+        unset($context['repeat']); // carrossel/empilhado: cada anúncio entra uma vez só
         while (($ad = $this->pick($position, $context)) !== null) {
             $this->shown[$ad->id] = true;
             $inner = $this->markup($ad);
@@ -283,11 +289,16 @@ final class AdService
     /** Os anúncios automáticos do Google estão valendo nesta página? (configuração, anúncio do tipo "auto", aparelho e página) */
     public function autoAtivo(): bool
     {
+        return $this->autoParaPagina(request()->routeIs('home') ? 'home' : (request()->routeIs('post.show') ? 'post' : 'list'));
+    }
+
+    /** @param 'home'|'post'|'list' $pagina */
+    public function autoParaPagina(string $pagina): bool
+    {
         $client = trim((string) setting('ads.adsense_client'));
         if ($client === '' || ! $this->enabled()) {
             return false;
         }
-        $pagina = request()->routeIs('home') ? 'home' : (request()->routeIs('post.show') ? 'post' : 'list');
         if ((bool) setting('ads.auto_off_'.$pagina, false)) {
             return false;
         }
@@ -299,6 +310,39 @@ final class AdService
         return $this->running()->contains(fn (Ad $a) => $a->type === 'auto'
             && ($a->device === 'all' || ($a->device === 'mobile') === $mobile)
             && (! $a->only_home || $pagina === 'home'));
+    }
+
+    /**
+     * Painel: o que aparece em cada matéria. Para cada lugar da página da notícia, quantos anúncios estão no ar,
+     * mais se os automáticos do Google valem nas notícias e quantas matérias têm os anúncios desligados.
+     *
+     * @return array{auto: bool, posicoes: list<array{chave: string, rotulo: string, qtd: int}>, manuais: int, sem_anuncio: bool, desligadas: int, dentro: string}
+     */
+    public function coberturaDasMaterias(): array
+    {
+        $chaves = ['article_top', 'article_carousel', 'article_before', 'article_inside', 'article_after', 'article_related', 'sidebar_top', 'sidebar_sticky', 'sidebar_bottom'];
+        $rodando = $this->running();
+        $posicoes = [];
+        $manuais = 0;
+        foreach ($chaves as $chave) {
+            $qtd = $rodando->where('position', $chave)->count();
+            $manuais += $qtd;
+            $posicoes[] = ['chave' => $chave, 'rotulo' => (string) data_get(config('ads.positions'), $chave.'.label', $chave), 'qtd' => $qtd];
+        }
+        $auto = $this->autoParaPagina('post');
+        try {
+            $desligadas = \App\Models\Post::query()->published()->where('hide_ads', true)->count();
+        } catch (Throwable) {
+            $desligadas = 0;
+        }
+        $lista = array_values(array_unique(array_filter(array_map('intval', preg_split('/[\s,;]+/', (string) setting('ads.inside_list', '')) ?: []), fn ($n) => $n > 0)));
+        $a = max(1, (int) setting('ads.inside_paragraph', 3));
+        $r = (int) setting('ads.inside_repeat', 0);
+        $dentro = $lista !== []
+            ? 'depois dos parágrafos '.implode(', ', $lista)
+            : ($r > 0 ? 'depois do parágrafo '.$a.' e a cada '.$r.' parágrafos' : 'só depois do parágrafo '.$a);
+
+        return ['auto' => $auto, 'posicoes' => $posicoes, 'manuais' => $manuais, 'sem_anuncio' => ! $auto && $manuais === 0, 'desligadas' => $desligadas, 'dentro' => $dentro];
     }
 
     /**

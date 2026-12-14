@@ -2,6 +2,12 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.23 — dezembro de 2026
+
+- **Onde colar o código do Google**: em Configurações › Anúncios há agora a caixa **"Colar o código do Google"**. Cole o que o AdSense mostra na verificação do site (o `<script ...>`, a `<meta ...>` ou só o ID); o sistema lê o `ca-pub-...`, salva e já liga o código no topo de todas as páginas. Quadro explicativo com o endereço do ads.txt e, no manual, o novo capítulo **"Licença e verificação do Google AdSense"** (os 3 métodos, como conferir e o que fazer em "Precisa de revisão").
+- **Anúncios em todas as matérias**: botão **"Ligar anúncios do Google em todas as matérias"** (liga os automáticos em todas as páginas, o código no topo e repete o bloco dentro do texto a cada 4 parágrafos). Novo quadro **"Anúncios nas matérias"** mostra o que aparece em cada notícia (topo, antes, dentro do texto, depois, relacionadas, coluna lateral), se os automáticos valem nas notícias, quantas matérias estão com anúncios desligados e avisa quando as matérias estão sem nenhum anúncio.
+- **Correção**: o mesmo bloco de anúncio (por exemplo um único bloco do AdSense) agora pode aparecer em vários pontos da mesma matéria. Antes ele aparecia só uma vez e as repetições "a cada X parágrafos" ficavam vazias quando só havia um anúncio cadastrado.
+
 ## 1.9.22 — dezembro de 2026
 
 - **Compatível com o Google AdSense por inteiro**:
