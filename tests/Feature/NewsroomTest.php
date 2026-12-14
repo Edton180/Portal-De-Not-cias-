@@ -205,9 +205,9 @@ class NewsroomTest extends TestCase
 
     public function test_settings_save_and_codes_only_for_superadmin(): void
     {
-        $this->actingAs($this->user(Role::Admin))->put('/painel/configuracoes/geral', ['site' => ['name' => 'Portal HS Teste']])->assertRedirect();
+        $this->actingAs($this->user(Role::Admin))->put('/painel/configuracoes/geral', ['site' => ['name' => 'Meu Portal Teste']])->assertRedirect();
         Settings::flush();
-        $this->assertSame('Portal HS Teste', setting('site.name'));
+        $this->assertSame('Meu Portal Teste', setting('site.name'));
         $this->actingAs($this->user(Role::Admin))->put('/painel/configuracoes/codigos', ['scripts' => ['head' => '<script>1</script>']])->assertForbidden();
         $this->actingAs($this->user(Role::SuperAdmin))->put('/painel/configuracoes/anuncios', ['ads' => ['adsense_client' => 'ca-pub-1234567890123456', 'inside_paragraph' => 3, 'inside_repeat' => 0, 'popup_hours' => 12, 'enabled' => 1]])->assertSessionHasNoErrors();
         Settings::flush();

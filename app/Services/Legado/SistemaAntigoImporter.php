@@ -33,14 +33,14 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Migra o sistema antigo do Portal HS (PHP próprio, tabelas noticias_table, categorias_noticias_table,
+ * Migra o sistema antigo (PHP próprio) (PHP próprio, tabelas noticias_table, categorias_noticias_table,
  * banners_links_table...) para este portal: editorias, notícias com fotos, créditos e vídeos, banners,
  * equipe e logos.
  *
  * As fotos vêm da pasta do site antigo no mesmo servidor (editor/midia/...), ou, se ela não existir mais,
  * são baixadas do endereço do site antigo. Pode ser rodado de novo: o que já foi importado é pulado.
  */
-class PortalHsImporter
+class SistemaAntigoImporter
 {
     /**
      * Onde cada grupo de banners do site antigo entra neste portal, tirado das páginas antigas
@@ -53,7 +53,7 @@ class PortalHsImporter
         'C' => 'sidebar_top',                // lateral das listas e da matéria
         'D' => 'sidebar_sticky',             // lateral da página inicial e das regiões
         'E' => 'home_between_sections',      // "Banner Intermedio", largura toda
-        'G' => 'sidebar_top',                // lateral da página inicial (HS Comunicação)
+        'G' => 'sidebar_top',                // lateral da página inicial (página secundária)
         'H' => 'footer_top',                 // "Banner 2 final", antes do rodapé
         'I' => 'list_inside',                // listas: bloco 3
         'J' => 'list_inside',                // listas: bloco 3
@@ -62,7 +62,7 @@ class PortalHsImporter
         'F' => 'home_between_sections',      // não aparece em nenhuma página: entra desligado
         'K' => 'home_between_sections',      // idem
         'L' => 'home_between_sections',      // idem
-        'HS_TOP' => 'header_top',            // página HS Comunicação (não existe aqui): entra desligado
+        'HS_TOP' => 'header_top',            // página secundária do site antigo (não existe aqui): entra desligado
         'HS_BOTTOM' => 'footer_top',         // idem
     ];
 
@@ -73,7 +73,15 @@ class PortalHsImporter
     private const BANNER_EXT = ['webp', 'gif', 'jpg', 'jpeg', 'png', 'mp4'];
 
     /** Palavras-chave que o site antigo usava como "sem chapéu". */
-    private const NO_KICKER = ['PORTAL HS', 'PORTALHS', 'HS', ''];
+    private const NO_KICKER = [''];
+
+    /** O chapéu que repete o nome do próprio site ("Meu Portal", "MEUPORTAL") não informa nada: fica sem chapéu. */
+    private function ehNomeDoSite(string $kicker): bool
+    {
+        $norm = fn (string $t): string => preg_replace('/[^a-z0-9]/', '', Str::lower(Str::ascii($t))) ?? '';
+
+        return $norm($kicker) !== '' && $norm($kicker) === $norm((string) setting('site.name'));
+    }
 
     /** @var array<string, mixed> */
     private array $report = ['categorias' => 0, 'noticias' => 0, 'puladas' => 0, 'fotos' => 0, 'fotos_faltando' => 0, 'banners' => 0, 'usuarios' => 0, 'testes' => 0, 'erros' => []];
@@ -270,7 +278,7 @@ class PortalHsImporter
             return;
         }
         $slug = Str::slug(Str::limit(trim((string) $row['slug']) ?: $title, 190, '')) ?: 'noticia-'.$id;
-        $legacy = 'portalhs:'.$id;
+        $legacy = 'antigo:'.$id;
         $existing = Post::withTrashed()->where('legacy_ref', $legacy)->first();
         if ($existing && ! ($this->options['atualizar'] ?? false)) {
             $this->report['puladas']++;
@@ -315,7 +323,7 @@ class PortalHsImporter
         }
         $body = $this->body($row, $files, $title);
         $kicker = trim((string) $row['palabra_clave']);
-        $kicker = in_array(Str::upper($kicker), self::NO_KICKER, true) ? null : Str::limit(Str::ucfirst(Str::lower($kicker)), 60, '');
+        $kicker = in_array(Str::upper($kicker), self::NO_KICKER, true) || $this->ehNomeDoSite($kicker) ? null : Str::limit(Str::ucfirst(Str::lower($kicker)), 60, '');
 
         $post = $existing ?? new Post(['slug' => $slug]);
         $post->fill([
@@ -481,7 +489,7 @@ class PortalHsImporter
             if (! preg_match('/^(.+)_(\d+)$/', $name, $m) || ! isset(self::BANNER_POSITIONS[$m[1]])) {
                 continue;
             }
-            $adName = 'Portal HS antigo – '.$name;
+            $adName = 'Site antigo – '.$name;
             if (Ad::where('name', $adName)->exists()) {
                 continue;
             }
@@ -532,8 +540,8 @@ class PortalHsImporter
         if ($icon = $this->store('img/hs-logo.png', 'Ícone', null, 'marca')) {
             $values['site.favicon'] = $icon;
             $values['site.marca_foto'] = $icon;
-            // a conta da redação ("Portal Hs") assina com o símbolo do HS
-            User::whereRaw('lower(name) = ?', ['portal hs'])->whereNull('avatar_path')->update(['avatar_path' => $icon]);
+            // a conta da redação ("Redação Exemplo") assina com o ícone do portal
+            User::whereRaw('lower(name) = ?', [Str::lower(trim((string) setting('site.name')))])->whereNull('avatar_path')->update(['avatar_path' => $icon]);
         }
         if ($values) {
             Settings::set($values);

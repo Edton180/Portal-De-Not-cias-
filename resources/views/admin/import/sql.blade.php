@@ -4,9 +4,9 @@
 @section('actions')<a class="btn btn-ghost" href="{{ route('admin.import.index') }}">← Importar matérias</a>@endsection
 @section('content')
 <div class="card" id="sql-import" data-step-url="{{ route('admin.import.sql.step', $job->id) }}" data-finished="{{ $data['finished'] ? 1 : 0 }}">
-    <h2>{{ $data['format'] === 'portalhs' ? 'Sistema antigo do Portal HS' : 'WordPress' }} — {{ number_format($data['total'], 0, ',', '.') }} matéria(s) no backup</h2>
+    <h2>{{ $data['format'] === 'sistema_antigo' ? 'Sistema antigo (PHP próprio)' : 'WordPress' }} — {{ number_format($data['total'], 0, ',', '.') }} matéria(s) no backup</h2>
     <ul class="help">
-        @if ($data['format'] === 'portalhs')
+        @if ($data['format'] === 'sistema_antigo')
             <li>Entram: editorias, notícias com os blocos de texto, fotos e créditos, vídeos, banners com os links, logos e a equipe. Cada assinatura vira um usuário.</li>
             <li>Leitores cadastrados no site antigo não são migrados. Matérias de teste desativadas ficam de fora.</li>
         @else

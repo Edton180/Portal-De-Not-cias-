@@ -18,7 +18,7 @@ use App\Services\BackupService;
 use App\Services\Importer;
 use App\Services\LimpezaFotos;
 use App\Services\Legado\PastaAntiga;
-use App\Services\Legado\PortalHsImporter;
+use App\Services\Legado\SistemaAntigoImporter;
 use App\Services\Legado\SqlDumpReader;
 use App\Services\MediaService;
 use App\Services\SourceImporter;
@@ -124,11 +124,11 @@ Artisan::command('portal:limpar-fotos-duplicadas
     return 0;
 })->purpose('Tira a segunda cópia das fotos repetidas nas matérias importadas (simulação por padrão)');
 
-// Migração do sistema antigo do Portal HS (PHP próprio): editorias, notícias com fotos, banners, equipe e logos.
-Artisan::command('portal:importar-portalhs {sql : arquivo .sql exportado do phpMyAdmin}
+// Migração do sistema antigo (PHP próprio) (PHP próprio): editorias, notícias com fotos, banners, equipe e logos.
+Artisan::command('portal:importar-sistema-antigo {sql : arquivo .sql exportado do phpMyAdmin}
     {--pasta= : pasta do site antigo no servidor, ou o .zip dele (onde ficam editor/midia e img)}
-    {--url= : endereço do site antigo, para baixar as fotos quando a pasta não existe (ex.: https://portalhs.com)}
-    {--autor= : e-mail de quem assina as matérias "Portal HS" (padrão: o super admin)}
+    {--url= : endereço do site antigo, para baixar as fotos quando a pasta não existe (ex.: https://meusite.com.br)}
+    {--autor= : e-mail de quem assina as matérias "Meu Portal" (padrão: o super admin)}
     {--limite= : importa só esta quantidade (teste)}
     {--a-partir-de= : começa da notícia com este número (continuar de onde parou)}
     {--rascunho : importa como rascunho em vez de publicada}
@@ -137,7 +137,7 @@ Artisan::command('portal:importar-portalhs {sql : arquivo .sql exportado do phpM
     sem_limite_de_tempo(0);
     aumentar_memoria('1024M');
     // só uma migração por vez (o cron da Hostinger pode chamar de novo enquanto a anterior ainda roda)
-    $lock = fopen(storage_path('app/importar-portalhs.lock'), 'c');
+    $lock = fopen(storage_path('app/importar-sistema-antigo.lock'), 'c');
     if (! $lock || ! flock($lock, LOCK_EX | LOCK_NB)) {
         $this->warn('A migração já está rodando. Acompanhe pelo log.');
 
@@ -158,7 +158,7 @@ Artisan::command('portal:importar-portalhs {sql : arquivo .sql exportado do phpM
     if ($pasta === '' && ! $this->option('url') && ! $this->option('sem-fotos')) {
         $this->warn('Sem --pasta e sem --url: as notícias entram sem fotos.');
     }
-    $importer = new PortalHsImporter(new SqlDumpReader($sql), $media, [
+    $importer = new SistemaAntigoImporter(new SqlDumpReader($sql), $media, [
         'pasta' => $pasta ?: null,
         'url' => $this->option('url') ?: null,
         'autor' => $this->option('autor') ? User::where('email', $this->option('autor'))->value('id') : null,
@@ -195,7 +195,7 @@ Artisan::command('portal:importar-portalhs {sql : arquivo .sql exportado do phpM
     }
 
     return 0;
-})->purpose('Migra o site antigo do Portal HS (banco .sql e fotos) para este portal');
+})->purpose('Migra o site antigo (PHP próprio) (banco .sql e fotos) para este portal');
 
 // ---------------------------------------------------------------- 1.1: backup, monitoramento e fontes automáticas
 

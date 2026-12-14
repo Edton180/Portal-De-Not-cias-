@@ -17,7 +17,7 @@ use Tests\TestCase;
 
 class GoogleNasMateriasTest extends TestCase
 {
-    private const CLI = 'ca-pub-6252242260017311';
+    private const CLI = 'ca-pub-1111111111111111';
 
     /** Campos que a aba Anúncios sempre envia. */
     private function aba(array $extra = []): array
@@ -115,5 +115,32 @@ class GoogleNasMateriasTest extends TestCase
     {
         $this->actingAs($this->user(Role::SuperAdmin));
         $this->get('/painel/manual')->assertOk()->assertSee('id="google-adsense"', false)->assertSee('Licença e verificação do Google AdSense')->assertSee('Colar o código do Google');
+    }
+
+    public function test_ads_txt_responde_direto_mesmo_com_redirecionamento_de_endereco_ligado(): void
+    {
+        Settings::set(['site.canonical_redirect' => true, 'site.url' => 'https://www.exemplo.com.br', 'ads.adsense_client' => self::CLI]);
+
+        $this->get('http://exemplo.com.br/ultimas-noticias')->assertStatus(301);
+        $this->get('http://exemplo.com.br/ads.txt')->assertOk()->assertSee('google.com, pub-1111111111111111, DIRECT, f08c47fec0942fa0', false);
+    }
+
+    public function test_migracao_troca_o_prefixo_antigo_das_materias_e_o_nome_dos_banners_importados(): void
+    {
+        $velha = $this->makePost();
+        $ja = $this->makePost();
+        $semRef = $this->makePost();
+        \DB::table('posts')->where('id', $velha->id)->update(['legacy_ref' => 'outro:77']);
+        \DB::table('posts')->where('id', $ja->id)->update(['legacy_ref' => 'antigo:5']);
+        Ad::create(['name' => 'Qualquer Nome antigo – HS_TOP_1', 'position' => 'header_top', 'type' => 'html', 'html' => '<i>x</i>', 'device' => 'all']);
+        Ad::create(['name' => 'Banner comum', 'position' => 'header_top', 'type' => 'html', 'html' => '<i>y</i>', 'device' => 'all']);
+
+        (require base_path('database/migrations/2026_12_14_000003_generic_legacy_names.php'))->up();
+
+        $this->assertSame('antigo:77', $velha->fresh()->legacy_ref);
+        $this->assertSame('antigo:5', $ja->fresh()->legacy_ref);
+        $this->assertNull($semRef->fresh()->legacy_ref);
+        $this->assertNotNull(Ad::where('name', 'Site antigo – HS_TOP_1')->first());
+        $this->assertNotNull(Ad::where('name', 'Banner comum')->first());
     }
 }

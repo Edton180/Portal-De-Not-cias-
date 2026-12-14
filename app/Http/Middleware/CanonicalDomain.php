@@ -23,6 +23,10 @@ class CanonicalDomain
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // ads.txt e app-ads.txt são lidos por robôs de anúncio (Google AdSense) em qualquer endereço do site: respondem direto, sem redirecionar
+        if ($request->is('ads.txt', 'app-ads.txt')) {
+            return $next($request);
+        }
         if (! in_array($request->method(), ['GET', 'HEAD'], true) || ! setting('site.canonical_redirect')) {
             return $next($request);
         }

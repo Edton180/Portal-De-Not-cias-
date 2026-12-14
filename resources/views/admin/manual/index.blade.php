@@ -162,7 +162,7 @@
 <tr><td>Atualizado em</td><td>Escolha: registrar a atualização agora, manter a data de atualização atual ou usar uma data específica. Assim o leitor vê "atualizado em" quando a matéria muda.</td></tr>
 <tr><td>Autor, Editoria, Tags, Local</td><td>Quem assina, em qual editoria aparece, palavras-chave e a cidade do fato.</td></tr>
 <tr><td>Imagem de capa</td><td>Foto principal. Use <b>Enviar imagem</b> para subir do computador ou <b>Escolher da biblioteca</b> para usar uma foto já enviada. Aceita qualquer formato de foto e qualquer tamanho.</td></tr>
-<tr><td>Onde aparece o crédito</td><td>A etiqueta (tarja) fica <b>em cima da foto</b>. Escolha a posição: embaixo, em cima ou no meio, à esquerda, no centro ou à direita, ou a faixa na largura toda (como o "reprodução" do Portal HS). "Padrão do site" usa a posição de Configurações › Logo e ícone.</td></tr>
+<tr><td>Onde aparece o crédito</td><td>A etiqueta (tarja) fica <b>em cima da foto</b>. Escolha a posição: embaixo, em cima ou no meio, à esquerda, no centro ou à direita, ou a faixa na largura toda (como o "reprodução" do Meu Portal). "Padrão do site" usa a posição de Configurações › Logo e ícone.</td></tr>
 <tr><td>Fonte e tamanho do texto desta matéria</td><td>Logo acima do texto: escolha a fonte e o tamanho só desta matéria. "Padrão do site" usa o definido em Configurações › Conteúdo. O editor já mostra o resultado enquanto você escreve. Ao colar texto de outro lugar, a fonte, o tamanho e as cores do original são removidos e ficam só parágrafos, títulos, negrito, itálico, links e listas.</td></tr>
 <tr><td>Retirar ou excluir uma foto do texto</td><td>Clique na foto dentro do texto: a janela <b>Crédito da foto</b> tem os botões <b>Retirar da matéria</b> (tira a foto só deste texto; ela continua na biblioteca) e <b>Excluir do sistema</b> (apaga o arquivo da biblioteca, some de todas as matérias que usam e pede confirmação).</td></tr>
 <tr><td>Crédito na foto do texto</td><td>Ao inserir uma foto no texto, abre a janela <b>Crédito da foto</b>: escreva o texto (ex.: "Reprodução" ou "Foto: Globo") ou escolha um crédito pronto, e a posição. Para <b>editar ou tirar depois</b>, clique na foto dentro do texto. No editor, cada foto mostra o crédito atual num selo.</td></tr>
@@ -274,7 +274,7 @@
 </ul>
 <p class="help"><b>O que significa "puladas"?</b> Matérias que já estavam no portal (mesmo endereço ou mesmo nome de arquivo) ou que não têm título. Nada é apagado.</p>
 <h3>Backup do banco de dados (.sql)</h3>
-<p>Para trazer <b>todas</b> as matérias de um site antigo a partir do backup do banco (o arquivo que o phpMyAdmin exporta). Reconhece <b>WordPress</b> e o <b>sistema antigo do Portal HS</b>.</p>
+<p>Para trazer <b>todas</b> as matérias de um site antigo a partir do backup do banco (o arquivo que o phpMyAdmin exporta). Reconhece <b>WordPress</b> e o <b>sistema antigo (PHP próprio)</b>.</p>
 <ol class="help">
     <li>Envie o <code>.sql</code> (de preferência compactado em .zip ou .gz). Arquivo grande: envie pelo Gerenciador de Arquivos da hospedagem e cole o <b>caminho do arquivo no servidor</b> (só super administrador).</li>
     <li>Informe a <b>pasta do site antigo</b> no servidor ou o <b>endereço do site antigo</b>, para trazer as fotos.</li>
@@ -284,7 +284,7 @@
 </ol>
 <p class="help">Cada assinatura do site antigo vira um usuário (Repórter, se não existir). Links antigos <code>.php</code> passam a levar para as páginas novas.</p>
 <p class="help"><b>Arquivo grande?</b> Se a importação demorar ou o servidor recusar o arquivo, use o terminal: <code>php artisan portal:import arquivo.xml</code>. A linha de comando não tem o limite de tempo do navegador.</p>
-<p class="help"><b>Vindo do sistema antigo do Portal HS?</b> Use o comando <code>php artisan portal:importar-portalhs</code> no servidor. O passo a passo está em <code>docs/migracao.md</code>.</p>
+<p class="help"><b>Vindo do sistema antigo (PHP próprio)?</b> Use o comando <code>php artisan portal:importar-sistema-antigo</code> no servidor. O passo a passo está em <code>docs/migracao.md</code>.</p>
 <p class="help"><b>Depois de importar:</b> confira algumas matérias, monte o menu e a página inicial, e envie o novo mapa do site ao Google Search Console.</p>
 
 <h2 id="fontes">Fontes automáticas</h2>
@@ -399,7 +399,7 @@
 
 <h2 id="temas">Temas e cores</h2>
 <p class="tela">Tela: Organização do site › Temas e cores. Quem vê: quem gerencia temas.</p>
-<p>Escolhe o visual do site. O tema <b>HS</b> é o Horizonte com a faixa do nome do portal em azul e o anúncio do topo logo abaixo do menu. Há temas prontos (ex.: Aurora, Gazeta, Horizonte, HS, Noturno, Amazônia, Arena, Essencial, Tribuna, Carajás). Só um tema fica ativo por vez.</p>
+<p>Escolhe o visual do site. O tema <b>Horizonte Azul</b> é o Horizonte com a faixa do nome do portal em azul e o anúncio do topo logo abaixo do menu. Há temas prontos (ex.: Aurora, Gazeta, Horizonte, HS, Noturno, Amazônia, Arena, Essencial, Tribuna, Carajás). Só um tema fica ativo por vez.</p>
 <table class="t">
 <tr><td>Ver o site ↗</td><td>Abre o site para conferir.</td></tr>
 <tr><td>Ativar</td><td>Usa este tema no site.</td></tr>

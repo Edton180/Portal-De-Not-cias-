@@ -17,7 +17,7 @@ use Tests\TestCase;
 
 class GoogleAdsCompletoTest extends TestCase
 {
-    private const CLI = 'ca-pub-6252242260017311';
+    private const CLI = 'ca-pub-1111111111111111';
 
     private function topo(string $url = '/ultimas-noticias'): string
     {
