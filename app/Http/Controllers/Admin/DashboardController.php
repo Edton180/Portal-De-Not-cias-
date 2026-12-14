@@ -48,6 +48,9 @@ class DashboardController extends Controller
                 'ad_impressions' => (int) ($adsToday->i ?? 0),
                 'ad_clicks' => (int) ($adsToday->c ?? 0),
             ],
+            'equipe' => $user->hasPermission('users.manage')
+                ? \App\Models\User::query()->where('is_active', true)->get()->sortByDesc(fn ($u) => $u->ultimoAcesso()?->timestamp ?? 0)->values()
+                : collect(),
             'days' => $days,
             'topPosts' => $topPosts,
             'topViews' => $topToday,

@@ -123,8 +123,8 @@ class LoginController extends Controller
     {
         Auth::login($user, $lembrar);
         $request->session()->regenerate();
-        $user->forceFill(['last_login_at' => now()])->save();
-        ActivityLog::record('login', 'Entrou no painel');
+        $user->forceFill(['last_login_at' => now(), 'last_seen_at' => now()])->save();
+        ActivityLog::record('login', 'Entrou no painel ('.\App\Support\Dispositivo::resumo((string) $request->userAgent()).')');
         $this->loginAlert($request);
 
         return redirect()->intended(route('admin.dashboard'));

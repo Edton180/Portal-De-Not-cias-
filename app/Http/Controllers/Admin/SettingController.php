@@ -368,6 +368,12 @@ class SettingController extends Controller
     /** @return array<string, mixed> */
     private function adsValues(Request $request): array
     {
+        $id = trim((string) data_get($request->input('ads'), 'adsense_client', ''));
+        if ($id !== '') {
+            $id = strtolower((string) preg_replace('/\s+/', '', $id));
+            $id = preg_match('/^pub-\d+$/', $id) ? 'ca-'.$id : (preg_match('/^\d{10,20}$/', $id) ? 'ca-pub-'.$id : $id);
+            $request->merge(['ads' => array_merge((array) $request->input('ads'), ['adsense_client' => $id])]);
+        }
         $data = $request->validate([
             'ads.adsense_client' => ['nullable', 'regex:/^ca-pub-\d{10,20}$/'],
             'ads.txt' => ['nullable', 'string', 'max:20000'],
