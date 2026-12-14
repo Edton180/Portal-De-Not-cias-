@@ -2,11 +2,11 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
-## 1.9.24 — dezembro de 2026
+## 1.9.25 — dezembro de 2026
 
 - **ads.txt sempre responde direto**: o endereço `/ads.txt` não é mais redirecionado para a versão com ou sem `www` nem para https; o robô do Google lê o arquivo na primeira resposta. Ajuda quando o AdSense mostra "ads.txt não encontrado".
-- **Nomes genéricos**: o importador do sistema antigo passou a se chamar "sistema antigo (PHP próprio)", sem o nome de nenhum cliente (comando `php artisan portal:importar-sistema-antigo`). Uma migração troca, sem apagar nada, o prefixo guardado nas matérias já importadas e o nome dos banners trazidos do site antigo; os links antigos continuam levando à matéria certa. O tema "HS" agora aparece como "Horizonte Azul" (a escolha já salva é mantida).
-- Documentação e testes sem nomes, domínios ou IDs de clientes.
+- **1.9.24 desfeita nas partes que não deviam mudar**: o importador do sistema antigo, o tema HS e os textos do manual voltam exatamente como estavam. Se a 1.9.24 chegou a ser instalada, uma migração devolve o prefixo das matérias importadas e o nome dos banners trazidos do site antigo, sem apagar nada; os links antigos continuam levando à matéria certa.
+- Documentação e testes sem IDs do AdSense nem usuário de hospedagem reais.
 
 ## 1.9.23 — dezembro de 2026
 
@@ -140,7 +140,7 @@
 - Mapas do site (`sitemap*.xml`) agora também têm cache curto e limite por IP; a busca e o clique em banner têm limite por IP (30 por minuto), contra raspagem e robôs que inflam contagens.
 - O cookie de sessão passa a ser sempre "somente https" quando o site é aberto por https, mesmo que o endereço do `.env` esteja com http.
 - **RSS liga/desliga pelo painel:** em Configurações › SEO e Google há a caixa "Feed RSS ligado" (vem ligada, então nada muda para quem já usa). Desligado, o `/feed` e o `/feed/editoria` passam a responder "não encontrado" e os links "RSS" e a tag para leitores de feed somem do site.
-- **Rodapé editável:** o texto "© 2026 Meu Portal. Todos os direitos reservados." agora pode ser trocado em Configurações › Geral (campo "Texto de direitos reservados"). Vazio, continua o texto padrão; `{ano}` vira o ano atual sozinho. O que já existe não muda.
+- **Rodapé editável:** o texto "© 2026 Portal HS. Todos os direitos reservados." agora pode ser trocado em Configurações › Geral (campo "Texto de direitos reservados"). Vazio, continua o texto padrão; `{ano}` vira o ano atual sozinho. O que já existe não muda.
 - **Tradução do navegador:** o idioma do site sai do idioma configurado (`lang` na página, `og:locale` e cabeçalho `Content-Language`), para o Chrome, Edge e Safari oferecerem a tradução automática para qualquer língua; nada no site bloqueia o tradutor.
 - **Ícone do site não aparecia (globo cinza na aba):** sem um ícone enviado, o site entregava um ícone em SVG, que o Chrome do celular e do tablet não mostra. Agora o ícone padrão é um PNG, e o manifesto do app sempre leva um ícone. No painel, o envio do ícone aceita até 4 MB (antes 1 MB, e o erro não explicava) e as mensagens dizem o que fazer. O ícone que você enviar continua tendo prioridade, e a importação do site antigo também traz o ícone dele.
 - **"VEJA TAMBÉM" mostrava um texto estranho (`{"id":...}`) no lugar do título dos cartões** nas matérias que têm assuntos (tags): corrigido, e o cartão agora só aceita um título HTML válido.
@@ -276,29 +276,29 @@
   importação, conferência, a troca em 15 a 30 minutos e a volta. No GitHub (`docs/`) e no manual do painel.
 - Atualizações: com a cota da API do GitHub esgotada ("Limite de consultas atingido"), o painel continua
   achando a versão nova e baixando o código por endereços que não contam nela.
-- Importador do sistema antigo: as fotos dentro do texto ficam sem o domínio de quem importou (`/uploads/...`), então
+- Importador do Portal HS: as fotos dentro do texto ficam sem o domínio de quem importou (`/uploads/...`), então
   a importação pode rodar no computador ou num endereço de teste e continuar certa no domínio final.
 
 ## 1.5.1 — dezembro de 2026
 
-**Créditos editáveis, banners reais do Meu Portal e importação pelo .zip**
+**Créditos editáveis, banners reais do Portal HS e importação pelo .zip**
 - Clicar numa foto do texto, no editor, abre a caixa do crédito: criar, editar, mudar a posição ou tirar.
 - Configurações › Etiqueta: lista de **créditos prontos**, oferecida na capa e nas fotos do texto.
 - Cabeçalho: nova opção **Onde fica o nome** (na frente do logo, ao lado, ou embaixo do logo).
 - Importar matérias: o campo dos arquivos do site antigo aceita o **.zip** baixado da hospedagem (sem extrair) e
   acha sozinho `editor/midia` ou `wp-content`, mesmo dentro de `public_html/`.
-- Importador do sistema antigo: banners com o nome exato do site antigo (maiúsculas/minúsculas), em webp, gif, jpg, png
+- Importador do Portal HS: banners com o nome exato do site antigo (maiúsculas/minúsculas), em webp, gif, jpg, png
   ou mp4 (vídeo), nas posições das páginas antigas, e banners de dentro das matérias com o link do anunciante.
 - Corrige o teste do atualizador que dependia da internet; exemplos do painel sem nomes de cidade ou cliente.
 
 ## 1.5.0 — dezembro de 2026
 
-**Primeiro cliente: migração do Meu Portal, segurança e hospedagem compartilhada**
+**Primeiro cliente: migração do Portal HS, segurança e hospedagem compartilhada**
 - Crédito da foto de capa embaixo ou sobre a foto; etiqueta de crédito (cores configuráveis) em cima das fotos da capa e do texto.
 - Marca d'água do logo sobre a foto, cabeçalho com logo, nome do site ou os dois, e logo corrido ao lado.
-- `php artisan portal:importar-sistema-antigo`: migra o sistema antigo (PHP próprio) (notícias com blocos, fotos, legendas,
+- `php artisan portal:importar-portalhs`: migra o sistema antigo do Portal HS (notícias com blocos, fotos, legendas,
   vídeos, banners, equipe e logos). Links antigos `.php` redirecionam para as páginas novas.
-- Importar matérias › **Backup do banco de dados (.sql)**: WordPress (qualquer prefixo) e Meu Portal, em etapas com
+- Importar matérias › **Backup do banco de dados (.sql)**: WordPress (qualquer prefixo) e Portal HS, em etapas com
   barra de progresso; .sql, .zip ou .gz, ou caminho do arquivo no servidor. Autores viram usuários.
 - Acessos: o super admin escolhe o que cada perfil pode fazer e, se quiser, os acessos de cada pessoa. Repórter
   publica e edita as próprias matérias. Foto do usuário no cadastro e na assinatura da matéria.

@@ -45,7 +45,7 @@
     @csrf
     <h2>Backup do banco de dados (.sql)</h2>
     <p class="help">Para trazer <b>todas</b> as matérias de um site antigo a partir do backup do banco (o arquivo que o phpMyAdmin exporta).
-        Hoje são reconhecidos: <b>WordPress</b> (qualquer prefixo de tabela) e o <b>sistema antigo (PHP próprio)</b>. A importação acontece em etapas, com barra de progresso, sem estourar o tempo da hospedagem.</p>
+        Hoje são reconhecidos: <b>WordPress</b> (qualquer prefixo de tabela) e o <b>sistema antigo do Portal HS</b>. A importação acontece em etapas, com barra de progresso, sem estourar o tempo da hospedagem.</p>
     @error('sql_file')<div class="alert error">{{ $message }}</div>@enderror
     @if (auth()->user()->hasPermission('system.manage'))
         <div class="card" style="background:var(--bg,#f6f7f9);margin:10px 0" id="importar-tudo">
@@ -71,7 +71,7 @@
                 <div class="row">
                     <div class="field"><label>Caminho do banco no servidor</label><input type="text" name="sql_path" value="{{ old('sql_path') }}" placeholder="/home/usuario/domains/site.com.br/importacao/banco-antigo.sql">@error('sql_path')<small class="error">{{ $message }}</small>@enderror</div>
                     <div class="field"><label>Pasta ou .zip do site antigo no servidor</label><input type="text" name="old_folder" value="{{ old('old_folder') }}" placeholder="/home/usuario/domains/site.com.br/public_html">
-                        <small>O sistema acha sozinho onde estão as fotos (sistema antigo: <code>editor/midia</code>; WordPress: <code>wp-content</code>).</small>@error('old_folder')<small class="error">{{ $message }}</small>@enderror</div>
+                        <small>O sistema acha sozinho onde estão as fotos (Portal HS: <code>editor/midia</code>; WordPress: <code>wp-content</code>).</small>@error('old_folder')<small class="error">{{ $message }}</small>@enderror</div>
                 </div>
             </details>
         </div>
@@ -91,7 +91,7 @@
     <button class="btn btn-ghost" type="submit">Enviar e conferir (sem começar)</button>
     @if ($jobs->isNotEmpty())
         <h3 style="margin-top:16px">Importações de backup</h3>
-        <ul class="help">@foreach ($jobs as $j)@php($d = $j->data())<li><a href="{{ route('admin.import.sql.show', $j->id) }}">{{ $d['original'] }}</a> — {{ $d['format'] === 'sistema_antigo' ? 'Meu Portal' : 'WordPress' }}, {{ $d['processed'] }} de {{ $d['total'] }} {{ $d['finished'] ? '(concluída)' : '(em andamento: clique para continuar)' }}</li>@endforeach</ul>
+        <ul class="help">@foreach ($jobs as $j)@php($d = $j->data())<li><a href="{{ route('admin.import.sql.show', $j->id) }}">{{ $d['original'] }}</a> — {{ $d['format'] === 'portalhs' ? 'Portal HS' : 'WordPress' }}, {{ $d['processed'] }} de {{ $d['total'] }} {{ $d['finished'] ? '(concluída)' : '(em andamento: clique para continuar)' }}</li>@endforeach</ul>
     @endif
 </form>
 @endsection

@@ -114,9 +114,9 @@ class MigrationAndMailTest extends TestCase
     {
         $this->actingAs($this->user(Role::Admin))->get('/painel/configuracoes/dominio')->assertOk(); // tela abre, mas salvar é do super admin
         $this->actingAs($this->user(Role::Admin))->put('/painel/configuracoes/dominio', ['mail' => ['mailer' => 'log']])->assertForbidden();
-        $this->actingAs($this->user())->put('/painel/configuracoes/dominio', ['site' => ['url' => 'https://www.meusite.com.br'], 'mail' => ['mailer' => 'smtp', 'host' => 'smtp.gmail.com', 'port' => 587, 'encryption' => 'tls', 'username' => 'x@gmail.com', 'password' => 'senha-de-app']])->assertSessionHasNoErrors();
+        $this->actingAs($this->user())->put('/painel/configuracoes/dominio', ['site' => ['url' => 'https://www.portalhs.com'], 'mail' => ['mailer' => 'smtp', 'host' => 'smtp.gmail.com', 'port' => 587, 'encryption' => 'tls', 'username' => 'x@gmail.com', 'password' => 'senha-de-app']])->assertSessionHasNoErrors();
         Settings::flush();
-        $this->assertSame('https://www.meusite.com.br', setting('site.url'));
+        $this->assertSame('https://www.portalhs.com', setting('site.url'));
         $this->assertNotSame('senha-de-app', setting('mail.password'));
         $this->assertSame('senha-de-app', MailConfig::password());
     }

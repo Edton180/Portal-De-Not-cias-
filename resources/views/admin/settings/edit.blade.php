@@ -317,7 +317,7 @@
                 <h3 id="aj-fim-texto" style="margin:0 0 6px">Texto fixo no fim de todas as matérias (faixa colorida com o nome)</h3>
                 <p class="help">Aparece logo antes do nome de quem escreveu. Se a matéria já terminar com esse mesmo texto, ele não é repetido.</p>
                 <label class="check"><input type="checkbox" name="site[fim_ativo]" value="1" @checked(setting('site.fim_ativo'))> Mostrar o texto fixo</label>
-                <div class="field"><label>Texto</label><input type="text" name="site[fim_texto]" maxlength="300" value="{{ old('site.fim_texto', setting('site.fim_texto')) }}" placeholder="Meu Portal - Você por Dentro da Notícia!"></div>
+                <div class="field"><label>Texto</label><input type="text" name="site[fim_texto]" maxlength="300" value="{{ old('site.fim_texto', setting('site.fim_texto')) }}" placeholder="Portal HS - Você por Dentro da Notícia!"></div>
                 <div class="row">
                     <label class="check"><input type="checkbox" name="site[fim_negrito]" value="1" @checked(setting('site.fim_negrito', true))> Em negrito</label>
                     <div class="field"><label>Cor do fundo</label><input type="color" name="site[fim_fundo]" value="{{ setting('site.fim_fundo', '#0b57d0') }}"></div>

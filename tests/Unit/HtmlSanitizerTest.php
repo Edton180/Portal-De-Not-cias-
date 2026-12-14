@@ -44,10 +44,10 @@ class HtmlSanitizerTest extends TestCase
     public function test_embed_providers(): void
     {
         $this->assertSame('youtube', Embed::provider('https://youtu.be/aqz-KE-bpKQ'));
-        $this->assertSame('tiktok', Embed::provider('https://www.tiktok.com/@meuportal/video/7300000000000000000'));
+        $this->assertSame('tiktok', Embed::provider('https://www.tiktok.com/@portalhs/video/7300000000000000000'));
         $this->assertSame('instagram', Embed::provider('https://www.instagram.com/p/abc/'));
         $this->assertNull(Embed::provider('javascript:alert(1)'));
         $this->assertNull(Embed::provider('https://example.com/video'));
-        $this->assertStringContainsString('data-video-id="7300000000000000000"', Embed::render('https://www.tiktok.com/@meuportal/video/7300000000000000000'));
+        $this->assertStringContainsString('data-video-id="7300000000000000000"', Embed::render('https://www.tiktok.com/@portalhs/video/7300000000000000000'));
     }
 }

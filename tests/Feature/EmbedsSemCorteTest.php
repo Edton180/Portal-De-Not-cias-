@@ -29,10 +29,10 @@ class EmbedsSemCorteTest extends TestCase
         $reel = Embed::render('https://www.facebook.com/reel/123456789');
         $this->assertStringContainsString('embed-vertical', $reel);
         $this->assertStringContainsString('plugins/video.php', $reel);
-        $post = Embed::render('https://www.facebook.com/meuportal/posts/987654321');
+        $post = Embed::render('https://www.facebook.com/portalhs/posts/987654321');
         $this->assertStringContainsString('embed-fb-post', $post);
         $this->assertStringNotContainsString('class="embed-video"', $post);
-        $video = Embed::render('https://www.facebook.com/meuportal/videos/555');
+        $video = Embed::render('https://www.facebook.com/portalhs/videos/555');
         $this->assertStringContainsString('class="embed-video"', $video);
     }
 

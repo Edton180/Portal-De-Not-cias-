@@ -125,22 +125,24 @@ class GoogleNasMateriasTest extends TestCase
         $this->get('http://exemplo.com.br/ads.txt')->assertOk()->assertSee('google.com, pub-1111111111111111, DIRECT, f08c47fec0942fa0', false);
     }
 
-    public function test_migracao_troca_o_prefixo_antigo_das_materias_e_o_nome_dos_banners_importados(): void
+    public function test_migracao_devolve_o_prefixo_e_o_nome_dos_banners_se_a_1_9_24_ja_tinha_rodado(): void
     {
-        $velha = $this->makePost();
-        $ja = $this->makePost();
+        $voltar = $this->makePost();
+        $ok = $this->makePost();
         $semRef = $this->makePost();
-        \DB::table('posts')->where('id', $velha->id)->update(['legacy_ref' => 'outro:77']);
-        \DB::table('posts')->where('id', $ja->id)->update(['legacy_ref' => 'antigo:5']);
-        Ad::create(['name' => 'Qualquer Nome antigo – HS_TOP_1', 'position' => 'header_top', 'type' => 'html', 'html' => '<i>x</i>', 'device' => 'all']);
+        \DB::table('posts')->where('id', $voltar->id)->update(['legacy_ref' => 'antigo:77']);
+        \DB::table('posts')->where('id', $ok->id)->update(['legacy_ref' => 'portalhs:5']);
+        Ad::create(['name' => 'Site antigo – HS_TOP_1', 'position' => 'header_top', 'type' => 'html', 'html' => '<i>x</i>', 'device' => 'all']);
         Ad::create(['name' => 'Banner comum', 'position' => 'header_top', 'type' => 'html', 'html' => '<i>y</i>', 'device' => 'all']);
 
-        (require base_path('database/migrations/2026_12_14_000003_generic_legacy_names.php'))->up();
+        $migracao = require base_path('database/migrations/2026_12_14_000004_restore_legacy_names.php');
+        $migracao->up();
+        $migracao->up(); // rodar duas vezes não muda nada
 
-        $this->assertSame('antigo:77', $velha->fresh()->legacy_ref);
-        $this->assertSame('antigo:5', $ja->fresh()->legacy_ref);
+        $this->assertSame('portalhs:77', $voltar->fresh()->legacy_ref);
+        $this->assertSame('portalhs:5', $ok->fresh()->legacy_ref);
         $this->assertNull($semRef->fresh()->legacy_ref);
-        $this->assertNotNull(Ad::where('name', 'Site antigo – HS_TOP_1')->first());
+        $this->assertNotNull(Ad::where('name', 'Portal HS antigo – HS_TOP_1')->first());
         $this->assertNotNull(Ad::where('name', 'Banner comum')->first());
     }
 }

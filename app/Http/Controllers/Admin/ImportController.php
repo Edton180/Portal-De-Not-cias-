@@ -78,7 +78,7 @@ class ImportController extends Controller
 
     // ---------------------------------------------------------------- backup .sql do site antigo
 
-    /** Recebe o backup .sql (WordPress ou sistema antigo (PHP próprio)) e mostra o que vai entrar. */
+    /** Recebe o backup .sql (WordPress ou sistema antigo do Portal HS) e mostra o que vai entrar. */
     public function sqlUpload(Request $request): RedirectResponse
     {
         sem_limite_de_tempo(0);
