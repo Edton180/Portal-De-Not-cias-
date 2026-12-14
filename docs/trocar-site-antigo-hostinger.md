@@ -4,17 +4,17 @@ Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição - Todos os 
 
 [← README](../README.md) · [Migração de outro site](migracao.md) · [Instalar no cPanel / hPanel](instalacao/cpanel.md) · [Backup](backup.md)
 
-Guia completo para **substituir o site que está no ar** (por exemplo, o sistema PHP antigo do Portal HS em
-`portalhs.com`) por este portal, **sem perder nada**, com backup antes e volta rápida se algo der errado.
+Guia completo para **substituir o site que está no ar** (por exemplo, o sistema PHP antigo do Meu Portal em
+`meusite.com.br`) por este portal, **sem perder nada**, com backup antes e volta rápida se algo der errado.
 Serve para qualquer hospedagem da Hostinger (hPanel). Em outra hospedagem com cPanel, os passos são os mesmos
 com outros nomes de menu (veja o [guia do cPanel](instalacao/cpanel.md)).
 
 > **A ideia central:** o site antigo **não é apagado nem alterado** até o último minuto. O portal novo é
-> montado e testado num endereço provisório (`novo.portalhs.com`), com um **banco de dados novo**. Só quando
+> montado e testado num endereço provisório (`novo.meusite.com.br`), com um **banco de dados novo**. Só quando
 > tudo estiver conferido é que as pastas são trocadas, o que leva de 15 a 30 minutos. O banco antigo nunca é
 > tocado, então voltar atrás é sempre possível.
 
-Troque `portalhs.com` pelo domínio do seu cliente e `USUARIO` pelo seu usuário da hospedagem (o hPanel mostra
+Troque `meusite.com.br` pelo domínio do seu cliente e `USUARIO` pelo seu usuário da hospedagem (o hPanel mostra
 em **Acessar: FTP · SSH · IP**; é algo como `u` seguido de números).
 
 ## Respostas rápidas (leia primeiro)
@@ -33,7 +33,7 @@ antigo e monta tudo no padrão novo. Você escolhe **um** destes dois caminhos (
 
 | Caminho | Quando usar | O que você faz |
 |---|---|---|
-| **A. Pelo servidor** (o mais simples) | O site antigo e o portal novo estão **na mesma hospedagem** (o caso do Portal HS) | Nada para enviar: você só informa a pasta do site antigo. Os 4 GB de fotos não viajam pela internet. |
+| **A. Pelo servidor** (o mais simples) | O site antigo e o portal novo estão **na mesma hospedagem** (o caso mais comum) | Nada para enviar: você só informa a pasta do site antigo. Os 4 GB de fotos não viajam pela internet. |
 | **B. Um clique pelo painel** | O site antigo está em **outra** hospedagem, ou você tem só os arquivos no computador/Drive | Em **Conteúdo › Importar matérias**, escolha o `.sql` e o `.zip` do site e clique em **Executar importação**. Envio **por partes e retomável**, vários GB, e a importação começa sozinha. |
 
 **E o Google Drive?**
@@ -133,9 +133,9 @@ Se o phpMyAdmin demorar ou falhar com banco grande: use o método **Personalizad
 
 ### 2.1 Endereço de teste
 
-1. hPanel › **Domínios › Subdomínios** › crie `novo` (fica `novo.portalhs.com`).
+1. hPanel › **Domínios › Subdomínios** › crie `novo` (fica `novo.meusite.com.br`).
 2. Anote a **pasta** que o hPanel mostra para o subdomínio (normalmente `public_html/novo`, dentro de
-   `domains/portalhs.com/`).
+   `domains/meusite.com.br/`).
 3. Em **Segurança › SSL**, espere o cadeado do subdomínio ficar ativo.
 
 ### 2.2 PHP 8.3 e limites
@@ -171,13 +171,13 @@ Se o phpMyAdmin demorar ou falhar com banco grande: use o método **Personalizad
 
 ## Fase 3: instalar no endereço de teste
 
-1. Abra `https://novo.portalhs.com`. O instalador abre sozinho.
+1. Abra `https://novo.meusite.com.br`. O instalador abre sozinho.
 2. Preencha:
 
 | Bloco | O que colocar |
 |---|---|
 | Servidor | Só conferir: tudo com ✔. Um ✘ diz o que corrigir. |
-| Portal | Nome do portal; **endereço do site: `https://novo.portalhs.com`** (provisório); tema. **Não marque** "dados de demonstração". |
+| Portal | Nome do portal; **endereço do site: `https://novo.meusite.com.br`** (provisório); tema. **Não marque** "dados de demonstração". |
 | Banco de dados | MySQL, servidor `localhost`, porta 3306 e os dados do banco **novo** (passo 2.3). |
 | Super admin | Seu nome, e-mail e senha (mínimo 8 caracteres). |
 
@@ -192,7 +192,7 @@ fotos do texto). O Google pode achar o endereço de teste: ele é temporário e 
 ## Fase 4: importar o site antigo
 
 O importador lê o `.sql` e as fotos do site antigo e monta tudo no padrão do portal novo (veja a tabela do
-que vira o quê em [Migração de outro site](migracao.md#sistema-antigo-do-portal-hs-passo-a-passo-na-hostinger)).
+que vira o quê em [Migração de outro site](migracao.md#sistema-antigo-php-proprio-passo-a-passo-na-hostinger)).
 **Não precisa subir os 4 GB do site:** as fotos são lidas direto da pasta do site antigo, que já está na
 hospedagem.
 
@@ -200,13 +200,13 @@ hospedagem.
 
 Entre em **Conteúdo › Importar matérias › Backup do banco de dados (.sql)** e siga **um** dos caminhos.
 
-**Caminho A: arquivos já na hospedagem (recomendado para o Portal HS)**
+**Caminho A: arquivos já na hospedagem (recomendado)**
 
-1. No **Gerenciador de arquivos**, dentro de `domains/portalhs.com/`, crie a pasta `importacao` (**fora** da
+1. No **Gerenciador de arquivos**, dentro de `domains/meusite.com.br/`, crie a pasta `importacao` (**fora** da
    `public_html`) e coloque nela o `.sql` da camada B (pode enviar pelo próprio Gerenciador de arquivos).
 2. Abra **Avançado: arquivos que já estão na hospedagem** e, em **Caminho do banco no servidor**, cole:
-   `/home/USUARIO/domains/portalhs.com/importacao/banco-antigo-AAAA-MM-DD.sql`
-3. Em **Pasta ou .zip do site antigo no servidor**, cole `/home/USUARIO/domains/portalhs.com/public_html`.
+   `/home/USUARIO/domains/meusite.com.br/importacao/banco-antigo-AAAA-MM-DD.sql`
+3. Em **Pasta ou .zip do site antigo no servidor**, cole `/home/USUARIO/domains/meusite.com.br/public_html`.
    O sistema acha `editor/midia` sozinho.
 
 **Caminho B: um clique, pelo painel (qualquer hospedagem)**
@@ -219,7 +219,7 @@ Onde fica: painel do portal › menu **Conteúdo › Importar matérias**, quadr
    `.sql` dentro, você pode pular o passo 1: o sistema usa o maior `.sql` do zip.
 3. Mais abaixo, escolha a editoria padrão, o autor e se entram **publicadas** ou como **rascunho**.
 4. Clique em **Executar importação**. O painel envia os arquivos em partes (aceita vários GB), reconhece o
-   formato (Portal HS ou WordPress) e **já começa a importar as matérias**, sem outro clique.
+   formato (sistema antigo ou WordPress) e **já começa a importar as matérias**, sem outro clique.
 5. Deixe a página aberta até a barra terminar. Internet caiu ou a página fechou? Abra a tela de novo, escolha
    **os mesmos arquivos** e clique em **Executar importação**: o envio continua de onde parou.
 6. Os arquivos ficam em `storage/app/importacoes`, fora da pasta pública, e são apagados quando você clica em
@@ -227,7 +227,7 @@ Onde fica: painel do portal › menu **Conteúdo › Importar matérias**, quadr
 
 **Caminho A, depois:**
 
-1. Clique em **Enviar e conferir (sem começar)**. A tela mostra o formato (Portal HS) e **quantas matérias há no backup**:
+1. Clique em **Enviar e conferir (sem começar)**. A tela mostra o formato (sistema antigo) e **quantas matérias há no backup**:
    anote esse número.
 2. Clique em **Começar importação**. A barra mostra o andamento. Se a página fechar, abra de novo e clique em
    **Continuar importação**. Nada é duplicado.
@@ -240,14 +240,14 @@ hPanel › **Avançado › Acesso SSH** (ou o terminal do navegador). Na Hosting
 `export PATH="/opt/alt/php83/usr/bin:$PATH"` e rode de novo. O SSH não existe em todos os planos.
 
 ```bash
-cd ~/domains/portalhs.com/public_html/novo
-php artisan portal:importar-portalhs ../../importacao/banco-antigo-AAAA-MM-DD.sql --pasta=../ --limite=20
+cd ~/domains/meusite.com.br/public_html/novo
+php artisan portal:importar-sistema-antigo ../../importacao/banco-antigo-AAAA-MM-DD.sql --pasta=../ --limite=20
 ```
 
 Confira as 20 matérias no site e, estando tudo certo, rode sem o `--limite`, em segundo plano:
 
 ```bash
-nohup php artisan portal:importar-portalhs ../../importacao/banco-antigo-AAAA-MM-DD.sql --pasta=../ > ../../migracao.log 2>&1 &
+nohup php artisan portal:importar-sistema-antigo ../../importacao/banco-antigo-AAAA-MM-DD.sql --pasta=../ > ../../migracao.log 2>&1 &
 tail -f ../../migracao.log
 ```
 
@@ -279,10 +279,10 @@ Só siga para a fase 6 com **todos** os itens marcados.
 - [ ] **Capas** e página inicial corretas; menu e editorias montados (**Organização do site › Menus e abas**).
 - [ ] **Publicidade › Anúncios:** banners com imagem e link, nas posições certas. Os desligados (F, K, L, HS_TOP,
   HS_BOTTOM) eram grupos que o site antigo não mostrava.
-- [ ] **Logo, ícone e cabeçalho** (Configurações › Logo e ícone): logo do HS, nome do site ao lado ou embaixo.
+- [ ] **Logo, ícone e cabeçalho** (Configurações › Logo e ícone): logo do portal, nome do site ao lado ou embaixo.
 - [ ] **Usuários e acessos:** a equipe do site antigo está lá; entrei com uma conta de repórter e ela só
   vê o que deve.
-- [ ] **Links antigos** funcionam: `https://novo.portalhs.com/slug-da-materia` e links `.php` redirecionam.
+- [ ] **Links antigos** funcionam: `https://novo.meusite.com.br/slug-da-materia` e links `.php` redirecionam.
 - [ ] Abri no **celular**.
 - [ ] **Monitoramento** do painel sem alertas; nenhum erro novo em `storage/logs/` (Gerenciador de arquivos).
 - [ ] **Backup Completo** do portal novo feito (Administração › Backups) e baixado.
@@ -310,7 +310,7 @@ tudo bem, o da fase 1 vale, desde que o site antigo não tenha mudado).
 ### 6.3 Tirar o site antigo do caminho
 
 No **Gerenciador de arquivos** (com **arquivos ocultos visíveis**: o `.htaccess` do site antigo tem que sair
-junto), dentro de `domains/portalhs.com/`:
+junto), dentro de `domains/meusite.com.br/`:
 
 1. Crie a pasta `site-antigo`.
 2. Entre em `public_html`, selecione **tudo, exceto a pasta `novo`**, e use **Mover** para `site-antigo`.
@@ -321,10 +321,10 @@ junto), dentro de `domains/portalhs.com/`:
 
 ### 6.4 Ajustar o endereço
 
-1. Edite o arquivo `.env` (botão direito › **Editar**) e troque `APP_URL=https://novo.portalhs.com` por
-   `APP_URL=https://portalhs.com`. Salve.
-2. Abra `https://portalhs.com/painel` e entre.
-3. **Configurações › Domínio e e-mail:** em *Endereço do site*, coloque `https://portalhs.com` e salve.
+1. Edite o arquivo `.env` (botão direito › **Editar**) e troque `APP_URL=https://novo.meusite.com.br` por
+   `APP_URL=https://meusite.com.br`. Salve.
+2. Abra `https://meusite.com.br/painel` e entre.
+3. **Configurações › Domínio e e-mail:** em *Endereço do site*, coloque `https://meusite.com.br` e salve.
    Se quiser, ligue agora **Levar todo acesso para o endereço principal** (com ou sem `www`) e **Forçar https**.
 4. **Sistema › Limpar caches**.
 5. hPanel › **Painel de controle › Cache › Limpar cache**.
@@ -339,13 +339,13 @@ O campo de comando do hPanel **não aceita `>>`, `&&` nem `2>&1`**. Use o caminh
 (a tela **Administração › Sistema** mostra a linha pronta):
 
 ```
-/opt/alt/php83/usr/bin/php /home/USUARIO/domains/portalhs.com/public_html/artisan schedule:run
+/opt/alt/php83/usr/bin/php /home/USUARIO/domains/meusite.com.br/public_html/artisan schedule:run
 ```
 
 ### 6.6 Teste de cinco minutos
 
 Em outro navegador ou aba anônima: página inicial, uma matéria com foto, o login do painel, um link antigo
-(`https://portalhs.com/slug-da-materia`), o cadeado do https, `https://portalhs.com/sitemap.xml` e o celular.
+(`https://meusite.com.br/slug-da-materia`), o cadeado do https, `https://meusite.com.br/sitemap.xml` e o celular.
 Qualquer problema sério nos **primeiros 30 minutos**: vá direto para a [fase 8](#fase-8-voltar-ao-site-antigo).
 
 ---
@@ -354,9 +354,9 @@ Qualquer problema sério nos **primeiros 30 minutos**: vá direto para a [fase 8
 
 1. **Administração › Backups:** ligue o **backup automático diário** e baixe uma cópia fora do servidor toda
    semana.
-2. **Google Search Console:** envie `https://portalhs.com/sitemap.xml`. Como o domínio é o mesmo e os links antigos
+2. **Google Search Console:** envie `https://meusite.com.br/sitemap.xml`. Como o domínio é o mesmo e os links antigos
    redirecionam, o Google reaproveita o que já conhece.
-3. hPanel › **Domínios › Subdomínios:** apague `novo.portalhs.com` (já não tem pasta).
+3. hPanel › **Domínios › Subdomínios:** apague `novo.meusite.com.br` (já não tem pasta).
 4. **Guarde `site-antigo` e os `.sql` antigos por pelo menos 30 dias.** Só depois de ter certeza, apague
    para liberar espaço.
 5. Configure o e-mail em **Configurações › Domínio e e-mail** e clique em **Enviar teste**.
@@ -373,7 +373,7 @@ Se algo der errado, o site antigo está inteiro em `site-antigo` e o banco antig
 
 1. **Antes de voltar**, se a redação já publicou matérias no portal novo: **Administração › Backups › Só as
    matérias › Criar backup › Baixar**. Assim elas não se perdem (podem ser juntadas depois).
-2. **Gerenciador de arquivos**, em `domains/portalhs.com/`: crie `portal-novo`. Selecione **tudo** de
+2. **Gerenciador de arquivos**, em `domains/meusite.com.br/`: crie `portal-novo`. Selecione **tudo** de
    `public_html` (com ocultos) e **mova** para `portal-novo`.
 3. Entre em `site-antigo`, selecione **tudo** e **mova** de volta para `public_html`.
 4. hPanel › **Avançado › Configuração do PHP:** volte para a versão que você anotou na fase 0.
@@ -399,7 +399,7 @@ B e C restauram tudo à mão: phpMyAdmin › **Importar** (banco) e descompactar
 | A importação parou no meio | Abra a tela de importação e clique em **Continuar importação**, ou rode o comando de novo. Nada é duplicado. |
 | "fotos não achadas" alto no fim | O caminho de **Arquivos do site antigo** está errado: dentro dele tem de existir `editor/midia`. |
 | O site antigo quebrou depois de trocar o PHP | Volte o PHP para a versão anotada e use o Plano B (fase 4.3). |
-| Depois da troca o site redireciona para `novo.portalhs.com` | O endereço do site ainda é o provisório: refaça o passo 6.4 (a opção *Levar todo acesso para o endereço principal* só deve ficar ligada com o endereço certo). |
+| Depois da troca o site redireciona para `novo.meusite.com.br` | O endereço do site ainda é o provisório: refaça o passo 6.4 (a opção *Levar todo acesso para o endereço principal* só deve ficar ligada com o endereço certo). |
 | Fotos não aparecem depois da troca | Confirme que `public/uploads` veio junto no passo 6.3 e limpe os caches (6.4). |
 | Atualizações mostra "Limite de consultas do GitHub" | Espere uma hora ou cadastre um token somente leitura em **Administração › Atualizações**. |
 

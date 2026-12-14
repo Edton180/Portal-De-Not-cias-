@@ -29,11 +29,11 @@ class RadioAoVivoTest extends TestCase
 
     public function test_programa_ao_vivo_do_youtube_aparece_no_player_e_na_api(): void
     {
-        Settings::set(['radio.enabled' => true, 'radio.live_on' => true, 'radio.live_kind' => 'youtube', 'radio.live_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'radio.live_title' => 'Jornal HS ao vivo', 'radio.live_host' => 'Edton', 'radio.places' => ['topbar']]);
+        Settings::set(['radio.enabled' => true, 'radio.live_on' => true, 'radio.live_kind' => 'youtube', 'radio.live_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'radio.live_title' => 'Jornal Exemplo ao vivo', 'radio.live_host' => 'Edton', 'radio.places' => ['topbar']]);
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('data-live-yt="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', $html);
         $json = $this->getJson('/radio/agora')->assertOk()->json();
-        $this->assertSame('Jornal HS ao vivo', $json['program']);
+        $this->assertSame('Jornal Exemplo ao vivo', $json['program']);
         $this->assertTrue($json['live']);
         $this->assertSame('Edton', $json['host']);
 

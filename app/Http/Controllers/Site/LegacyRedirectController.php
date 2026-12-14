@@ -44,7 +44,7 @@ class LegacyRedirectController extends Controller
             $post = Post::published()->where('slug', $slug)->first();
         }
         if (! $post && $id > 0) {
-            $post = Post::published()->where('legacy_ref', 'portalhs:'.$id)->first();
+            $post = Post::published()->where('legacy_ref', 'antigo:'.$id)->first();
         }
         if ($post) {
             return redirect()->to($post->url(), 301);

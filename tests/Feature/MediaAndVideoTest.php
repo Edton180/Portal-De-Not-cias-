@@ -142,7 +142,7 @@ class MediaAndVideoTest extends TestCase
         $editor = $this->user(Role::Editor);
         $this->actingAs($editor)->post('/painel/noticias', $this->payload([
             'title' => 'Matéria de vídeo do TikTok',
-            'video_url' => 'https://www.tiktok.com/@portalhs/video/7300000000000000000',
+            'video_url' => 'https://www.tiktok.com/@meuportal/video/7300000000000000000',
             'video_link_out' => '1',
         ]))->assertSessionHasNoErrors();
 

@@ -54,18 +54,18 @@ class ImportarBackupSqlTest extends TestCase
         $this->fail('A importação não terminou.');
     }
 
-    public function test_portal_hs_backup_uploaded_zipped_imports_everything(): void
+    public function test_sistema_antigo_backup_uploaded_zipped_imports_everything(): void
     {
         $zip = tempnam(sys_get_temp_dir(), 'z').'.zip';
         $z = new ZipArchive;
         $z->open($zip, ZipArchive::CREATE);
-        $z->addFile(base_path('tests/fixtures/legado-portalhs.sql'), 'backup/u123_portal.sql');
+        $z->addFile(base_path('tests/fixtures/legado-sistema-antigo.sql'), 'backup/u123_portal.sql');
         $z->close();
 
         $id = $this->importar(new UploadedFile($zip, 'backup.zip', 'application/zip', null, true));
 
-        $this->assertNotNull(Post::where('legacy_ref', 'portalhs:10')->first());
-        $this->assertNull(Post::where('legacy_ref', 'portalhs:12')->first(), 'matéria de teste fica de fora');
+        $this->assertNotNull(Post::where('legacy_ref', 'antigo:10')->first());
+        $this->assertNull(Post::where('legacy_ref', 'antigo:12')->first(), 'matéria de teste fica de fora');
         $data = SqlImportJob::find($id)->data();
         $this->assertSame(5, $data['total']);
         $this->assertSame(4, $data['report']['created']);
@@ -105,7 +105,7 @@ class ImportarBackupSqlTest extends TestCase
         $z = new ZipArchive;
         $z->open($zip, ZipArchive::CREATE);
         $z->addFromString('public_html/pequeno.sql', '-- vazio');
-        $z->addFile(base_path('tests/fixtures/legado-portalhs.sql'), 'public_html/portal_hs.sql');
+        $z->addFile(base_path('tests/fixtures/legado-sistema-antigo.sql'), 'public_html/banco_antigo.sql');
         $z->close();
 
         $admin = $this->user(Role::SuperAdmin);

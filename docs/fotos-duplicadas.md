@@ -10,7 +10,7 @@ O site antigo guardava cada foto em dois arquivos com o mesmo nome (`5067_midia_
 - Rodar de novo não remove mais nada.
 
 ## Passo a passo na Hostinger
-1. **Backup (só baixar):** hPanel → Backups: gere/baixe o backup dos arquivos e do banco (`u793137476_portal_novo`). Nunca clique em Restaurar. Guarde no seu computador.
+1. **Backup (só baixar):** hPanel → Backups: gere/baixe o backup dos arquivos e do banco (`u000000000_portal_novo`). Nunca clique em Restaurar. Guarde no seu computador.
 2. **Atualizar o portal:** painel → Atualizações → Verificar → Atualizar para 1.9.5. (Ou envie o ZIP manualmente por cima do portal, sem apagar nada.)
 3. **Simulação:** painel → Conteúdo → **Fotos repetidas** → "Rodar a simulação". Não muda nada. Confira o relatório: matérias examinadas (deve ser ~5.053), com foto repetida (esperado: a grande maioria, perto de 96%), fotos que seriam removidas (em geral uma por foto, ou seja, mais ou menos metade das fotos que as matérias mostram hoje), e "não confirmadas" (deve ser pequeno). Abra 3 exemplos listados e veja que são mesmo pares. Sinal de alerta: matérias examinadas muito abaixo do total, ou "diferentes"/"não confirmadas" muito altas.
 4. **Aplicar:** marque a caixa de que o backup foi baixado e clique em "Aplicar a limpeza". Pode fechar a tela e rodar de novo se parar: é seguro repetir.

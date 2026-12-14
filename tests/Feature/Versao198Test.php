@@ -116,7 +116,7 @@ class Versao198Test extends TestCase
         $this->put('/painel/configuracoes/conteudo', [
             'comments' => ['mode' => 'native', 'moderation' => 'first'], 'home' => ['most_read_days' => 7], 'post' => ['related_count' => 4],
             'typo' => ['sub_size' => 24, 'sub_font' => ''],
-            'site' => ['fim_ativo' => '1', 'fim_texto' => 'Portal HS - Você por Dentro da Notícia!', 'fim_negrito' => '1', 'fim_fundo' => '#0b57d0', 'fim_cor' => '#ffffff'],
+            'site' => ['fim_ativo' => '1', 'fim_texto' => 'Meu Portal - Você por Dentro da Notícia!', 'fim_negrito' => '1', 'fim_fundo' => '#0b57d0', 'fim_cor' => '#ffffff'],
             'site.fim_ativo' => '1', 'site.fim_negrito' => '1',
         ])->assertSessionHasNoErrors();
         $post = $this->makePost(['body' => '<p>x</p>', 'subtitle' => 'Linha fina']);
@@ -126,12 +126,12 @@ class Versao198Test extends TestCase
         $this->assertStringContainsString('Você por Dentro da Notícia!', $html);
 
         // matéria que já traz o texto no corpo: não duplica, e o parágrafo existente ganha o mesmo visual (sem mexer no banco)
-        $dup = $this->makePost(['body' => '<p>Texto.</p><p><strong>Portal HS – você por dentro da notícia</strong></p>']);
+        $dup = $this->makePost(['body' => '<p>Texto.</p><p><strong>Meu Portal – você por dentro da notícia</strong></p>']);
         $h = $this->get($dup->url())->getContent();
         $this->assertSame(1, substr_count($h, 'class="post-fim"'));
         $this->assertStringContainsString('background:#0b57d0', $h);
-        $this->assertMatchesRegularExpression('/class="post-fim"[^>]*>Portal HS – você por dentro da notícia<\/p>/u', $h);
-        $this->assertStringContainsString('<strong>Portal HS', $dup->fresh()->body);
+        $this->assertMatchesRegularExpression('/class="post-fim"[^>]*>Meu Portal – você por dentro da notícia<\/p>/u', $h);
+        $this->assertStringContainsString('<strong>Meu Portal', $dup->fresh()->body);
 
         $post->update(['sub_font_size' => 30]);
         $this->assertStringContainsString('font-size:30px', $this->get($post->url())->getContent());
