@@ -194,6 +194,10 @@ class AdController extends Controller
 
     private function save(Request $request, Ad $ad, MediaService $media): void
     {
+        $this->lerCodigoDoGoogle($request);
+        if ($request->input('type') === 'auto') {
+            $request->merge(['position' => 'auto_google']);
+        }
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'advertiser_id' => ['nullable', 'exists:advertisers,id'],
@@ -212,6 +216,7 @@ class AdController extends Controller
             'html' => [Rule::requiredIf(fn () => $request->input('type') === 'html'), 'nullable', 'string', 'max:50000'],
             'adsense_slot' => [Rule::requiredIf(fn () => $request->input('type') === 'adsense'), 'nullable', 'regex:/^\d{6,20}$/'],
             'adsense_format' => ['nullable', Rule::in(array_keys(config('ads.adsense_formats')))],
+            'adsense_layout_key' => [Rule::requiredIf(fn () => $request->input('type') === 'adsense' && $request->input('adsense_format') === 'infeed'), 'nullable', 'regex:/^[\w\-]{5,80}$/'],
             'gam_unit' => [Rule::requiredIf(fn () => $request->input('type') === 'admanager'), 'nullable', 'regex:#^/\d+(/[\w\-.]+)+$#'],
             'gam_sizes' => ['nullable', 'string', 'max:200'],
             'width' => ['nullable', 'integer', 'min:1', 'max:4000'],
@@ -226,10 +231,18 @@ class AdController extends Controller
             'max_impressions' => ['nullable', 'integer', 'min:1'],
             'max_clicks' => ['nullable', 'integer', 'min:1'],
         ], [
+            'adsense_layout_key.regex' => 'A chave de layout do in-feed (data-ad-layout-key) tem só letras, números, traço e sublinhado.',
+            'adsense_layout_key.required' => 'O formato in-feed precisa da chave de layout (data-ad-layout-key) do bloco.',
             'adsense_slot.regex' => 'O "ID do bloco" do AdSense tem só números (data-ad-slot).',
             'gam_unit.regex' => 'O caminho do bloco do Ad Manager tem o formato /1234567/nome-do-bloco.',
-        ], ['name' => 'nome', 'video' => 'vídeo do anúncio', 'image' => 'imagem do banner', 'html' => 'código', 'adsense_slot' => 'ID do bloco', 'gam_unit' => 'caminho do bloco']);
+        ], ['adsense_layout_key' => 'chave de layout', 'name' => 'nome', 'video' => 'vídeo do anúncio', 'image' => 'imagem do banner', 'html' => 'código', 'adsense_slot' => 'ID do bloco', 'gam_unit' => 'caminho do bloco']);
 
+        if ($data['position'] === 'auto_google' && $data['type'] !== 'auto') {
+            throw ValidationException::withMessages(['position' => 'A posição "Anúncios automáticos do Google" só vale com o tipo "Google AdSense: anúncios automáticos".']);
+        }
+        if ($data['type'] === 'adsense' && ($data['adsense_format'] ?? '') === 'fixed' && (empty($data['width']) || empty($data['height']))) {
+            throw ValidationException::withMessages(['width' => 'O formato "tamanho fixo" precisa de largura e altura.']);
+        }
         foreach (['image' => 'image_path', 'image_mobile' => 'image_mobile_path'] as $field => $column) {
             if ($request->hasFile($field)) {
                 $m = $media->store($request->file($field), $request->user(), $data['alt'] ?? $data['name'], null, 'banners');
@@ -325,5 +338,43 @@ class AdController extends Controller
 
                 return $r;
             });
+    }
+
+    /**
+     * Quem cola o código inteiro do bloco do Google (<ins class="adsbygoogle" ...>) não precisa separar os campos:
+     * o sistema tira dele o ID do bloco, o formato, a chave de layout e o tamanho fixo.
+     */
+    private function lerCodigoDoGoogle(Request $request): void
+    {
+        $code = (string) $request->input('adsense_code', '');
+        if ($code === '' || ! preg_match('/<ins\b[^>]*adsbygoogle[^>]*>/is', $code, $ins)) {
+            return;
+        }
+        $tag = $ins[0];
+        $attr = static fn (string $n): ?string => preg_match('/'.preg_quote($n, '/').'\s*=\s*["\']([^"\']*)["\']/i', $tag, $m) ? trim($m[1]) : null;
+        $merge = [];
+        if ($slot = $attr('data-ad-slot')) {
+            $merge['adsense_slot'] = preg_replace('/\D/', '', $slot);
+        }
+        $fmt = $attr('data-ad-format');
+        $layout = $attr('data-ad-layout');
+        $key = $attr('data-ad-layout-key');
+        if ($key) {
+            $merge['adsense_layout_key'] = $key;
+            $merge['adsense_format'] = 'infeed';
+        } elseif ($layout === 'in-article') {
+            $merge['adsense_format'] = 'fluid';
+        } elseif ($fmt === 'autorelaxed') {
+            $merge['adsense_format'] = 'autorelaxed';
+        } elseif (in_array($fmt, ['auto', 'rectangle', 'horizontal', 'vertical'], true)) {
+            $merge['adsense_format'] = $fmt;
+        } elseif ($fmt === null && preg_match('/width\s*:\s*(\d+)px/i', $tag, $w) && preg_match('/height\s*:\s*(\d+)px/i', $tag, $h)) {
+            $merge['adsense_format'] = 'fixed';
+            $merge['width'] = (int) $w[1];
+            $merge['height'] = (int) $h[1];
+        }
+        if ($merge !== []) {
+            $request->merge($merge + ['type' => 'adsense']);
+        }
     }
 }

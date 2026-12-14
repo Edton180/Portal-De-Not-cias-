@@ -316,6 +316,8 @@ Route::get('n/{id}', [Site\PostController::class, 'short'])->whereNumber('id')->
 
 // links do site antigo (index.php, noticia.php?id=..., noticias.php?id=...)
 Route::get('{page}.php', Site\LegacyRedirectController::class)->where('page', '[A-Za-z0-9_\-]+')->name('legacy.redirect');
+// arquivos de verificação de propriedade do site (Search Console, Bing etc.), cadastrados em Configurações › SEO
+Route::get('{arquivo}', [Site\SeoController::class, 'verificacao'])->where('arquivo', '[A-Za-z0-9_\-]{3,80}\.(html|txt|xml)')->name('verify.file');
 Route::get('{category}', [Site\ListController::class, 'category'])->where('category', '[a-z0-9\-]+')->name('category.show');
 Route::get('{category}/{slug}', [Site\PostController::class, 'show'])->where(['category' => '[a-z0-9\-]+', 'slug' => '[a-z0-9\-]+'])->name('post.show');
 Route::get('{category}/{slug}/atualizacoes', [Site\PostController::class, 'liveUpdates'])->where(['category' => '[a-z0-9\-]+', 'slug' => '[a-z0-9\-]+'])->name('post.live');

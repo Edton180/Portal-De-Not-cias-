@@ -8,6 +8,7 @@
     <div class="table-wrap"><table class="t">
         <thead><tr><th>Posição</th><th class="hide-sm">Tamanhos sugeridos</th><th>No ar</th><th>Modo</th><th>Troca a cada</th><th></th></tr></thead>
         @foreach (config('ads.positions') as $k => $p)
+            @continue($k === 'auto_google')
             <tr>
                 <td class="title"><strong>{{ $p['label'] }}</strong><small>{{ $k }}</small></td>
                 <td class="hide-sm small">{{ $p['sizes'] }}</td>

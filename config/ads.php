@@ -109,6 +109,10 @@ return [
             'label' => 'Celular: faixa fixa embaixo da tela',
             'sizes' => '320x50 ou 320x100 (o leitor pode fechar)',
         ],
+        'auto_google' => [
+            'label' => 'Anúncios automáticos do Google (o Google escolhe os lugares)',
+            'sizes' => 'Sem tamanho: o Google decide onde e quanto mostrar. Use junto com o tipo "Anúncios automáticos".',
+        ],
         'popup' => [
             'label' => 'Janela sobre o site (interstitial)',
             'sizes' => '300x250, 336x280 ou 600x400 (aparece uma vez a cada X horas por leitor)',
@@ -125,6 +129,7 @@ return [
     'types' => [
         'image' => 'Banner próprio (imagem com link)',
         'video' => 'Vídeo próprio (MP4 com link, toca sem som)',
+        'auto' => 'Google AdSense: anúncios automáticos (Auto ads)',
         'adsense' => 'Google AdSense (bloco de anúncio)',
         'admanager' => 'Google Ad Manager (GPT)',
         'html' => 'Código de outra rede ou HTML livre',
@@ -141,6 +146,9 @@ return [
         'rectangle' => 'Retângulo',
         'horizontal' => 'Horizontal',
         'vertical' => 'Vertical',
-        'fluid' => 'In-article / in-feed (fluido)',
+        'fluid' => 'In-article (dentro do texto)',
+        'infeed' => 'In-feed (nas listas; precisa da chave de layout)',
+        'autorelaxed' => 'Conteúdo relacionado (multiplex)',
+        'fixed' => 'Tamanho fixo (usa largura × altura abaixo)',
     ],
 ];

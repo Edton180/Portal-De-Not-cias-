@@ -60,6 +60,16 @@ class SeoController extends Controller
         return response($txt."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
+    /** Arquivo de verificação (ex.: google1a2b3c.html) cadastrado no painel; qualquer outro nome responde "não encontrado". */
+    public function verificacao(string $arquivo): Response
+    {
+        $conteudo = \App\Support\Verificacao::arquivos((string) setting('seo.verify_files'))['arquivos'][$arquivo] ?? null;
+        abort_if($conteudo === null, 404);
+        $tipo = str_ends_with($arquivo, '.xml') ? 'application/xml' : (str_ends_with($arquivo, '.txt') ? 'text/plain' : 'text/html');
+
+        return response($conteudo, 200, ['Content-Type' => $tipo.'; charset=UTF-8', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
     public function sitemapIndex(): Response
     {
         $xml = Cache::remember('sitemap.index', 900, function (): string {

@@ -201,6 +201,18 @@
             <div class="field"><label>Descrição do portal (Google)</label><textarea name="seo[description]" rows="2" maxlength="300">{{ $v('seo.description') }}</textarea></div>
             <div class="field"><label>Palavras-chave</label><input type="text" name="seo[keywords]" value="{{ $v('seo.keywords') }}"></div>
             <div class="row"><div class="field"><label>Google Search Console (código de verificação)</label><input type="text" name="seo[google_verification]" value="{{ $v('seo.google_verification') }}"><small>Só o código do content="...".</small></div><div class="field"><label>Bing Webmaster (verificação)</label><input type="text" name="seo[bing_verification]" value="{{ $v('seo.bing_verification') }}"></div></div>
+            <h2 style="margin-top:16px">Verificação de propriedade do site</h2>
+            <p class="help">Cada serviço pede um jeito de provar que o site é seu. Aqui cabem todos: etiquetas no topo do site e arquivos na raiz. Para o <b>Google AdSense</b> veja a aba Anúncios (a etiqueta e o código dele vão sozinhos).</p>
+            <div class="row">
+                <div class="field"><label>Facebook / Meta (verificação de domínio)</label><input type="text" name="seo[facebook_verification]" value="{{ $v('seo.facebook_verification') }}"><small>Só o código do content="...".</small></div>
+                <div class="field"><label>Pinterest</label><input type="text" name="seo[pinterest_verification]" value="{{ $v('seo.pinterest_verification') }}"></div>
+            </div>
+            <div class="row">
+                <div class="field"><label>Yandex</label><input type="text" name="seo[yandex_verification]" value="{{ $v('seo.yandex_verification') }}"></div>
+                <div class="field"><label>TikTok (site)</label><input type="text" name="seo[tiktok_verification]" value="{{ $v('seo.tiktok_verification') }}"></div>
+            </div>
+            <div class="field"><label>Outras etiquetas meta de verificação</label><textarea name="seo[verify_meta]" rows="3" maxlength="3000" placeholder='&lt;meta name="nome" content="codigo"&gt;'>{{ $v('seo.verify_meta') }}</textarea><small>Uma por linha, exatamente como o serviço mostrou. Só etiquetas meta simples são aceitas.</small></div>
+            <div class="field"><label>Arquivos de verificação na raiz do site</label><textarea name="seo[verify_files]" rows="3" maxlength="20000" placeholder="google1a2b3c4d5e6f.html">{{ $v('seo.verify_files') }}</textarea><small>Uma linha por arquivo: <code>nome.html</code> (para o Google, o conteúdo certo sai sozinho) ou <code>nome.html =&gt; conteúdo</code>. Fica em {{ url('/') }}/nome.html. Não vale para robots.txt, ads.txt nem sitemap.xml.</small></div>
             <div class="field"><label>Nome da publicação no Google Notícias</label><input type="text" name="seo[news_publication]" value="{{ $v('seo.news_publication') }}"><small>Mapa do Google Notícias: {{ route('sitemap.news') }} · Mapa do site: {{ route('sitemap') }}</small></div>
             <label class="check" style="margin-top:6px"><input type="checkbox" name="site[rss_enabled]" value="1" @checked($chk('site.rss_enabled'))> Feed RSS ligado <small>Endereço: {{ route('feed') }} (e /feed/nome-da-editoria). Desligado, o feed some do site (links "RSS" e a tag para leitores de feed) e o endereço passa a responder "não encontrado".</small></label>
             <h2 style="margin-top:16px">Audiência</h2>
@@ -214,6 +226,24 @@
                 <div class="field"><label>ID de editor do Google AdSense</label><input type="text" name="ads[adsense_client]" value="{{ $v('ads.adsense_client') }}" placeholder="ca-pub-1234567890123456"><small>Em AdSense › Conta › Informações da conta.</small></div>
             </div>
             <label class="check"><input type="checkbox" name="ads[adsense_auto]" value="1" @checked($chk('ads.adsense_auto'))> Usar anúncios automáticos do AdSense (Auto ads) <small>Carrega o script do AdSense em todas as páginas; o Google escolhe onde mostrar.</small></label>
+            <label class="check"><input type="checkbox" name="ads[adsense_head]" value="1" @checked($chk('ads.adsense_head'))> Colocar o código do AdSense no topo de todas as páginas <small>Necessário para o Google verificar o site ("Snippet de código do AdSense") e para os anúncios automáticos. Pode deixar ligado.</small></label>
+            <div class="field" style="margin-top:6px"><label>Não usar os anúncios automáticos do Google em:</label>
+                <label class="check"><input type="checkbox" name="ads[auto_off_home]" value="1" @checked($chk('ads.auto_off_home'))> Página inicial</label>
+                <label class="check"><input type="checkbox" name="ads[auto_off_post]" value="1" @checked($chk('ads.auto_off_post'))> Notícias</label>
+                <label class="check"><input type="checkbox" name="ads[auto_off_list]" value="1" @checked($chk('ads.auto_off_list'))> Editorias, tags, busca e outras páginas</label>
+                <small>Vale quando os anúncios automáticos estão ligados (caixa acima ou um anúncio do tipo "anúncios automáticos").</small></div>
+            @php($cli = trim((string) setting('ads.adsense_client')))
+            @php($arqAds = public_path('ads.txt'))
+            <div class="card" id="aj-adsense-status" style="margin:10px 0;padding:12px">
+                <strong>Conferência do AdSense</strong>
+                <ul class="help" style="margin:8px 0 0 18px">
+                    <li>ID de editor: @if ($cli !== '')<b>{{ $cli }}</b> (salvo)@else <b>não informado</b>: sem ele nada do AdSense funciona.@endif</li>
+                    <li>Etiqueta de verificação (metatag): @if ($cli !== '')<b>já está em todas as páginas</b>, serve para o método "Metatag" do Google.@else depende do ID.@endif</li>
+                    <li>Código no topo (método "Snippet de código do AdSense"): <b>{{ $chk('ads.adsense_head') || $chk('ads.adsense_auto') ? 'ligado' : 'desligado' }}</b>.</li>
+                    <li>ads.txt: @if ($cli !== '')<a href="{{ url('/ads.txt') }}" target="_blank" rel="noopener">{{ url('/ads.txt') }}</a> deve mostrar a linha <code>google.com, {{ str_replace('ca-', '', $cli) }}, DIRECT, f08c47fec0942fa0</code>.@else precisa do ID.@endif
+                        @if (is_file($arqAds) && $cli !== '' && ! str_contains((string) @file_get_contents($arqAds), str_replace('ca-', '', $cli)))<br><b style="color:#b3261e">Atenção: existe um arquivo ads.txt solto na pasta pública do site sem a linha do seu AdSense, e ele tem prioridade sobre o do sistema. Renomeie ou apague esse arquivo pelo gerenciador de arquivos da hospedagem (só ele, nada mais).</b>@endif</li>
+                </ul>
+            </div>
             <label class="check"><input type="checkbox" name="ads[require_consent]" value="1" @checked($chk('ads.require_consent'))> Só carregar redes de anúncio depois que o leitor aceitar os cookies (LGPD) <small>Banners próprios aparecem sempre.</small></label>
             <label id="aj-banner-padrao" class="check"><input type="checkbox" name="ads[padrao_adsense]" value="1" @checked($v('ads.padrao_adsense'))> Mostrar todos os banners nos tamanhos padrão do Google AdSense <small>(728x90, 970x250, 300x250, 336x280, 300x600, 320x100...). O sistema escolhe o tamanho mais parecido com a imagem; nada é esticado. Vale para os banners do AdSense e para os que você cadastra.</small></label>
                 <label class="check"><input type="checkbox" name="ads[lazy]" value="1" @checked($chk('ads.lazy'))> Carregar banners só quando aparecerem na tela (mais rápido)</label>

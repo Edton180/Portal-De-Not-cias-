@@ -42,6 +42,7 @@
     @yield('meta')
     @if (setting('seo.google_verification'))<meta name="google-site-verification" content="{{ setting('seo.google_verification') }}">@endif
     @if (setting('seo.bing_verification'))<meta name="msvalidate.01" content="{{ setting('seo.bing_verification') }}">@endif
+    {!! \App\Support\Verificacao::tagsDoTopo() !!}
     @include('partials.favicon')
     <link rel="manifest" href="{{ route('manifest') }}">
     <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
@@ -64,6 +65,7 @@
     ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>@endif
     @if (! $isPreview)@yield('jsonld')@endif
     @if (! $isPreview)@include('site.partials.analytics')@endif
+    @if (! $isPreview){!! $ads->headScripts() !!}@endif
     @if (! $isPreview){!! setting('scripts.head') !!}@endif
 </head>
 <body class="theme-{{ $t['key'] }} layout-{{ $t['layout'] }} header-{{ $t['header'] }}@foreach (['pc', 'tab', 'cel'] as $ap)@if (setting('site.alinha_'.$ap) === 'centro') logo-centro-{{ $ap }}@endif @endforeach @yield('body_class')">

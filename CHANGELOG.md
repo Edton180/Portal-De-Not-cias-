@@ -2,6 +2,17 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.22 — dezembro de 2026
+
+- **Compatível com o Google AdSense por inteiro**:
+  - O código do AdSense e a etiqueta `google-adsense-account` agora vão no `<head>` de todas as páginas (Configurações › Anúncios › "Colocar o código do AdSense no topo"). É o que o Google exige para verificar o site pelos métodos "Snippet de código do AdSense" e "Metatag", e para os anúncios automáticos.
+  - **Anúncios automáticos do Google** (Auto ads): nova posição "Anúncios automáticos do Google" e novo tipo "Google AdSense: anúncios automáticos". Podem valer só no celular ou só no computador, e dá para desligar na página inicial, nas notícias ou nas listas.
+  - **Formatos do AdSense**: automático (responsivo), retângulo, horizontal, vertical, in-article, in-feed (com chave de layout), conteúdo relacionado (multiplex) e tamanho fixo.
+  - **Colar o código do bloco**: ao cadastrar um anúncio, cole o código `<ins class="adsbygoogle"...>` do Google e o sistema separa ID do bloco, formato, chave e tamanho sozinho.
+  - **Conferência do AdSense** na aba Anúncios: mostra se o ID está salvo, se a etiqueta e o código estão no topo, o endereço do ads.txt e avisa quando um arquivo ads.txt solto na pasta do site (sem a linha do seu AdSense) está tomando o lugar do ads.txt do sistema.
+- **Verificação de propriedade do site** (Configurações › SEO e Google): além do Google Search Console e do Bing, agora há campos para Facebook/Meta, Pinterest, Yandex e TikTok, uma caixa para outras etiquetas meta e uma para **arquivos de verificação na raiz** (ex.: `google1a2b3c.html`, servido em `seusite/google1a2b3c.html`). Só entram etiquetas meta simples e nomes de arquivo seguros; `robots.txt`, `ads.txt` e `sitemap.xml` ficam protegidos.
+- Banner próprio, AdSense (todos os formatos), Ad Manager e código de outras redes seguem convivendo na mesma posição.
+
 ## 1.9.21 — dezembro de 2026
 
 - **Atualização automática que não trava mais**: quando o arquivo anexado da release não consegue ser baixado pela hospedagem (chegava só 1661 de 13 MB), o painel agora usa sozinho o código da mesma versão (tag) do GitHub, que a hospedagem consegue baixar. Se mesmo assim falhar, a mensagem mostra o começo da resposta recebida para apontar a causa.
