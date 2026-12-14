@@ -12,7 +12,7 @@ declare(strict_types=1);
 return [
     // confere no YouTube se um link é um Short (vídeo em pé) para não cortar o vídeo
     'youtube_probe' => (bool) env('PORTAL_YT_PROBE', true),
-    'version' => '1.9.21',
+    'version' => '1.9.22',
 
     'author' => [
         'name' => 'Edton Braz',

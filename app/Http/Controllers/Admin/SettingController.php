@@ -78,6 +78,21 @@ class SettingController extends Controller
                 'seo.keywords' => ['nullable', 'string', 'max:300'],
                 'seo.google_verification' => ['nullable', 'string', 'max:120'],
                 'seo.bing_verification' => ['nullable', 'string', 'max:120'],
+                'seo.facebook_verification' => ['nullable', 'string', 'max:120'],
+                'seo.pinterest_verification' => ['nullable', 'string', 'max:120'],
+                'seo.yandex_verification' => ['nullable', 'string', 'max:120'],
+                'seo.tiktok_verification' => ['nullable', 'string', 'max:120'],
+                'seo.verify_meta' => ['nullable', 'string', 'max:3000', function (string $a, mixed $v, \Closure $fail): void {
+                    if (\App\Support\Verificacao::metas((string) $v)['recusadas'] !== []) {
+                        $fail('Só aceito linhas no formato <meta name="..." content="..."> (ou property="..."). Confira: '.implode(' | ', array_slice(\App\Support\Verificacao::metas((string) $v)['recusadas'], 0, 2)));
+                    }
+                }],
+                'seo.verify_files' => ['nullable', 'string', 'max:20000', function (string $a, mixed $v, \Closure $fail): void {
+                    $r = \App\Support\Verificacao::arquivos((string) $v);
+                    if ($r['recusados'] !== []) {
+                        $fail('Nome de arquivo não aceito: '.implode(', ', array_slice($r['recusados'], 0, 3)).'. Use só letras, números, traço e sublinhado, terminando em .html, .txt ou .xml.');
+                    }
+                }],
                 'seo.news_publication' => ['nullable', 'string', 'max:120'],
                 'analytics.ga4' => ['nullable', 'regex:/^G-[A-Z0-9]{4,20}$/'],
                 'analytics.gtm' => ['nullable', 'regex:/^GTM-[A-Z0-9]{4,12}$/'],
@@ -386,6 +401,10 @@ class SettingController extends Controller
         return $data + [
             'ads.enabled' => $request->boolean('ads.enabled'),
             'ads.adsense_auto' => $request->boolean('ads.adsense_auto'),
+            'ads.adsense_head' => $request->boolean('ads.adsense_head'),
+            'ads.auto_off_home' => $request->boolean('ads.auto_off_home'),
+            'ads.auto_off_post' => $request->boolean('ads.auto_off_post'),
+            'ads.auto_off_list' => $request->boolean('ads.auto_off_list'),
             'ads.require_consent' => $request->boolean('ads.require_consent'),
             'ads.lazy' => $request->boolean('ads.lazy'),
             'ads.hide_for_logged' => $request->boolean('ads.hide_for_logged'),

@@ -238,9 +238,18 @@ final class AdService
                 }
                 $this->networks['adsense'] = true;
                 $format = $ad->adsense_format ?: 'auto';
-                $attrs = $format === 'fluid'
-                    ? 'style="display:block;text-align:center" data-ad-layout="in-article" data-ad-format="fluid"'
-                    : 'style="display:block" data-ad-format="'.e($format).'" data-full-width-responsive="true"';
+                $key = preg_replace('/[^\w\-]/', '', (string) $ad->adsense_layout_key);
+                if ($format === 'fluid') {
+                    $attrs = 'style="display:block;text-align:center" data-ad-layout="in-article" data-ad-format="fluid"';
+                } elseif ($format === 'infeed' && $key !== '') {
+                    $attrs = 'style="display:block" data-ad-format="fluid" data-ad-layout-key="'.e($key).'"';
+                } elseif ($format === 'autorelaxed') {
+                    $attrs = 'style="display:block" data-ad-format="autorelaxed"';
+                } elseif ($format === 'fixed' && (int) $ad->width > 0 && (int) $ad->height > 0) {
+                    $attrs = 'style="display:inline-block;width:'.(int) $ad->width.'px;height:'.(int) $ad->height.'px"';
+                } else {
+                    $attrs = 'style="display:block" data-ad-format="'.e(in_array($format, ['auto', 'rectangle', 'horizontal', 'vertical'], true) ? $format : 'auto').'" data-full-width-responsive="true"';
+                }
 
                 return '<ins class="adsbygoogle" '.$attrs.' data-ad-client="'.e($client).'" data-ad-slot="'.e($ad->adsense_slot).'"></ins>'
                     .$this->script('(adsbygoogle=window.adsbygoogle||[]).push({});');
@@ -258,6 +267,10 @@ final class AdService
 
                 return '<div id="'.$id.'" class="gpt-slot"></div>'.$this->script($js);
 
+            case 'auto':
+                // anúncios automáticos não ocupam um lugar fixo: o script vai no <head> (headScripts)
+                return '';
+
             case 'html':
                 return $this->gate((string) $ad->html);
         }
@@ -265,12 +278,54 @@ final class AdService
         return '';
     }
 
+    private bool $headScript = false;
+
+    /** Os anúncios automáticos do Google estão valendo nesta página? (configuração, anúncio do tipo "auto", aparelho e página) */
+    public function autoAtivo(): bool
+    {
+        $client = trim((string) setting('ads.adsense_client'));
+        if ($client === '' || ! $this->enabled()) {
+            return false;
+        }
+        $pagina = request()->routeIs('home') ? 'home' : (request()->routeIs('post.show') ? 'post' : 'list');
+        if ((bool) setting('ads.auto_off_'.$pagina, false)) {
+            return false;
+        }
+        if ((bool) setting('ads.adsense_auto', false)) {
+            return true;
+        }
+        $mobile = is_mobile_request();
+
+        return $this->running()->contains(fn (Ad $a) => $a->type === 'auto'
+            && ($a->device === 'all' || ($a->device === 'mobile') === $mobile)
+            && (! $a->only_home || $pagina === 'home'));
+    }
+
+    /**
+     * Vai dentro do <head>: a etiqueta que o Google usa para confirmar o site (google-adsense-account) e o código do
+     * AdSense, que a verificação do site e os anúncios automáticos exigem no topo das páginas.
+     */
+    public function headScripts(): string
+    {
+        $client = trim((string) setting('ads.adsense_client'));
+        if ($client === '') {
+            return '';
+        }
+        $out = '<meta name="google-adsense-account" content="'.e($client).'">'."\n";
+        if ($this->autoAtivo() || (bool) setting('ads.adsense_head', false)) {
+            $this->headScript = true;
+            $out .= $this->gate('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='.e($client).'" crossorigin="anonymous"></script>')."\n";
+        }
+
+        return $out;
+    }
+
     /** Scripts globais das redes usadas na página. Vai no fim do <body>. */
     public function footerScripts(): string
     {
         $out = '';
         $client = trim((string) setting('ads.adsense_client'));
-        if ($client !== '' && $this->enabled() && (! empty($this->networks['adsense']) || (bool) setting('ads.adsense_auto', false))) {
+        if ($client !== '' && ! $this->headScript && $this->enabled() && ! empty($this->networks['adsense'])) {
             $out .= $this->gate('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='.e($client).'" crossorigin="anonymous"></script>');
         }
         if (! empty($this->networks['admanager'])) {

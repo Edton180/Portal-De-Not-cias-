@@ -64,11 +64,19 @@
             <div class="card" data-show-when="type:adsense">
                 <h2>Google AdSense</h2>
                 @if (! setting('ads.adsense_client'))<div class="alert warn" style="margin-top:10px">Informe antes o ID de editor (ca-pub-...) em <a href="{{ route('admin.settings.edit', 'anuncios') }}">Configurações › Anúncios</a>.</div>@endif
-                <p class="help">No AdSense, crie um bloco de anúncios e copie o número de <code>data-ad-slot</code>.</p>
+                <p class="help">No AdSense, crie um bloco de anúncios em Anúncios › Por bloco de anúncios. Cole abaixo o código inteiro que o Google mostrar (começa com <code>&lt;ins class="adsbygoogle"</code>) e o sistema separa o ID do bloco, o formato e o tamanho. Ou preencha os campos à mão.</p>
+                <div class="field"><label>Código do bloco (opcional)</label><textarea name="adsense_code" rows="3" placeholder='&lt;ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-..." data-ad-slot="1234567890" data-ad-format="auto"&gt;&lt;/ins&gt;'>{{ old('adsense_code') }}</textarea><small>Não precisa colar o <code>&lt;script&gt;</code>: ele já vai no site.</small></div>
                 <div class="row" style="margin-top:10px">
                     <div class="field"><label>ID do bloco (data-ad-slot)</label><input type="text" name="adsense_slot" value="{{ old('adsense_slot', $ad->adsense_slot) }}" placeholder="1234567890"></div>
                     <div class="field"><label>Formato</label><select name="adsense_format">@foreach (config('ads.adsense_formats') as $k => $l)<option value="{{ $k }}" @selected(old('adsense_format', $ad->adsense_format) === $k)>{{ $l }}</option>@endforeach</select></div>
                 </div>
+                <div class="field" data-show-when="adsense_format:infeed"><label>Chave de layout (data-ad-layout-key)</label><input type="text" name="adsense_layout_key" value="{{ old('adsense_layout_key', $ad->adsense_layout_key) }}" placeholder="-fb+5w+4e-db+86"><small>Só para o formato in-feed. O Google mostra essa chave no código do bloco.</small></div>
+            </div>
+
+            <div class="card" data-show-when="type:auto">
+                <h2>Anúncios automáticos do Google (Auto ads)</h2>
+                @if (! setting('ads.adsense_client'))<div class="alert warn" style="margin-top:10px">Informe antes o ID de editor (ca-pub-...) em <a href="{{ route('admin.settings.edit', 'anuncios') }}">Configurações › Anúncios</a>.</div>@endif
+                <p class="help">Não tem lugar nem tamanho: o sistema coloca o código do AdSense no topo das páginas e o Google escolhe onde e quanto mostrar (formatos in-page, overlay etc., conforme configurado no AdSense). Use "Aparelhos" ao lado para ligar só no celular ou só no computador. Para tirar de uma parte do site (início, notícias, listas), use Configurações › Anúncios.</p>
             </div>
 
             <div class="card" data-show-when="type:admanager">
