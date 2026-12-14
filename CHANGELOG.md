@@ -2,6 +2,10 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.21 — dezembro de 2026
+
+- **Atualização automática que não trava mais**: quando o arquivo anexado da release não consegue ser baixado pela hospedagem (chegava só 1661 de 13 MB), o painel agora usa sozinho o código da mesma versão (tag) do GitHub, que a hospedagem consegue baixar. Se mesmo assim falhar, a mensagem mostra o começo da resposta recebida para apontar a causa.
+
 ## 1.9.20 — dezembro de 2026
 
 - **Acessos por usuário com precisão**: o sistema passa a guardar o último movimento de cada pessoa no painel (atualizado a cada minuto de uso), além da última entrada com senha. Em Usuários e acessos aparece "Online agora", "há 3 horas", "há 12 dias" ou "Nunca acessou", com a data exata, e o aviso "Sem acessar há 30 dias ou mais". Antes só valia a última senha digitada, então quem ficava conectado parecia sumido.

@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -231,11 +232,24 @@ final class UpdateService
             throw new RuntimeException('A versão publicada não tem o pacote para baixar.');
         }
 
-        return $this->download($check['asset'], (string) $check['latest']);
+        try {
+            return $this->download($check['asset'], (string) $check['latest']);
+        } catch (RuntimeException $e) {
+            // Algumas hospedagens (ou redes) não conseguem baixar o arquivo anexado da release, que vem de outro
+            // endereço do GitHub, mas conseguem o código da mesma versão. Então tenta o código da tag antes de desistir.
+            try {
+                $file = $this->downloadBranch('v'.ltrim((string) $check['latest'], 'v'), (string) $check['latest'], 'tags');
+                Log::warning('Atualizador: pacote da release não baixou ('.$e->getMessage().'); usado o código da tag.');
+
+                return $file;
+            } catch (\Throwable) {
+                throw $e;
+            }
+        }
     }
 
     /** Código da branch (zip gerado pelo GitHub; repositório privado precisa do token). */
-    public function downloadBranch(string $branch, string $version): string
+    public function downloadBranch(string $branch, string $version, string $tipo = 'heads'): string
     {
         sem_limite_de_tempo(0);
         $file = $this->directory().'/portal-'.preg_replace('/[^0-9A-Za-z.\-]/', '', $version).'-codigo.zip';
@@ -243,7 +257,7 @@ final class UpdateService
         $refPath = implode('/', array_map('rawurlencode', explode('/', $branch)));
         $res = null;
         $conexao = null;
-        foreach (['https://codeload.github.com/'.$this->repository().'/zip/refs/heads/'.$refPath, $this->api('/zipball/'.rawurlencode($branch))] as $url) {
+        foreach (['https://codeload.github.com/'.$this->repository().'/zip/refs/'.($tipo === 'tags' ? 'tags' : 'heads').'/'.$refPath, $this->api('/zipball/'.rawurlencode($branch))] as $url) {
             try {
                 $res = $this->github(300, false)->sink($file)->get($url);
             } catch (ConnectionException $e) {
@@ -365,6 +379,11 @@ final class UpdateService
             $baixado = (int) filesize($file);
             if ($tamanho > 0 && $baixado !== $tamanho) {
                 $ultimo = 'chegaram '.$baixado.' de '.$tamanho.' bytes';
+                if ($baixado < 8192) {
+                    // resposta pequena = quase sempre uma página de erro no lugar do pacote: mostra o começo dela
+                    $ini = trim((string) preg_replace('/\s+/', ' ', strip_tags((string) @file_get_contents($file, false, null, 0, 400))));
+                    $ultimo .= ' (resposta '.$res->status().': '.Str::limit(preg_replace('/[^\x20-\x7E]/', '', $ini) ?? '', 140).')';
+                }
                 continue;
             }
             if ($esperado !== '' && ! hash_equals($esperado, (string) hash_file('sha256', $file))) {

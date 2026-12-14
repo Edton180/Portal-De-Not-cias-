@@ -314,4 +314,36 @@ class UpdaterTest extends TestCase
         });
         $this->assertFileExists(app(UpdateService::class)->download(['id' => 123, 'size' => strlen($conteudo), 'digest' => null], '9.9.7'));
     }
+
+    public function test_se_o_pacote_da_release_nao_baixa_usa_o_codigo_da_tag(): void
+    {
+        $pagina = '<html><body>'.str_repeat('Acesso negado. ', 100).'</body></html>';
+        $codigo = str_repeat('codigo-da-tag', 300);
+        Http::fake([
+            'codeload.github.com/*' => Http::response($codigo, 200),
+            '*' => Http::response($pagina, 200),
+        ]);
+        $file = app(UpdateService::class)->downloadLatest([
+            'source' => 'release', 'latest' => '9.9.7',
+            'asset' => ['id' => 55, 'size' => 13413163, 'digest' => null],
+        ]);
+        $this->assertFileExists($file);
+        $this->assertStringContainsString('-codigo', $file);
+        $this->assertSame($codigo, file_get_contents($file));
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'codeload.github.com') && str_contains($r->url(), 'refs/tags/v9.9.7'));
+    }
+
+    public function test_erro_de_download_pequeno_mostra_o_comeco_da_resposta(): void
+    {
+        $n = 0;
+        Http::fake(function () use (&$n) {
+            return ++$n === 1 ? Http::response(['id' => 1], 200) : Http::response('<html>Blocked by firewall policy'.str_repeat(' ', 1500).'</html>', 200);
+        });
+        try {
+            app(UpdateService::class)->download(['id' => 1, 'size' => 5000000, 'digest' => null], '9.9.6');
+            $this->fail('devia falhar');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('Blocked by firewall policy', $e->getMessage());
+        }
+    }
 }
