@@ -31,6 +31,7 @@ class AdsTest extends TestCase
 
     public function test_image_banner_renders_and_counts_impression(): void
     {
+        $this->makePost(); // página sem matéria não leva anúncio (política do Google)
         $ad = $this->banner();
         $this->withHeader('User-Agent', 'Mozilla/5.0')->get('/ultimas-noticias')->assertOk()->assertSee('data-ad="'.$ad->id.'"', false)->assertDontSee('Publicidade');
         $this->assertSame(1, (int) $ad->fresh()->impressions);
@@ -70,6 +71,7 @@ class AdsTest extends TestCase
 
     public function test_adsense_and_admanager_markup(): void
     {
+        $this->makePost(); // página sem matéria não leva anúncio (política do Google)
         Settings::set(['ads.adsense_client' => 'ca-pub-1234567890123456']);
         Ad::create(['name' => 'AdSense', 'position' => 'sidebar_top', 'type' => 'adsense', 'adsense_slot' => '9876543210', 'adsense_format' => 'auto']);
         Ad::create(['name' => 'GAM', 'position' => 'list_top', 'type' => 'admanager', 'gam_unit' => '/123456/portal_topo', 'gam_sizes' => '728x90, 970x90']);
@@ -83,6 +85,7 @@ class AdsTest extends TestCase
 
     public function test_consent_mode_blocks_scripts_until_accept(): void
     {
+        $this->makePost(); // página sem matéria não leva anúncio (política do Google)
         Settings::set(['ads.require_consent' => true]);
         Ad::create(['name' => 'Rede', 'position' => 'sidebar_top', 'type' => 'html', 'html' => '<div id="rede"></div><script src="https://rede.example/ad.js"></script>']);
         $html = $this->get('/ultimas-noticias')->getContent();

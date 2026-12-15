@@ -2,6 +2,14 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.26 — dezembro de 2026
+
+- **Conformidade com o Google AdSense**: política de privacidade completa (cookies de terceiros, anúncios por visitas anteriores, Configurações de anúncios, aboutads.info, partner-sites, LGPD), termos de uso, quem somos e expediente com texto real; seus textos nunca são apagados, só recebem o bloco do Google que faltar.
+- **Rodapé em todas as páginas** com Política de privacidade, Termos de uso, Quem somos, Contato e Preferências de cookies.
+- **Sem anúncios** em login, erros, avisos, páginas institucionais, contato, busca vazia e editoria vazia; nova opção **"Sem anúncios nesta editoria"** para temas restritos (armas, drogas, apostas etc.).
+- **AdSense não entra em janela sobre o site nem em faixa fixa**.
+- Novo quadro **Conferência das políticas do Google AdSense** em Configurações › Anúncios e documento `docs/adsense-conformidade.md`.
+
 ## 1.9.25 — dezembro de 2026
 
 - **ads.txt sempre responde direto**: o endereço `/ads.txt` não é mais redirecionado para a versão com ou sem `www` nem para https; o robô do Google lê o arquivo na primeira resposta. Ajuda quando o AdSense mostra "ads.txt não encontrado".

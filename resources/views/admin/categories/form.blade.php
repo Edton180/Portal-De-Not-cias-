@@ -16,6 +16,7 @@
     <div class="field"><label>Formato padrão do bloco na página inicial</label><select name="home_style">@foreach (\App\Models\Category::HOME_STYLES as $k => $l)<option value="{{ $k }}" @selected(old('home_style', $category->home_style) === $k)>{{ $l }}</option>@endforeach</select></div>
     <label class="check"><input type="checkbox" name="show_in_menu" value="1" @checked(old('show_in_menu', $category->show_in_menu))> Aparece no menu de editorias</label>
     <label class="check"><input type="checkbox" name="show_on_home" value="1" @checked(old('show_on_home', $category->show_on_home))> Pode aparecer na página inicial</label>
+    <label class="check"><input type="checkbox" name="no_ads" value="1" @checked(old('no_ads', $category->no_ads))> Sem anúncios nesta editoria (use para conteúdo restrito pelo Google: armas, drogas, bebidas, apostas, violência gráfica, saúde com promessa de cura)</label>
     <label class="check"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $category->is_active))> Ativa (desativada, a página da editoria sai do ar)</label>
     <details class="more"><summary>SEO</summary>
         <div class="field" style="margin-top:10px"><label>Título para o Google</label><input type="text" name="seo_title" value="{{ old('seo_title', $category->seo_title) }}" maxlength="120"></div>

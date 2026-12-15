@@ -52,6 +52,7 @@
     <li><a href="#radio-musicas">Rádio própria: músicas e listas (AutoDJ)</a></li>
     <li><a href="#anuncios">Anúncios</a></li>
     <li><a href="#google-adsense">Licença e verificação do Google AdSense</a></li>
+    <li><a href="#adsense-conformidade">Conformidade com as políticas do Google AdSense</a></li>
     <li><a href="#posicoes">Posições e carrossel</a></li>
     <li><a href="#relatorio">Relatório de anúncios</a></li>
     <li><a href="#anunciantes">Anunciantes</a></li>
@@ -526,6 +527,16 @@
 </ul>
 <p class="help">Os pontos exatos dos anúncios automáticos são decididos pelo Google e ajustados dentro do AdSense (Anúncios › Por site › Editar). Uma matéria específica pode ficar sem anúncio marcando "Sem anúncios" no editor; o quadro mostra quantas estão assim. A coluna lateral também recebe anúncios se houver algum cadastrado em "Coluna lateral".</p>
 <p class="help">Regra do Google: os anúncios não podem ocupar mais espaço que o conteúdo, e deve haver texto suficiente entre um anúncio e outro. Por isso o padrão é um bloco a cada 4 parágrafos; não diminua demais esse número.</p>
+
+<h2 id="adsense-conformidade">Conformidade com as políticas do Google AdSense</h2>
+<p class="tela">Tela: Configurações › Anúncios (quadro "Conferência das políticas do Google AdSense").</p>
+<p>O quadro mostra, em verde, vermelho ou amarelo, o que o sistema consegue conferir: política de privacidade com os textos do Google, páginas Quem somos, Termos e Expediente com conteúdo, barra de cookies, consentimento antes dos anúncios e bloqueio de AdSense em popup e faixa fixa. Itens em <b>"Depende de você"</b> não dá para resolver no código (por exemplo, a mensagem de consentimento do Google para a Europa, feita no próprio AdSense, e a originalidade das matérias).</p>
+<ul>
+    <li>Edite os textos em <b>Painel › Páginas</b> e preencha editor-chefe, CNPJ e endereço para o Expediente.</li>
+    <li>Em temas restritos (armas, drogas, bebidas, apostas, violência), marque <b>"Sem anúncios nesta editoria"</b> na editoria, ou <b>"Sem anúncios"</b> na matéria.</li>
+    <li>Login, erros, avisos, contato e páginas institucionais nunca recebem anúncios.</li>
+</ul>
+<p>Nada disso garante aprovação: quem decide é o Google. Lista completa em <code>docs/adsense-conformidade.md</code>.</p>
 
 <h2 id="posicoes">Posições e carrossel</h2>
 <p class="tela">Tela: Publicidade › Posições e carrossel.</p>

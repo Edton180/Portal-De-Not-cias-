@@ -240,6 +240,10 @@ class AdController extends Controller
         if ($data['position'] === 'auto_google' && $data['type'] !== 'auto') {
             throw ValidationException::withMessages(['position' => 'A posição "Anúncios automáticos do Google" só vale com o tipo "Google AdSense: anúncios automáticos".']);
         }
+        if (in_array($data['position'], ['popup', 'mobile_sticky'], true)
+            && (in_array($data['type'], ['adsense', 'admanager', 'auto'], true) || preg_match('/adsbygoogle|googlesyndication|googletag|doubleclick/i', (string) ($data['html'] ?? '')))) {
+            throw ValidationException::withMessages(['position' => 'O Google não permite anúncios do AdSense/Ad Manager em janela sobre o site nem em faixa fixa que cobre o texto. Nessa posição use só banner próprio (imagem ou vídeo). Para o AdSense, escolha uma posição dentro da página.']);
+        }
         if ($data['type'] === 'adsense' && ($data['adsense_format'] ?? '') === 'fixed' && (empty($data['width']) || empty($data['height']))) {
             throw ValidationException::withMessages(['width' => 'O formato "tamanho fixo" precisa de largura e altura.']);
         }

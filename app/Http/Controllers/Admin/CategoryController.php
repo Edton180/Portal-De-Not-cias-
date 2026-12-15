@@ -112,6 +112,7 @@ class CategoryController extends Controller
             'show_in_menu' => $request->boolean('show_in_menu'),
             'show_on_home' => $request->boolean('show_on_home'),
             'is_active' => $request->boolean('is_active'),
+            'no_ads' => $request->boolean('no_ads'),
         ];
     }
 }

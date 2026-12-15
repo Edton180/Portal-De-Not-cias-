@@ -61,6 +61,9 @@ class DefaultContentSeeder extends Seeder
             }
         }
 
+        // privacidade (com os textos do Google), termos, quem somos e expediente sempre com conteúdo real, nunca texto de exemplo
+        \App\Support\PaginasObrigatorias::garantir();
+
         if (MenuItem::count() === 0) {
             foreach ([['Anuncie', 'anuncie'], ['Expediente', 'expediente']] as $i => [$label, $slug]) {
                 MenuItem::create(['location' => 'top', 'label' => $label, 'page_id' => Page::where('slug', $slug)->value('id'), 'position' => $i + 1]);

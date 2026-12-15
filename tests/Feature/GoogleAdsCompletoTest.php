@@ -37,6 +37,7 @@ class GoogleAdsCompletoTest extends TestCase
 
     public function test_codigo_do_adsense_no_topo_para_verificar_o_site(): void
     {
+        $this->makePost(); // página sem matéria não leva anúncio (política do Google)
         Settings::set(['ads.adsense_client' => self::CLI, 'ads.adsense_head' => true]);
         $html = $this->get('/ultimas-noticias')->getContent();
         $this->assertStringContainsString('adsbygoogle.js?client='.self::CLI, substr($html, 0, (int) strpos($html, '</head>')));
@@ -45,6 +46,7 @@ class GoogleAdsCompletoTest extends TestCase
 
     public function test_anuncio_do_tipo_automatico_liga_o_codigo_no_topo_e_respeita_aparelho_e_pagina(): void
     {
+        $this->makePost(); // página sem matéria não leva anúncio (política do Google)
         Settings::set(['ads.adsense_client' => self::CLI]);
         Ad::create(['name' => 'Auto', 'position' => 'auto_google', 'type' => 'auto', 'device' => 'desktop']);
         $this->assertStringContainsString('adsbygoogle.js', $this->topo());

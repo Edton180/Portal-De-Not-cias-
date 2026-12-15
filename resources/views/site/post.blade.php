@@ -83,7 +83,7 @@
 
         </header>
 
-        @unless ($post->hide_ads)@ad('article_top', $adCtx)@endunless
+        @unless ($post->semAnuncios())@ad('article_top', $adCtx)@endunless
 
         @if ($post->video_url && $post->video_link_out && in_array(\App\Support\Embed::provider($post->video_url), \App\Support\Embed::LINKABLE, true))
             <figure class="post-cover embed">{!! \App\Support\Embed::card($post->video_url, $post->cover_path, 'auto', $post->coverUrl('large'), $post->title) !!}
@@ -111,7 +111,7 @@
             </figure>
         @endif
 
-        @unless ($post->hide_ads)
+        @unless ($post->semAnuncios())
             @ad('article_carousel', $adCtx)
             @ad('article_before', $adCtx)
         @endunless
@@ -169,7 +169,7 @@
             </aside>
         @endif
 
-        @unless ($post->hide_ads)@ad('article_after', $adCtx)@endunless
+        @unless ($post->semAnuncios())@ad('article_after', $adCtx)@endunless
 
         @if ($post->author && $post->author->bio)
             <aside class="author-box">
@@ -182,7 +182,7 @@
             </aside>
         @endif
 
-        @unless ($post->hide_ads)@ad('article_related', $adCtx)@endunless
+        @unless ($post->semAnuncios())@ad('article_related', $adCtx)@endunless
 
         @if ($related->isNotEmpty())
             <section class="related">
