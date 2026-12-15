@@ -1,0 +1,22 @@
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+
+/.github export-ignore
+CHANGELOG.md export-ignore
+.styleci.yml export-ignore
+*.bat text eol=crlf
+*.sh text eol=lf
+
+# O código baixado pelo atualizador do painel (zip da branch no GitHub) não precisa do que só serve no desenvolvimento:
+# fica bem menor e baixa rápido até em internet lenta. (O atualizador já ignora esses caminhos.)
+/tests export-ignore
+/docs/screenshots export-ignore
+/docs/Proposta-Comercial-Portal-de-Noticias.pdf export-ignore
+/PROPOSTA-COMERCIAL.md export-ignore
+/phpunit.xml export-ignore
+/pint.json export-ignore

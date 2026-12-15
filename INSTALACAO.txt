@@ -1,0 +1,79 @@
+PORTAL DE NOTÍCIAS - GUIA DE INSTALAÇÃO
+Propriedade de Edton Kaik Braz Da Conceição - Todos os direitos reservados.
+Software de código fechado: uso somente com autorização por escrito do titular.
+======================================================================
+
+Guias ilustrados, passo a passo (cPanel, VPS e computador): docs/instalacao/README.md
+Auto instalador para VPS Ubuntu: sudo bash instalar.sh
+No Terminal do cPanel (cria banco, permissões e cron): bash instalar.sh --cpanel
+No computador: bash instalar.sh --local (Linux/macOS) ou instalar-windows.bat (Windows)
+
+REQUISITOS
+----------
+- PHP 8.3 ou superior com as extensões: pdo_mysql (ou pdo_sqlite), mbstring,
+  openssl, tokenizer, xml, ctype, json, fileinfo, gd (com WebP), curl, dom, zip.
+- MySQL 8 ou MariaDB 10.6 ou superior (SQLite serve para testes).
+- Apache com mod_rewrite (ou Nginx).
+- Acesso ao cron (agendador de tarefas) do servidor.
+
+1. ENVIAR OS ARQUIVOS
+---------------------
+a) Se o pacote veio sem a pasta vendor/, rode no servidor (ou no seu computador,
+   antes de enviar):
+
+       composer install --no-dev --optimize-autoloader
+
+b) Envie todos os arquivos para o servidor (com os arquivos ocultos, como o
+   .htaccess).
+
+c) O ideal é que o domínio aponte para a pasta public/ do sistema.
+   Se a hospedagem só permite usar a pasta public_html, envie o sistema para
+   ela: o arquivo .htaccess da raiz encaminha tudo para public/ e bloqueia o
+   acesso ao resto.
+
+d) Dê permissão de escrita (755 ou 775, conforme a hospedagem) para:
+       storage/
+       bootstrap/cache/
+       public/uploads/
+   e para a pasta raiz, se o arquivo .env ainda não existir.
+
+2. CRIAR O BANCO DE DADOS
+-------------------------
+No painel da hospedagem, crie um banco vazio com codificação utf8mb4 e um
+usuário com todas as permissões nesse banco. Anote nome do banco, usuário e
+senha.
+
+3. RODAR O INSTALADOR
+---------------------
+Abra o endereço do site no navegador (ex.: https://seuportal.com.br).
+O instalador abre sozinho e:
+  - confere a versão do PHP, as extensões e as permissões das pastas;
+  - pede o nome do portal, o tema, o modelo da página inicial, os dados do
+    banco e do super admin;
+  - grava o arquivo .env, cria as tabelas, as editorias, as páginas
+    institucionais, a página inicial e o super admin.
+
+Depois da instalação, entre em /entrar com o e-mail e a senha do super admin.
+O endereço /install deixa de funcionar.
+
+4. CONFIGURAR O CRON
+--------------------
+Adicione uma tarefa que rode a cada minuto (troque o caminho):
+
+    * * * * * cd /caminho/do/portal && php artisan schedule:run >> /dev/null 2>&1
+
+Ela envia a newsletter, os e-mails da fila e tira as notícias da faixa
+"Urgente" no prazo.
+
+5. PRIMEIROS PASSOS NO PAINEL
+-----------------------------
+- Configurações › Geral e Logo e ícone: nome, contatos, logos e favicon.
+- Configurações › Domínio e e-mail: endereço oficial, https e e-mail
+  (Gmail/Google Workspace com senha de app). Clique em "Enviar teste".
+- Temas e cores, Editorias, Menus e abas, Página inicial.
+- Usuários e acessos: dono do portal, editores e repórteres.
+- Configurações › SEO e Google: Search Console e Analytics.
+- Anúncios: banners, carrosséis, AdSense e outras redes.
+- Importar matérias: traga o arquivo do site antigo com as datas originais.
+
+Manual completo: docs/manual/README.md
