@@ -807,6 +807,7 @@ body.theme-canopy .header-live{border-radius:999px}
 .post-end{margin:28px 0 8px;padding-top:6px}
 .post-end .byline{border-top:1px solid var(--c-border);margin-bottom:14px}
 
+.footer-legal{margin:.4rem 0;font-size:.9rem}.footer-legal a{color:inherit;text-decoration:underline;padding:.35rem .15rem;display:inline-block}
 .footer-login a{font-weight:700;color:inherit;text-decoration:underline}
 
 /* Tema HS: o mesmo Horizonte, com a faixa do nome em azul e o anúncio do topo mais perto do menu */

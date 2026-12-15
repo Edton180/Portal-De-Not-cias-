@@ -107,6 +107,7 @@ class AcessosEAnunciosTest extends TestCase
 
     public function test_adsense_e_banner_proprio_convivem_na_mesma_posicao(): void
     {
+        $this->makePost(); // página sem matéria não leva anúncio (política do Google)
         Settings::set(['ads.adsense_client' => 'ca-pub-1234567890123456']);
         Ad::create(['name' => 'Banner', 'position' => 'sidebar_top', 'type' => 'image', 'image_path' => 'banners/x.gif', 'link_url' => 'https://example.com', 'width' => 300, 'height' => 250, 'weight' => 1]);
         Ad::create(['name' => 'AdSense', 'position' => 'sidebar_top', 'type' => 'adsense', 'adsense_slot' => '9876543210', 'adsense_format' => 'auto', 'weight' => 1]);

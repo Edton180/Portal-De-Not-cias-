@@ -182,6 +182,7 @@ final class NewsFeed
 
     public static function flushCaches(): void
     {
+        Cache::forget('footer.legal');
         foreach (['menu.header', 'menu.top', 'menu.footer', 'footer.pages'] as $k) {
             Cache::forget($k);
         }

@@ -57,6 +57,7 @@ class ListController extends Controller
 
         return $this->render($cat->name, $feed->base()->whereIn('category_id', $ids)->paginate($this->perPage()), [
             'category' => $cat,
+            'category' => $cat,
             'description' => $cat->description,
             'color' => $cat->color,
             'feedUrl' => setting('site.rss_enabled') ? route('feed.category', $cat->slug) : null,

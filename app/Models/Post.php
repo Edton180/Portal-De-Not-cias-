@@ -46,6 +46,12 @@ class Post extends Model
         'published_at', 'breaking_until', 'modified_at', 'show_updated', 'import_source_id', 'video_link_out',
     ];
 
+    /** Sem anúncios: a matéria foi marcada ou a editoria dela é de conteúdo restrito. */
+    public function semAnuncios(): bool
+    {
+        return $this->hide_ads || (bool) $this->category?->no_ads;
+    }
+
     protected function casts(): array
     {
         return [

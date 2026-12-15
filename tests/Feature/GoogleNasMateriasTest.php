@@ -27,6 +27,7 @@ class GoogleNasMateriasTest extends TestCase
 
     public function test_colar_o_codigo_do_google_salva_o_id_e_liga_o_codigo_no_topo(): void
     {
+        $this->makePost(); // página sem matéria não leva anúncio (política do Google)
         $this->actingAs($this->user(Role::SuperAdmin));
         $codigo = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='.self::CLI.'" crossorigin="anonymous"></script>';
         $this->put('/painel/configuracoes/anuncios', $this->aba(['google_codigo' => $codigo]))->assertSessionHasNoErrors();

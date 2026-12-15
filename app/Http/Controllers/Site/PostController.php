@@ -36,7 +36,7 @@ class PostController extends Controller
         }
 
         $counter->hit($post);
-        if ($post->hide_ads) {
+        if ($post->semAnuncios()) {
             $ads->disableForPage();
         }
 

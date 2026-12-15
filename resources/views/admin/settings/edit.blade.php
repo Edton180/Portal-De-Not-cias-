@@ -223,6 +223,16 @@
         @case('anuncios')
             @php($cobertura = app(\App\Services\AdService::class)->coberturaDasMaterias())
             @php($clienteAds = trim((string) setting('ads.adsense_client')))
+            @php($conformidade = \App\Support\ConformidadeAdsense::verificar())
+            <div class="card" id="aj-conformidade" style="margin:0 0 12px;padding:14px">
+                <strong>Conferência das políticas do Google AdSense</strong>
+                <p class="help" style="margin:6px 0">Confere o que o sistema consegue verificar. Isso não garante aprovação: quem decide é o Google. Lista completa em <code>docs/adsense-conformidade.md</code>.</p>
+                <ul class="help" style="margin:0 0 0 18px">
+                    @foreach ($conformidade as $c)
+                        <li><b style="color:{{ ['ok' => '#1a7f37', 'atencao' => '#b3261e', 'pendente' => '#9a6700'][$c['estado']] }}">{{ ['ok' => 'Conforme', 'atencao' => 'Corrigir', 'pendente' => 'Depende de você'][$c['estado']] }}</b> · {{ $c['titulo'] }}: {{ $c['detalhe'] }}</li>
+                    @endforeach
+                </ul>
+            </div>
             <div class="card" id="aj-google-codigo" style="margin:0 0 12px;padding:14px">
                 <strong>1. Licença e verificação do Google AdSense</strong>
                 <p class="help" style="margin:6px 0 8px">No AdSense, em <b>Sites › seu site › Verificar propriedade</b>, o Google mostra um código (um <code>&lt;script ...&gt;</code> ou uma <code>&lt;meta ...&gt;</code>). <b>Cole esse código inteiro aqui embaixo e clique em Salvar.</b> O sistema tira o seu ID (<code>ca-pub-...</code>), coloca o código no topo de todas as páginas e deixa a metatag pronta. Depois volte ao AdSense e clique em <b>Verificar</b>.</p>

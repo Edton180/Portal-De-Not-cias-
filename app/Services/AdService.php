@@ -57,6 +57,20 @@ final class AdService
         return true;
     }
 
+    /**
+     * Regras do Google: anúncios do AdSense/Ad Manager não podem ficar em janelas sobre o site (interstitial) nem em
+     * faixa fixa que cobre o texto. Nessas posições só entram banners próprios, sem código do Google.
+     */
+    public function posicaoPermite(Ad $ad): bool
+    {
+        if (! in_array($ad->position, ['popup', 'mobile_sticky'], true)) {
+            return true;
+        }
+
+        return ! in_array($ad->type, ['adsense', 'admanager', 'auto'], true)
+            && ! preg_match('/adsbygoogle|googlesyndication|googletag|doubleclick/i', (string) $ad->html);
+    }
+
     /** @param array{category_id?: int|null, home?: bool} $context */
     public function pick(string $position, array $context = []): ?Ad
     {
@@ -66,6 +80,9 @@ final class AdService
         $mobile = is_mobile_request();
         $candidates = $this->running()->filter(function (Ad $ad) use ($position, $context, $mobile): bool {
             if ($ad->position !== $position || (empty($context['repeat']) && isset($this->shown[$ad->id]))) {
+                return false;
+            }
+            if (! $this->posicaoPermite($ad)) {
                 return false;
             }
             if ($ad->device === 'mobile' && ! $mobile) {
@@ -354,6 +371,10 @@ final class AdService
         $client = trim((string) setting('ads.adsense_client'));
         if ($client === '') {
             return '';
+        }
+        // páginas sem conteúdo editorial: nem o código automático do Google entra, só a meta de verificação do site
+        if ($this->disabledForPage) {
+            return '<meta name="google-adsense-account" content="'.e($client).'">'."\n";
         }
         $out = '<meta name="google-adsense-account" content="'.e($client).'">'."\n";
         if ($this->autoAtivo() || (bool) setting('ads.adsense_head', false)) {

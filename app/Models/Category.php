@@ -30,7 +30,7 @@ class Category extends Model
 
     protected $fillable = [
         'parent_id', 'name', 'slug', 'description', 'color', 'position', 'show_in_menu', 'show_on_home',
-        'home_style', 'is_active', 'seo_title', 'seo_description',
+        'home_style', 'is_active', 'seo_title', 'seo_description', 'no_ads',
     ];
 
     protected function casts(): array

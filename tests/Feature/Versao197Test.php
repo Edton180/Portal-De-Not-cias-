@@ -20,6 +20,7 @@ class Versao197Test extends TestCase
 {
     public function test_nao_existe_mais_a_palavra_publicidade_em_cima_dos_anuncios(): void
     {
+        $this->makePost(); // página sem matéria não leva anúncio (política do Google)
         @mkdir(public_path('uploads/banners'), 0755, true);
         $path = 'banners/teste-'.uniqid().'.gif';
         file_put_contents(public_path('uploads/'.$path), base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'));

@@ -9,6 +9,10 @@
     $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
     $feed = app(\App\Services\NewsFeed::class);
     $ads = app(\App\Services\AdService::class);
+    // páginas sem conteúdo editorial (aviso, agradecimento, erro, busca vazia, login) nunca levam anúncio
+    if (trim($__env->yieldContent('noindex')) !== '' || request()->routeIs('page.show', 'contact', 'tips.create', 'login*', 'password.*')) {
+        $ads->disableForPage();
+    }
     $consentNeeded = (bool) setting('privacy.cookie_banner', true);
     $isPreview = $isPreview ?? false;
 @endphp
@@ -211,6 +215,10 @@
         @elseif (setting('ui.show_login', true))
             <p class="footer-login"><a href="{{ route('login') }}">Entrar</a></p>
         @endif
+        <nav class="footer-legal" aria-label="Informações legais">
+            @foreach (\App\Support\PaginasObrigatorias::linksDoRodape() as $slugLegal => $rotuloLegal)<a href="{{ route('page.show', $slugLegal) }}">{{ $rotuloLegal }}</a> · @endforeach
+            <a href="{{ route('contact') }}">Contato</a>@if ($consentNeeded) · <a href="#" data-cookie-settings>Preferências de cookies</a>@endif
+        </nav>
         <p class="credit">Desenvolvido por <a href="{{ config('portal.author.url') }}" target="_blank" rel="noopener">{{ config('portal.author.name') }}</a></p>
     </div>
 </footer>

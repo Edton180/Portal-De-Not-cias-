@@ -3,6 +3,12 @@
 @section('title', $metaTitle ?? $title)
 @if (! empty($metaDescription ?? $description))@section('description', \Illuminate\Support\Str::limit(strip_tags((string) ($metaDescription ?? $description)), 160))@endif
 @if (! empty($noindex))@section('noindex', '1')@endif
+@php
+    // sem matérias não há conteúdo para anúncio; editoria de conteúdo restrito fica sem anúncio
+    if (($posts ?? null) === null || (method_exists($posts, 'isEmpty') && $posts->isEmpty()) || ! empty($category?->no_ads)) {
+        app(\App\Services\AdService::class)->disableForPage();
+    }
+@endphp
 @if ($posts->currentPage() > 1)@section('canonical', $posts->url($posts->currentPage()))@endif
 
 @section('content')
