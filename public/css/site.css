@@ -875,6 +875,14 @@ body .site-header .brand img,body .footer-brand img{background:none!important;bo
 .hl-mosaic{align-items:stretch}
 .card-overlay .card-title{overflow-wrap:break-word;hyphens:auto}
 @media (max-width:768px){.card-overlay .card-body{padding:12px}.hl-mosaic .card-title{font-size:clamp(14px,4.2vw,17px)}.hl-mosaic>.card:first-child .card-title{font-size:clamp(20px,6vw,28px)}}
+/* 1.9.27: nos cartões pequenos do destaque (celular/tablet) o título fica EMBAIXO da foto, em faixa escura, e não cobre mais a imagem */
+@media (max-width:1100px){
+.hl-mosaic>.card-overlay.has-img:not(:first-child){display:flex;flex-direction:column;justify-content:flex-start;background:#111827}
+.hl-mosaic>.card-overlay.has-img:not(:first-child) .card-img{height:auto;aspect-ratio:16/10;flex:none}
+.hl-mosaic>.card-overlay.has-img:not(:first-child) .card-img img{height:100%;min-height:0}
+.hl-mosaic>.card-overlay.has-img:not(:first-child) .card-img::after{display:none}
+.hl-mosaic>.card-overlay.has-img:not(:first-child) .card-body{position:relative;align-self:auto;flex:1;padding:10px 12px 12px}
+}
 /* 1.9.18: vídeos e publicações de redes sociais nunca cortados */
 .richtext blockquote.instagram-media,.richtext iframe.instagram-media{margin:16px auto!important;min-width:300px!important;max-width:540px!important;width:100%!important;aspect-ratio:auto!important}
 .richtext blockquote.tiktok-embed{margin:16px auto;min-width:300px;max-width:605px;width:100%}
