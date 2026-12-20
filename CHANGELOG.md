@@ -2,6 +2,10 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.27 — dezembro de 2026
+
+- **Destaques da home no celular e tablet**: nos quatro cartões pequenos ao lado da matéria principal, o título agora fica embaixo da foto, em faixa escura, e não cobre mais a imagem. No computador continua como antes.
+
 ## 1.9.26 — dezembro de 2026
 
 - **Conformidade com o Google AdSense**: política de privacidade completa (cookies de terceiros, anúncios por visitas anteriores, Configurações de anúncios, aboutads.info, partner-sites, LGPD), termos de uso, quem somos e expediente com texto real; seus textos nunca são apagados, só recebem o bloco do Google que faltar.
