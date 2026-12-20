@@ -2,9 +2,13 @@
 
 > Portal de Notícias · Propriedade de Edton Kaik Braz Da Conceição — todos os direitos reservados.
 
+## 1.9.28 — dezembro de 2026
+
+- **Destaques da home no celular e tablet**: nos quatro cartões pequenos ao lado da matéria principal, o título continua sobre a foto, porém menor (e com a etiqueta menor), para não cobrir a imagem. No computador continua como antes.
+
 ## 1.9.27 — dezembro de 2026
 
-- **Destaques da home no celular e tablet**: nos quatro cartões pequenos ao lado da matéria principal, o título agora fica embaixo da foto, em faixa escura, e não cobre mais a imagem. No computador continua como antes.
+- Tentativa anterior (título embaixo da foto, em faixa escura) substituída pela 1.9.28, que mantém o título sobre a foto.
 
 ## 1.9.26 — dezembro de 2026
 
