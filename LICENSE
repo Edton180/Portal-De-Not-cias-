@@ -1,0 +1,84 @@
+LICENÇA DE USO — PORTAL DE NOTÍCIAS
+Copyright (c) 2026 Edton Kaik Braz Da Conceição. Todos os direitos reservados.
+Criado e desenvolvido por Edton Braz - https://www.linkedin.com/in/edton-braz-8b61732a0
+
+SOFTWARE DE CÓDIGO FECHADO (PROPRIETÁRIO). ESTA NÃO É UMA LICENÇA DE CÓDIGO ABERTO.
+
+1. OBJETO
+
+Esta licença cobre o código-fonte, as telas, os temas, os textos, a documentação, as capturas de tela e os
+demais arquivos escritos para o sistema "Portal de Notícias" que trazem o aviso "Propriedade de Edton Kaik
+Braz Da Conceição - Todos os direitos reservados", ou que não estão listados na cláusula 5 como componentes
+de terceiros (o "Software").
+
+2. PROPRIEDADE
+
+O Software é de propriedade exclusiva e integral de Edton Kaik Braz Da Conceição (o "Titular"). Nenhuma
+cláusula desta licença, nenhum pagamento e nenhuma instalação transfere a propriedade ou qualquer direito
+autoral sobre o Software. Todos os direitos não concedidos expressamente e por escrito ficam reservados ao
+Titular.
+
+3. O QUE NÃO É PERMITIDO SEM AUTORIZAÇÃO PRÉVIA E POR ESCRITO DO TITULAR
+
+a) copiar, distribuir, vender, revender, sublicenciar, alugar, emprestar, ceder, doar ou transferir o
+   Software, no todo ou em parte, gratuitamente ou não;
+b) reutilizar o Software, ou partes dele, em outro sistema, site, portal, produto ou serviço;
+c) instalar o Software para terceiros, em mais de um domínio ou em mais servidores do que os autorizados;
+d) publicar o código-fonte em repositório público ou em qualquer outro meio de acesso aberto;
+e) modificar, traduzir, adaptar ou criar obras derivadas para uso fora do domínio autorizado ou para
+   distribuição a terceiros;
+f) remover ou alterar avisos de propriedade, de licença ou de autoria, inclusive os de terceiros;
+g) remover, alterar, esconder (por CSS, script, cor, tamanho ou qualquer outro meio), ofuscar ou substituir
+   o crédito "Desenvolvido por Edton Braz", com o link para
+   https://www.linkedin.com/in/edton-braz-8b61732a0, que aparece no rodapé do site, no painel
+   administrativo, no instalador e nas telas de acesso, assim como o cabeçalho de autoria dos arquivos de
+   código-fonte;
+h) ofuscar, compilar, minificar ou empacotar o código-fonte com o fim de esconder a autoria;
+i) usar o Software, sua documentação ou suas telas como base para desenvolver produto concorrente.
+
+4. USO AUTORIZADO
+
+O uso do Software em um portal, domínio ou servidor depende de autorização do Titular, dada por contrato,
+licença comercial ou termo de cessão de uso, que define o(s) domínio(s), o prazo e as condições. Na falta
+de documento escrito, entende-se que nenhuma autorização foi dada.
+
+O titular de uma autorização pode personalizar a aparência do portal pelo painel (temas, cores, logos,
+textos e organização) e criar temas próprios na pasta resources/themes, apenas para o domínio autorizado.
+Essas personalizações não transferem nenhum direito sobre o Software.
+
+5. COMPONENTES DE TERCEIROS
+
+Os componentes abaixo NÃO fazem parte do Software e continuam sob as licenças de seus autores, que
+prevalecem sobre esta licença no que se referir a eles:
+
+a) as bibliotecas instaladas pelo Composer na pasta vendor/ (Laravel, Symfony, Dompdf, Carbon, Monolog,
+   Guzzle e outras);
+b) as fontes DejaVu distribuídas com o Dompdf;
+c) os serviços e scripts de terceiros que o portal carrega quando configurados pelo usuário (Google
+   AdSense, Google Ad Manager, Google Analytics, YouTube, TikTok, Instagram, X, Meta e outros), regidos
+   pelos termos de cada fornecedor.
+
+A lista completa, com versões e licenças, está em THIRD-PARTY-NOTICES.md.
+
+6. VERIFICAÇÃO E VIOLAÇÃO
+
+O Titular pode verificar, a qualquer tempo, o cumprimento desta licença, inclusive a manutenção do crédito
+de autoria e o uso apenas nos domínios autorizados. O uso em desacordo com esta licença encerra
+automaticamente qualquer autorização concedida e sujeita o infrator às sanções civis e penais previstas na
+Lei nº 9.609/1998 (Lei do Software) e na Lei nº 9.610/1998 (Lei de Direitos Autorais), sem prejuízo de
+perdas e danos.
+
+7. GARANTIA E RESPONSABILIDADE
+
+O Software é fornecido "no estado em que se encontra", sem garantia de qualquer tipo. O Titular não responde
+por perda de dados, lucros cessantes, conteúdo publicado pelos usuários do portal ou danos decorrentes do
+uso, na extensão permitida pela lei brasileira. O responsável pelo portal responde pelo conteúdo que
+publica, pelos anúncios que veicula e pelo tratamento de dados pessoais dos leitores (LGPD). Mantenha
+backups do banco de dados e das imagens.
+
+8. FORO
+
+Esta licença é regida pelas leis da República Federativa do Brasil (Lei nº 9.609/1998 e
+Lei nº 9.610/1998). Fica eleito o foro do domicílio do Titular.
+
+Contato para licenciamento: Edton Kaik Braz Da Conceição - https://www.linkedin.com/in/edton-braz-8b61732a0
